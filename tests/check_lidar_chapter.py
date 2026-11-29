@@ -1,4 +1,4 @@
-"""Check lecture provenance, media integrity, exact examples, and rendered Chapter 8."""
+"""Check lecture provenance, media integrity, exact examples, and rendered Chapter 7."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
@@ -40,24 +40,24 @@ for r in manifest['images']:
         assert src in s and label in s
 assert 'sensor-course-lidar.png' in s and ':label: fig-sensor-lidar' in s
 assert '(85-exercises)=' in s
-assert '## 8.9 Worked neural encoder: 36 angular sectors' in s
-assert '## 8.10 Connect the encoder to spatial representations' in s
+assert '## 7.9 Worked neural encoder: 36 angular sectors' in s
+assert '## 7.10 Connect the encoder to spatial representations' in s
 assert '(lidar-interactive-border-maze)=' in s
-assert '### 8.9.7 Interactive square and circular mazes' in s
+assert '### 7.9.7 Interactive square and circular mazes' in s
 assert 'border-cell-guided.html' in s and 'border-cell-maze.html' in s
 assert '0.50' in s and '0.55' in s  # distinct example and lab RF widths
-assert '## 8.11 Additional Reading Materials' in s
+assert '## 7.11 Additional Reading Materials' in s
 assert not re.search(r'\bdatasets?\b', s, re.I)
-questions=s.split('## 8.12 Exercises',1)[1].split('## References',1)[0]
+questions=s.split('## 7.12 Exercises',1)[1].split('## References',1)[0]
 assert len(re.findall(r'^\d+\. ',questions,re.M))==16
 solutions=(root/'chapters/solutions-embodied.md').read_text()
-answers=solutions.split('## Chapter 8',1)[1].split('## Chapter 9',1)[0]
+answers=solutions.split('## Chapter 7',1)[1].split('## Chapter 8',1)[0]
 assert len(re.findall(r'^\d+\. ',answers,re.M))==16
 assert '(lidar-solutions)=' in solutions
-ns={'__name__':'__chapter8_examples__'}
+ns={'__name__':'__chapter7_examples__'}
 blocks=re.findall(r'```python\n(.*?)\n```',s,re.S)
 assert len(blocks)==3
-for i,code in enumerate(blocks):exec(compile(code,f'Chapter8-example-{i+1}','exec'),ns)
+for i,code in enumerate(blocks):exec(compile(code,f'Chapter7-example-{i+1}','exec'),ns)
 encode=ns['sector_encode'];sample=ns['poisson_bin_counts'];lif=ns['lidar_lif_spikes']
 # Independently verify the new distance -> current -> LIF spikes teaching example.
 test_d=np.array([0.5,1.5,3.0,4.5,np.nan])
@@ -134,7 +134,7 @@ for video in manifest['videos']:
     if video['id'] == 'NZKvf1cXe8s':
         assert embedded and linked, 'The LiDAR 101 teaching video must remain accessible'
     else:
-        assert not embedded and not linked, 'Dataset/campus demo video must not appear in Chapter 8'
+        assert not embedded and not linked, 'Dataset/campus demo video must not appear in Chapter 7'
 player=htmlroot/'lidar-lecture-media.html'
 assert player.is_file()
 player_text=player.read_text()
@@ -148,4 +148,4 @@ assert 'lidar-solutions' in q.ids
 exercise_links = [x for x in q.links if 'lidar-encoding' in x and 'exercises' in x]
 assert exercise_links
 assert all(unquote(urlsplit(x).fragment) in p.ids for x in exercise_links)
-print('Chapter 8 verified: source figures/videos, 16 exercises/answers, 3 executed code samples including physical-unit LiDAR-to-LIF, and no dataset figures.')
+print('Chapter 7 verified: source figures/videos, 16 exercises/answers, 3 executed code samples including physical-unit LiDAR-to-LIF, and no dataset figures.')

@@ -18,17 +18,17 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '/' + os.environ.get('BASE_URL', 'Introduction-to-Neuromorphic-Embodied-AI').strip('/')
-# Topic id, reader-facing title, chapter filename, solution file, solution heading prefix.
+# Stable topic id, reader-facing title, chapter filename, solution file, solution heading prefix.
 TOPICS = [
  ('ch1', 'Chapter 1 - Neurons and Synapses', '01-neuroscience-background', 'solutions-foundations', 'Chapter 1 '),
  ('ch2', 'Chapter 2 - Computational Models of Neurons', '03-computational-neuron-models', 'solutions-foundations', 'Chapter 2 '),
  ('ch3', 'Chapter 3 - Hebbian Learning and Synaptic Plasticity', '04-hebbian-learning', 'solutions-foundations', 'Chapter 3 '),
  ('ch4', 'Chapter 4 - Spatial Cells and Their Models', '02-spatial-cells', 'solutions-foundations', 'Chapter 4 '),
- ('ch6', 'Chapter 6 - Visual Perception', '06-visual-perception', 'solutions-embodied', 'Chapter 6 '),
- ('ch7', 'Chapter 7 - Inertial Sensing', '07-inertial-sensing', 'solutions-embodied', 'Chapter 7 '),
- ('ch8', 'Chapter 8 - Neural Encoding for LiDAR Sensing', '08-lidar-encoding', 'solutions-embodied', 'Chapter 8 '),
- ('ch9', 'Chapter 9 - Nengo, ROS 2, and Gazebo', '09-nengo-ros-gazebo', 'solutions-embodied', 'Chapter 9 '),
- ('ch10', 'Chapter 10 - Associative Learning Robot', '10-associative-learning-robot', 'solutions-embodied', 'Chapter 10 '),
+ ('ch6', 'Chapter 5 - Visual Perception', '06-visual-perception', 'solutions-embodied', 'Chapter 5 '),
+ ('ch7', 'Chapter 6 - Inertial Sensing', '07-inertial-sensing', 'solutions-embodied', 'Chapter 6 '),
+ ('ch8', 'Chapter 7 - Neural Encoding for LiDAR Sensing', '08-lidar-encoding', 'solutions-embodied', 'Chapter 7 '),
+ ('ch9', 'Chapter 8 - Nengo, ROS 2, and Gazebo', '09-nengo-ros-gazebo', 'solutions-embodied', 'Chapter 8 '),
+ ('ch10', 'Chapter 9 - Associative Learning Robot', '10-associative-learning-robot', 'solutions-embodied', 'Chapter 9 '),
  ('overview', 'Overview - Embodied AI', '01-introduction', 'solutions-foundations', 'Overview '),
  ('labs', 'Computational Laboratories', 'computational-neuron-models-lab', 'solutions-laboratories', 'Laboratory 1 '),
 ]
@@ -115,7 +115,7 @@ def iframe(topic_id: str, *, adaptive: bool = False) -> str:
     return f'''```{{iframe}} {BASE}/exercise-practice.html?{query}
 :label: {player_id}
 :class: exercise-playground
-:title: {label} for {topic_id}
+:title: {label}
 :width: 100%
 ```'''
 
@@ -164,8 +164,16 @@ def make_question(row: tuple, topic: tuple, question_id: str, offset: int, secti
         sections[stem] = set(re.findall(r'^#{2,4} (\S+)', source, re.M))
     assert section in sections[stem], (question_id, section)
     displayed = list(options[-offset:]) + list(options[:-offset]) if offset else list(options)
-    sig = hashlib.sha256(json.dumps(row, ensure_ascii=True).encode()).hexdigest()[:16]
-    return dict(id=question_id, topic=topic[0], kind=kind, prompt=prompt, options=displayed,
+    topic_id = topic[0]
+    label = question_id.upper()
+    signature_row = row
+    if topic_id.startswith('ch'):
+        chapter, _, subsection = section.partition('.')
+        label = f'CH{chapter}{question_id[len(topic_id):].upper()}'
+        # Use the original chapter number in saved answer signatures.
+        signature_row = (f'{topic_id[2:]}.{subsection}', *row[1:])
+    sig = hashlib.sha256(json.dumps(signature_row, ensure_ascii=True).encode()).hexdigest()[:16]
+    return dict(id=question_id, label=label, topic=topic_id, kind=kind, prompt=prompt, options=displayed,
                 answer=offset, explanation=explanation, sourceStem=stem, sourceSection=section,
                 sourceHref=chapter_url(stem), sourceLabel=f'Review section {section}', sig=sig)
 
@@ -279,7 +287,7 @@ This topic has **{t['choiceCount']} multiple-choice questions**. Choose one opti
         write(f'exercises/{tid}.md',doc)
         review += f"\n(practice-bank-{tid})=\n## {t['title']}\n\n[Interactive practice]({tid}.md)\n"
         for q in (q for q in data['questions'] if q['topic']==tid):
-            review += f"\n### {q['id'].upper()} - {q['kind']}\n\n{q['prompt']}\n\n"
+            review += f"\n({q['id']}-{q['kind'].lower()})=\n### {q['label']} - {q['kind']}\n\n{q['prompt']}\n\n"
             for letter, option in zip('ABCD',q['options']):
                 review += f'- **{letter}.** {option}\n'
             review += '\n:::{admonition} Show answer and explanation\n:class: dropdown\n\n'

@@ -42,11 +42,11 @@ The [course-to-book reading map](chapters/course-reading-map.md) connects lectur
 
 | Chapter | What you build or evaluate |
 |---|---|
-| [6. Visual Perception](chapters/06-visual-perception.md) | RGB cue features and LIF responses |
-| [7. Inertial Sensing](chapters/07-inertial-sensing.md) | A causal vibration detector with units and timing |
-| [8. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
-| [9. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One executable Nengo neuron and a staged simulator integration guide |
-| [10. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
+| [5. Visual Perception](chapters/06-visual-perception.md) | RGB cue features and LIF responses |
+| [6. Inertial Sensing](chapters/07-inertial-sensing.md) | A causal vibration detector with units and timing |
+| [7. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
+| [8. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One executable Nengo neuron and a staged simulator integration guide |
+| [9. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
 
 ## Explore models within Chapter 4
 

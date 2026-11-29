@@ -4,14 +4,14 @@ title: "Chapter 4 · Spatial Cells and Their Models"
 
 ## 4.1 Learning Objectives
 
-Spatial navigation requires information about location, heading, movement, boundaries, and time. This chapter introduces the **hippocampal–entorhinal system** and the evidence and computational models for **place, grid, head-direction, border, speed, and time cells**. It also develops a grid-to-place readout with an interactive example. **Section 4.6** focuses on biological border-cell observations; the LiDAR-to-LIF boundary-response model and robot experiments are developed in Chapter 8.
+Spatial navigation requires information about location, heading, movement, boundaries, and time. This chapter introduces the **hippocampal–entorhinal system** and the evidence and computational models for **place, grid, head-direction, border, speed, and time cells**. It also develops a grid-to-place readout with an interactive example. **Section 4.6** focuses on biological border-cell observations; the LiDAR-to-LIF boundary-response model and robot experiments are developed in Chapter 7.
 
 By the end of this chapter, you should be able to:
 
 - Identify the hippocampus, dentate gyrus, CA3, CA1, subiculum, and medial and lateral entorhinal cortex, and trace their principal connections.
 - Distinguish the experimental signatures of place, grid, head-direction, border, speed, and time cells.
 - Read spatial rate maps, polar tuning curves, speed-response curves, and trial-aligned temporal activity plots.
-- Construct place, grid, head-direction, speed, and time tuning functions with explicit variables and units; interpret the biological evidence for boundary-selective firing. The LiDAR-based border-response implementation is taught in Chapter 8.
+- Construct place, grid, head-direction, speed, and time tuning functions with explicit variables and units; interpret the biological evidence for boundary-selective firing. The LiDAR-based border-response implementation is taught in Chapter 7.
 - Implement a weighted grid-to-place readout and explain how spacing, orientation, phase, normalization, and threshold affect its output.
 - Explain how self-motion and environmental cues can jointly support navigation, and design controls for competing explanations of neural tuning.
 - Relate these representations to neuromorphic robots without treating sensor measurements or simulator ground truth as evidence of biological equivalence.
@@ -385,9 +385,9 @@ When interpreting a border-cell rate map, examine **occupancy-normalized activit
 
 (interactive-border-maze)=
 
-### Further study: engineering model in Chapter 8
+### Further study: engineering model in Chapter 7
 
-**Engineering model and interactive maze laboratory:** The selected-wall distance equations, LiDAR coordinate transformations, LIF calculations, worked rotation example, and both square/circular robot demonstrations have moved to [Chapter 8, Section 8.9.6](08-lidar-encoding.md#lidar-complete-parameter-derivation) and [Section 8.9.7](08-lidar-encoding.md#lidar-interactive-border-maze). This pointer also preserves the former link to the interactive lab.
+**Engineering model and interactive maze laboratory:** The selected-wall distance equations, LiDAR coordinate transformations, LIF calculations, worked rotation example, and both square/circular robot demonstrations have moved to [Chapter 7, Section 7.9.6](08-lidar-encoding.md#lidar-complete-parameter-derivation) and [Section 7.9.7](08-lidar-encoding.md#lidar-interactive-border-maze). This pointer also preserves the former link to the interactive lab.
 
 ## 4.7 Speed cells, time cells, and their models
 
@@ -505,7 +505,7 @@ For the computational models, read Liu et al. [[8]](#spatial-ref-20), secs. 2.1.
 
 For biological context, read *Principles of Neural Science* [[1]](#spatial-ref-1) alongside the hippocampal anatomy and memory discussion in *Computational Cognitive Neuroscience* [[2]](#spatial-ref-2). O'Keefe and Nadel's *The Hippocampus as a Cognitive Map* [[3]](#spatial-ref-3) provides the historical theoretical foundation; the authors have made a readable copy available through UCL.
 
-For primary discoveries, begin with place cells [[4]](#spatial-ref-4), grid cells [[10]](#spatial-ref-7), head-direction cells [[14]](#spatial-ref-10), border cells [[16]](#spatial-ref-12), speed cells [[18]](#spatial-ref-14), and time cells [[20]](#spatial-ref-16). Use the illustrated studies in this chapter to connect those definitions to real experimental measurements. The [grid-to-place model in Section 4.3.5](#grid-place-readout) and [Chapter 8 LiDAR encoder](08-lidar-encoding.md) supply the computational bridge.
+For primary discoveries, begin with place cells [[4]](#spatial-ref-4), grid cells [[10]](#spatial-ref-7), head-direction cells [[14]](#spatial-ref-10), border cells [[16]](#spatial-ref-12), speed cells [[18]](#spatial-ref-14), and time cells [[20]](#spatial-ref-16). Use the illustrated studies in this chapter to connect those definitions to real experimental measurements. The [grid-to-place model in Section 4.3.5](#grid-place-readout) and [Chapter 7 LiDAR encoder](08-lidar-encoding.md) supply the computational bridge.
 
 (spatial-exercises)=
 

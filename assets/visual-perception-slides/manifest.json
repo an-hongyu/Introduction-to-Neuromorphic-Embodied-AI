@@ -4,7 +4,7 @@
     {
       "name": "detection-and-segmentation",
       "path": "assets/visual-perception-slides/detection-and-segmentation.png",
-      "section": "6.2.1",
+      "section": "5.2.1",
       "before": "### 6.2.2 Biological motivation",
       "title": "Different outputs from visual perception",
       "caption": "Left: object detections are shown as labeled boxes. Right: the lecture contrasts a photographed scene with region-level semantic labels. Compare what information each output preserves. Source: Part I, slide 26 [[1]](#vision-ref-1).",
@@ -44,7 +44,7 @@
     {
       "name": "visual-pathway",
       "path": "assets/visual-perception-slides/visual-pathway.png",
-      "section": "6.2.2",
+      "section": "5.2.2",
       "before": "This is a conceptual progression",
       "title": "From the eyes to visual cortex",
       "caption": "Follow the colored pathways from the two visual fields through the optic nerves and optic chiasm toward the lateral geniculate nucleus and primary visual cortex. Source: Part I, slide 16 [[1]](#vision-ref-1).",
@@ -73,7 +73,7 @@
     {
       "name": "orientation-selectivity",
       "path": "assets/visual-perception-slides/orientation-selectivity.png",
-      "section": "6.2.2",
+      "section": "5.2.2",
       "before": "## 6.3 Light, surfaces",
       "title": "Orientation-selective visual responses",
       "caption": "The lecture figure combines a light-bar stimulus, recorded spike trains, and a tuning curve. The visual response varies with bar orientation, illustrating feature selectivity. Source: Part I, slide 17 [[1]](#vision-ref-1).",
@@ -102,7 +102,7 @@
     {
       "name": "light-surface-camera",
       "path": "assets/visual-perception-slides/light-surface-camera.png",
-      "section": "6.3.1",
+      "section": "5.3.1",
       "before": "Consequently, an RGB triplet",
       "title": "Illumination, surface reflection, and camera geometry",
       "caption": "Trace the path from the light source to the surface, through the optics, and onto the sensor plane. The diagram connects scene illumination to the image-formation discussion. Source: Part II, slide 3 [[2]](#vision-ref-2).",
@@ -131,7 +131,7 @@
     {
       "name": "electromagnetic-spectrum",
       "path": "assets/visual-perception-slides/electromagnetic-spectrum.png",
-      "section": "6.3.1",
+      "section": "5.3.1",
       "before": "### 6.3.2 Radiometry",
       "title": "Visible light within the electromagnetic spectrum",
       "caption": "The expanded color band shows the visible region within a much wider range of wavelengths. Read the wavelength labels as the approximate convention used in the lecture. Source: Part I, slide 33 [[1]](#vision-ref-1).",
@@ -160,7 +160,7 @@
     {
       "name": "pinhole-image-inversion",
       "path": "assets/visual-perception-slides/pinhole-image-inversion.png",
-      "section": "6.4.1",
+      "section": "5.4.1",
       "before": "The existing textbook's ideal projection",
       "title": "Why the pinhole image is inverted",
       "caption": "The original lecture diagram retains the object, the inverted image, and the crossing rays. Trace a ray from the top of the tree to the lower part of the image. Source: Part I, slide 41 [[1]](#vision-ref-1).",
@@ -189,7 +189,7 @@
     {
       "name": "pinhole-aperture-comparison",
       "path": "assets/visual-perception-slides/pinhole-aperture-comparison.png",
-      "section": "6.4.2",
+      "section": "5.4.2",
       "before": "A lens provides a way",
       "title": "Aperture size and image sharpness",
       "caption": "The six source images compare the labeled apertures from 2 mm to 0.07 mm. The lecture highlights 0.35 mm in this example and marks diffraction at the smallest openings; this is not a universal optimum. Source: Part I, slide 49 [[1]](#vision-ref-1).",
@@ -218,7 +218,7 @@
     {
       "name": "ccd-cmos-readout",
       "path": "assets/visual-perception-slides/ccd-cmos-readout.png",
-      "section": "6.4.3",
+      "section": "5.4.3",
       "before": "These are architectural distinctions",
       "title": "CCD and CMOS image-sensor readout",
       "caption": "The source illustration contrasts charge transfer in a CCD with charge-to-voltage conversion and active-pixel structure in CMOS. Keep the readout architecture separate from the later color-filter pattern. Source: Part I, slide 58 [[1]](#vision-ref-1).",
@@ -247,7 +247,7 @@
     {
       "name": "bayer-filter-system",
       "path": "assets/visual-perception-slides/bayer-filter-system.png",
-      "section": "6.4.4",
+      "section": "5.4.4",
       "before": "A representative 2",
       "title": "Bayer color sampling",
       "caption": "The original diagram connects incoming light, the filter layer, the sensor array, and the resulting Bayer sequence. The colored photosites are samples used to form a color image, not complete RGB triplets. Source: Part I, slide 64 [[1]](#vision-ref-1).",
@@ -276,7 +276,7 @@
     {
       "name": "cone-spectral-responses",
       "path": "assets/visual-perception-slides/cone-spectral-responses.png",
-      "section": "6.5.1",
+      "section": "5.5.1",
       "before": "The lecture also distinguishes",
       "title": "Overlapping cone sensitivities",
       "caption": "The long-, medium-, and short-wavelength response curves overlap. Use the plotted wavelength axis rather than interpreting the color names as three disjoint spectral bands. Source: Part II, slide 9 [[2]](#vision-ref-2).",
@@ -305,7 +305,7 @@
     {
       "name": "tristimulus-light-path",
       "path": "assets/visual-perception-slides/tristimulus-light-path.png",
-      "section": "6.5.2",
+      "section": "5.5.2",
       "before": "For sampled wavelengths",
       "title": "From a reflected spectrum to three responses",
       "caption": "The source figure places the illuminant, surface, and observer beside spectral plots and the three cone-response areas. It provides the visual counterpart to the response integrals above. Source: Part II, slide 12 [[2]](#vision-ref-2).",
@@ -334,7 +334,7 @@
     {
       "name": "color-matching-functions",
       "path": "assets/visual-perception-slides/color-matching-functions.png",
-      "section": "6.5.3",
+      "section": "5.5.3",
       "before": "### 6.5.4 Why",
       "title": "Color-matching functions",
       "caption": "The original plot shows the three wavelength-dependent matching coefficients, including a negative portion of the red coefficient. This leads to the experimental interpretation in the next subsection. Source: Part II, slide 20 [[2]](#vision-ref-2).",
@@ -363,7 +363,7 @@
     {
       "name": "color-matching-experiment",
       "path": "assets/visual-perception-slides/color-matching-experiment.png",
-      "section": "6.5.4",
+      "section": "5.5.4",
       "before": "For example, a formal match",
       "title": "The color-matching experiment",
       "caption": "An observer compares the test-light field with the primary-light mixture. Relate the two fields in this diagram to moving a primary-light contribution from one side of the matching equation to the other. Source: Part II, slide 22 [[2]](#vision-ref-2).",
@@ -392,7 +392,7 @@
     {
       "name": "rgb-pixels-and-values",
       "path": "assets/visual-perception-slides/rgb-pixels-and-values.png",
-      "section": "6.6.1",
+      "section": "5.6.1",
       "before": "**Reading note.**",
       "title": "A color image is an array of numbers",
       "caption": "The enlarged sample region connects a familiar color image with channel values stored at individual pixel locations. The numerical array and the displayed image are two representations of the same input. Source: Part II, slide 36 [[2]](#vision-ref-2).",
@@ -421,7 +421,7 @@
     {
       "name": "rgb-channel-decomposition",
       "path": "assets/visual-perception-slides/rgb-channel-decomposition.png",
-      "section": "6.6.1",
+      "section": "5.6.1",
       "before": "JPEG, TIFF, PNG",
       "title": "The image and its separate RGB channels",
       "caption": "The full-color source image appears beside the lecture's red-, green-, and blue-channel views. Inspect how the same facial features contribute differently to the three channels. Source: Part I, slide 66 [[1]](#vision-ref-1).",
@@ -461,7 +461,7 @@
     {
       "name": "color-space-image-channels",
       "path": "assets/visual-perception-slides/color-space-image-channels.png",
-      "section": "6.6.2",
+      "section": "5.6.2",
       "before": "For a nonzero RGB triplet",
       "title": "Alternative channel representations",
       "caption": "The source figure shows a color scene alongside hue, saturation, monochrome intensity, and two additional chromatic-channel views labeled in the original caption. Compare the structures retained by each representation. Source: Part II, slide 30 [[2]](#vision-ref-2).",
@@ -490,7 +490,7 @@
     {
       "name": "pixel-brightness-operations",
       "path": "assets/visual-perception-slides/pixel-brightness-operations.png",
-      "section": "6.7",
+      "section": "5.7",
       "before": "The lecture's threshold example",
       "title": "Point-wise changes in appearance",
       "caption": "The embedded source image compares the original with darkening, lightening, and inversion. The lecture displays the darkening and lightening panels; the full extracted illustration also retains its labeled inversion panel. Source: Part II, slide 42 [[2]](#vision-ref-2).",
@@ -519,7 +519,7 @@
     {
       "name": "threshold-and-intensity-transforms",
       "path": "assets/visual-perception-slides/threshold-and-intensity-transforms.png",
-      "section": "6.7",
+      "section": "5.7",
       "before": "## 6.8 Neighborhood",
       "title": "Thresholding and intensity transformations",
       "caption": "The upper-right panel shows the binary thresholded image. Compare it with the original at upper left; the other panels and their transfer curves show additional intensity transformations included in the source illustration. Source: Part II, slide 43 [[2]](#vision-ref-2).",
@@ -548,7 +548,7 @@
     {
       "name": "convolution-neighborhood",
       "path": "assets/visual-perception-slides/convolution-neighborhood.png",
-      "section": "6.8.1",
+      "section": "5.8.1",
       "before": "### 6.8.2 Reproduce",
       "title": "A neighborhood contributes to one output pixel",
       "caption": "The highlighted input window contributes to the highlighted output location. This is the original lecture illustration of the mask, kernel, or filter operation. Source: Part II, slide 44 [[2]](#vision-ref-2).",
@@ -577,7 +577,7 @@
     {
       "name": "mean-filter-comparison",
       "path": "assets/visual-perception-slides/mean-filter-comparison.png",
-      "section": "6.8.2",
+      "section": "5.8.2",
       "before": "### 6.8.3 Gaussian",
       "title": "The visual effect of averaging",
       "caption": "The original and smoothed portraits illustrate the loss of fine detail. The lecture identifies the example as smoothing with a 21 by 21 averaging kernel. Source: Part II, slide 50 [[2]](#vision-ref-2).",
@@ -606,7 +606,7 @@
     {
       "name": "gaussian-kernel-views",
       "path": "assets/visual-perception-slides/gaussian-kernel-views.png",
-      "section": "6.8.3",
+      "section": "5.8.3",
       "before": "For image filtering",
       "title": "Three views of a Gaussian kernel",
       "caption": "The source image shows the one-dimensional profile, the two-dimensional weighting surface, and an intensity view of the kernel. These are complementary views of the weighting discussed in this section. Source: Part II, slide 51 [[2]](#vision-ref-2).",
@@ -635,7 +635,7 @@
     {
       "name": "gaussian-blur-progression",
       "path": "assets/visual-perception-slides/gaussian-blur-progression.png",
-      "section": "6.8.3",
+      "section": "5.8.3",
       "before": "### 6.8.4 A minimal",
       "title": "Increasing the Gaussian scale",
       "caption": "The lecture pairs broader weighting curves with progressively smoother images, labeled with sigma values of 4, 8, 16, and 32. Observe the loss of edge detail rather than treating smoothing as uniformly beneficial. Source: Part II, slide 57 [[2]](#vision-ref-2).",
@@ -664,7 +664,7 @@
     {
       "name": "dyadic-image-operation",
       "path": "assets/visual-perception-slides/dyadic-image-operation.png",
-      "section": "6.9",
+      "section": "5.9",
       "before": "The lectures list addition",
       "title": "Combining two corresponding pixels",
       "caption": "Two input images contribute to one output image. The highlighted rows and columns identify the corresponding pixel locations used in the dyadic operation. Source: Part II, slide 58 [[2]](#vision-ref-2).",
@@ -693,7 +693,7 @@
     {
       "name": "chroma-keying-example",
       "path": "assets/visual-perception-slides/chroma-keying-example.png",
-      "section": "6.9",
+      "section": "5.9",
       "before": "(vision-pipeline)=",
       "title": "From a green-screen image to a composite",
       "caption": "The four original panels show the subject, a channel histogram, a mask, and the composite. Connect the white foreground region of the mask to the selection equation above. Source: Part II, slide 59 [[2]](#vision-ref-2).",

@@ -1,4 +1,4 @@
-/* Chapter 6 interactive visual ensemble model. Synthetic 3D projected shapes only.
+/* Chapter 5 interactive visual ensemble model. Synthetic 3D projected shapes only.
  * Pipeline: rendered pixels -> nonoverlapping RF pooling -> coarse RF-level contour
  * -> convex hull -> 3-vs-4-sided geometric decision -> explanatory edge/corner proxies.
  * NOT an SNN; no learned weights; not an empirical object-recognition result.

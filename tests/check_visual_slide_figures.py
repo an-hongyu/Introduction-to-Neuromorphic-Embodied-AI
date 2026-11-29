@@ -1,4 +1,4 @@
-"""Verify source-attributed original slide figures in Chapter 6 and its HTML."""
+"""Verify source-attributed original slide figures in Chapter 5 and its HTML."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit

@@ -81,7 +81,7 @@ def publish_redirect(source: str, title: str, landing: str, destinations: dict[s
 
 
 def publish() -> None:
-    publish_redirect("chapters/grid-to-place", "Spatial Cells and Their Models",
+    publish_redirect("chapters/grid-to-place", "Grid Cells and Grid-to-Place Mapping - Chapter 4",
                      SPATIAL + "#grid-place-readout",
                      {anchor: SPATIAL + "#" + target for anchor, target in ANCHORS.items()})
     lif_anchors = (

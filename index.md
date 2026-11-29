@@ -54,17 +54,15 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 
 ## Computational laboratories
 
-- [Computational Models of Neurons: laboratory guide](chapters/computational-neuron-models-lab.md): begin with model choice, units, simulation steps, and validation.
-- [Laboratory 1: LIF Neuron](notebooks/lif_neuron.ipynb): membrane integration, threshold, reset, and analytical checks.
-- [Laboratory 2: Place Cells](notebooks/place_cells.ipynb): trajectory, stochastic spikes, and occupancy-normalized maps. See the [Place Cell laboratory guide](chapters/04-place-cells.md).
-- [Laboratory 3: Hebbian Learning](notebooks/hebbian_learning.ipynb): paired-pattern association, ambiguous cues, and an illustrative STDP window.
+- [Lab 1 · Leaky Integrate-and-Fire Neuron](notebooks/lif_neuron.ipynb) explores membrane integration, threshold, and reset.
+- [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
+- [Lab 3 · LiDAR Encoding](notebooks/lidar_encoding.ipynb) maps scan ranges to 36 sensory channels with validity masks.
+- [Lab 4 · Vibration Encoding](notebooks/vibration_encoding.ipynb) detects vibration using a trailing RMS window.
+- [Lab 5 · Hebbian Learning and Associative Learning](notebooks/hebbian_learning.ipynb) compares partial-cue recall and follows it with [paired-cue conditioning](notebooks/conditioning.ipynb).
+- [Lab 6 · Spatial Cell Models — Place Cells](notebooks/place_cells.ipynb) estimates a firing field from simulated trajectories and spikes.
+- [Lab 7 · Spatial Cell Models — Grid-to-Place Mapping](notebooks/grid_to_place.ipynb) explores grid geometry and a weighted place-like readout.
 
-- [Laboratory 4: Hodgkin–Huxley](notebooks/hodgkin_huxley.ipynb): gates, ionic currents, sodium ablation, and numerical checks.
-- [Laboratory 5: Conditioning](notebooks/conditioning.ipynb): paired/unpaired/frozen schedules and separate LIF recall.
-- [Laboratory 6: Sensory Encoding](notebooks/sensory_encoding.ipynb): synthetic RGB, vibration, and 36-channel LiDAR.
-- [Laboratory 7: One Neuron in Nengo](notebooks/nengo_single_neuron.ipynb): normalized-current API example and analytical firing-rate check.
-
-- [Laboratory 8: Grid Cells to Place-Like Fields](notebooks/grid_to_place.ipynb): grid geometry, periodic ambiguity, and explicit weighted threshold mapping.
+Find lab guides and companion notebooks in the [course-to-book reading map](chapters/course-reading-map.md#eight-executable-laboratories).
 
 Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
 
@@ -78,9 +76,9 @@ Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for th
 
 ## For students and researchers
 
-Prerequisites: introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. The laboratories use NumPy and Matplotlib and run on a standard laptop or Google Colab. Laboratory 7 also uses Nengo; installation instructions and pinned dependencies are provided.
+The labs assume introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. They use NumPy and Matplotlib and run on a standard laptop or Google Colab. The [Nengo companion notebook](notebooks/nengo_single_neuron.ipynb) includes installation instructions.
 
-> **Project status.** Nine numbered chapters with spatial-cell models integrated into Chapter 4, and eight executable laboratories are available. The ROS 2/Gazebo chapters provide integration and evaluation guides; a complete simulated robot has not been validated in this release. Advanced topics listed in the roadmap remain planned. The Spike Flow Networks material will be labeled as a research framework and separated from established neuroscience.
+> **Project status.** The book has nine numbered chapters and seven numbered labs. Chapter 4 covers spatial-cell models. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
 
 ## Citation
 

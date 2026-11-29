@@ -10,7 +10,8 @@ Laboratory tasks that change parameters require running the supplied notebooks t
 
 The former separate model exercises are now **Chapter 4, Exercises 11-16**. Their [worked solutions](solutions-foundations.md#spatial-solutions) are alongside the other spatial-cell solutions at the end of the book.
 
-## Laboratory 1 — Computational Neuron Models, L1.5 Exercises
+(laboratory-1-computational-neuron-models-l1-5-exercises)=
+## Lab 1 — Computational Neuron Models, L1.5 Exercises
 
 [Original exercises](computational-neuron-models-lab.md#l15-exercises-and-next-laboratory)
 
@@ -20,7 +21,8 @@ The former separate model exercises are now **Chapter 4, Exercises 11-16**. Thei
 4. **Spike events versus voltage peaks.** The LIF voltage trace is reset at threshold rather than showing an HH-like action-potential waveform. Search the separately returned event-time array for spikes; the reset trace alone cannot reconstruct the modeled sodium/potassium spike shape.
 5. **Transition to place cells.** The neuron notebook maps prescribed current to a membrane-voltage trajectory and threshold/reset spikes. The Place Cell notebook maps known position to a prescribed rate field and samples spikes stochastically under a Poisson assumption. It changes both the source of rate input (trajectory) and the spike-generation model; neither is a demonstration of robot self-localization.
 
-## Laboratory 2 — Place Cell from Scratch, Exercises
+(laboratory-2-place-cell-from-scratch-exercises)=
+## Lab 6 — Place Cell from Scratch, Exercises
 
 [Original exercises](04-place-cells.md#exercises)
 

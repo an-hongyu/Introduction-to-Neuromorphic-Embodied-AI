@@ -68,9 +68,9 @@ assert np.isclose(grid_to_place(.12,-.08,make_cells())[2],25)
 print('Grid/place checks passed: lattice spacing, 60-degree symmetry, scaling, aligned peak, and zero-weight output.')
 '''
 if __name__=='__main__':
-    intro='''# Laboratory 8 — Grid Cells to Place-Like Fields
+    intro='''# Lab 7 — Spatial Cell Models: Grid-to-Place Mapping
 
-Companion to the Grid Cells and Grid-to-Place Mapping chapter. This is a fully specified feedforward teaching construction based on Liu et al.'s interference and threshold-sum framework. The phases are deliberately aligned; weights are fixed. No Gaussian place field is inserted, and no synaptic learning or spike generation is claimed.
+Companion to the [grid-to-place model in Chapter 4](../chapters/02-spatial-cells.md#grid-place-readout). This is a fully specified feedforward teaching construction based on Liu et al.'s interference and threshold-sum framework. The phases are deliberately aligned; weights are fixed. No Gaussian place field is inserted, and no synaptic learning or spike generation is claimed.
 
 [Run in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb)
 

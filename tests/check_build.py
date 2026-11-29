@@ -72,7 +72,14 @@ for chapter in (Path(__file__).resolve().parents[1] / 'chapters').glob('*.md'):
 assert '58 slides of the original' not in chapter2_source, 'Outdated HH slide-walkthrough introduction remains'
 assert 'slide-by-slide companion' not in chapter2_source.lower(), 'Chapter 2 still redirects to a separate HH guide'
 assert 'Tinotenda Taderera' in all_html, 'Reviewer acknowledgement is missing from the published book'
-assert len(list(root.rglob('*.ipynb'))) >= 8, 'Expected eight downloadable laboratories'
+assert len(list(root.rglob('*.ipynb'))) >= 11, 'Expected all seven labs and four companion notebooks'
+lab_pages = ('lif-neuron', 'visual-perception', 'lidar-encoding', 'vibration-encoding',
+             'hebbian-learning', 'place-cells', 'grid-to-place')
+for number, slug in enumerate(lab_pages, 1):
+    notebook_page = (root / 'notebooks' / slug / 'index.html').read_text()
+    assert f'<title>Lab {number} — ' in notebook_page, f'Incorrect lab number for {slug}'
+lab_nav = re.findall(r'<a title="Lab (\d+) — ', notebook_page)
+assert lab_nav == [str(n) for n in range(1, 8)], f'Incorrect lab navigation order: {lab_nav}'
 assert len(list(root.rglob('*.png'))) >= 17, 'Expected at least seventeen notebook figure outputs'
 assert (root / 'lif-interactive.html').is_file(), 'Missing embedded LIF application'
 assert 'Interactive LIF neuron explorer' in all_html, 'Missing LIF iframe in chapter'

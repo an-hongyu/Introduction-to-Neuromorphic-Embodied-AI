@@ -37,16 +37,21 @@ project:
     - file: chapters/10-associative-learning-robot.md
   - title: Computational Laboratories
     children:
-    - file: chapters/computational-neuron-models-lab.md
     - file: notebooks/lif_neuron.ipynb
-    - file: chapters/04-place-cells.md
-    - file: notebooks/place_cells.ipynb
+    - file: notebooks/visual_perception.ipynb
+    - file: notebooks/lidar_encoding.ipynb
+    - file: notebooks/vibration_encoding.ipynb
     - file: notebooks/hebbian_learning.ipynb
-    - file: notebooks/hodgkin_huxley.ipynb
+    - file: notebooks/place_cells.ipynb
+    - file: notebooks/grid_to_place.ipynb
+  - title: Lab Guides and Companion Notebooks
+    children:
+    - file: chapters/computational-neuron-models-lab.md
+    - file: chapters/04-place-cells.md
     - file: notebooks/conditioning.ipynb
+    - file: notebooks/hodgkin_huxley.ipynb
     - file: notebooks/sensory_encoding.ipynb
     - file: notebooks/nengo_single_neuron.ipynb
-    - file: notebooks/grid_to_place.ipynb
   - title: Context and Roadmap
     children:
     - file: chapters/course-reading-map.md

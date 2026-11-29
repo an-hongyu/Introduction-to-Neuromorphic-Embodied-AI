@@ -30,7 +30,7 @@ TOPICS = [
  ('ch9', 'Chapter 8 - Nengo, ROS 2, and Gazebo', '09-nengo-ros-gazebo', 'solutions-embodied', 'Chapter 8 '),
  ('ch10', 'Chapter 9 - Associative Learning Robot', '10-associative-learning-robot', 'solutions-embodied', 'Chapter 9 '),
  ('overview', 'Overview - Embodied AI', '01-introduction', 'solutions-foundations', 'Overview '),
- ('labs', 'Computational Laboratories', 'computational-neuron-models-lab', 'solutions-laboratories', 'Laboratory 1 '),
+ ('labs', 'Computational Laboratories', 'computational-neuron-models-lab', 'solutions-laboratories', 'Lab 1 '),
 ]
 
 
@@ -82,12 +82,12 @@ def groups_for(topic: tuple) -> list[dict]:
     _, _, stem, sol, prefix = topic
     groups = [source_group(stem, sol, prefix)]
     if topic[0] == 'labs':
-        groups.append(source_group('04-place-cells', sol, 'Laboratory 2 '))
+        groups.append(source_group('04-place-cells', sol, 'Lab 6 '))
     return groups
 
 
 def source_for(topic: tuple, section: str) -> str:
-    if topic[0] == 'labs' and section.startswith('L2'):
+    if topic[0] == 'labs' and section.startswith('L6.'):
         return '04-place-cells'
     return topic[2]
 
@@ -172,6 +172,9 @@ def make_question(row: tuple, topic: tuple, question_id: str, offset: int, secti
         label = f'CH{chapter}{question_id[len(topic_id):].upper()}'
         # Use the original chapter number in saved answer signatures.
         signature_row = (f'{topic_id[2:]}.{subsection}', *row[1:])
+    elif stem == '04-place-cells':
+        # Keep saved answers for the former Lab 2 place-cell questions.
+        signature_row = (section.replace('L6.', 'L2.', 1), *row[1:])
     sig = hashlib.sha256(json.dumps(signature_row, ensure_ascii=True).encode()).hexdigest()[:16]
     return dict(id=question_id, label=label, topic=topic_id, kind=kind, prompt=prompt, options=displayed,
                 answer=offset, explanation=explanation, sourceStem=stem, sourceSection=section,

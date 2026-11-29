@@ -4,7 +4,7 @@ title: Curriculum and Development Roadmap
 
 # Curriculum and Development Roadmap
 
-Nine numbered chapters with spatial-cell models integrated into Chapter 4, and eight computational laboratories are available. The [course-to-book map](course-reading-map.md) identifies the corresponding lecture topics. Available text and executed synthetic models are distinguished from simulator and hardware validation.
+The book has nine numbered chapters and seven numbered labs. Chapter 4 covers spatial-cell models. The [course-to-book map](course-reading-map.md) identifies the corresponding lecture topics. Available text and executed synthetic models are distinguished from simulator and hardware validation.
 
 ## Part I — Foundations: available
 
@@ -15,17 +15,17 @@ Nine numbered chapters with spatial-cell models integrated into Chapter 4, and e
 
 ## Part II — Encoding and embodied learning: available
 
-6. [Visual Perception and Cue Encoding](06-visual-perception.md)
-7. [Inertial Sensing and Vibration Encoding](07-inertial-sensing.md)
-8. [LiDAR and Thirty-Six-Channel Spatial Encoding](08-lidar-encoding.md)
-9. [Nengo, ROS 2, and Gazebo Integration](09-nengo-ros-gazebo.md)
-10. [Capstone: An Associative Learning Robot](10-associative-learning-robot.md)
+5. [Visual Perception and Cue Encoding](06-visual-perception.md)
+6. [Inertial Sensing and Vibration Encoding](07-inertial-sensing.md)
+7. [LiDAR and Thirty-Six-Channel Spatial Encoding](08-lidar-encoding.md)
+8. [Nengo, ROS 2, and Gazebo Integration](09-nengo-ros-gazebo.md)
+9. [Capstone: An Associative Learning Robot](10-associative-learning-robot.md)
 
 The HH, conditioning, sensory, and single-neuron Nengo examples execute in Python. The ROS 2/Gazebo material is a staged integration guide, not a supplied and validated robot deployment. No neuromorphic hardware result is claimed by these teaching examples.
 
 ## Computational laboratories: available
 
-See the [laboratory table](course-reading-map.md) for the complete sequence. The [neuron-model laboratory guide](computational-neuron-models-lab.md), [Place Cell guide](04-place-cells.md), and [closed-loop overview](01-introduction.md) remain available. All eight notebooks execute during the publishing workflow.
+See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence and companion notebooks. The publishing workflow runs all eleven notebooks.
 
 ## Advanced spatial representations and networks: planned
 

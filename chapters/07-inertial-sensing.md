@@ -47,7 +47,7 @@ def vibration_rms(z_acceleration):
     return time_s, rms
 ```
 
-[Laboratory 6](../notebooks/sensory_encoding.ipynb) generates a 20 Hz vibration from 0.8 to 1.6 s, amplitude 1 m/s², with a 9.81 m/s² stationary offset and seeded noise. In a full-cycle ideal window, sinusoidal RMS is $1/\sqrt2\approx0.707$ m/s². The quiet baseline remains well below the example threshold.
+[Lab 4](../notebooks/vibration_encoding.ipynb) generates a 20 Hz vibration from 0.8 to 1.6 s, amplitude 1 m/s², with a 9.81 m/s² stationary offset and seeded noise. In a full-cycle ideal window, sinusoidal RMS is $1/\sqrt2\approx0.707$ m/s². The quiet baseline remains well below the example threshold.
 
 ```{figure} ../assets/sensor-course-imu.png
 :label: fig-sensor-imu

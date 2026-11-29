@@ -110,22 +110,22 @@ The exponential update is exact between events under the constant-input assumpti
 
 ### 2.4.1 The membrane as an RC circuit
 
-The passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$. A leak path is represented by resistance $R_m=1/g_L$. A reversal-potential source $E_L$ sets the voltage to which the membrane relaxes without input. The capacitor is connected between the intracellular node and extracellular reference; the resistor and reversal source form the parallel leak branch. This is the passive-membrane construction in [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
+The passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$, while resistance $R_m=1/g_L$ provides a leak path. In the general membrane model, $E_L$ sets the voltage to which the membrane relaxes without input. The simplified circuit below measures voltage relative to this equilibrium, $u=V-E_L$, so $E_L$ is implicit in the voltage reference rather than drawn as a separate source. The general RC formulation is described in [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
 
-```{figure} ../assets/lif-rc-circuit.svg
+```{figure} ../assets/lif-rc-circuit.png
 :label: fig-lif-rc-circuit
-:alt: Original equivalent circuit with an input current source, membrane capacitor, leak resistor in series with a signed leak-reversal voltage source, and a separate abstract threshold and reset block
+:alt: An input node connects a parallel capacitor C and resistor R to a threshold detector whose output feeds back to a switch that discharges the capacitor
 :width: 100%
 
-**From membrane circuit to LIF.** Original teaching schematic based on the RC formulation in [[1]](#models-ref-1), sec. 1.3.1; the linked reference contains the source textbook's Fig. 1.6. The signed source voltage is −65 mV with the polarity shown. The dashed connection senses voltage for an abstract event rule; it is not an additional ionic-current branch or a transistor-level implementation.
+**From membrane circuit to LIF.** The capacitor stores charge, and the resistor provides leakage. When the voltage reaches threshold, the detector produces an output event and activates the reset switch. Ground represents zero relative voltage, $u=0$, corresponding to $V=E_L$ in this simplified model. Illustration supplied by Hongyu An.
 ```
 
 | Circuit element | Neuron interpretation | What the student changes |
 |---|---|---|
 | Capacitor $C_m$ | Membrane stores charge; $I_C=C_m\,dV/dt$ | `capacitance_pf` changes charging speed |
 | Leak resistor $R_m=1/g_L$ | Passive leak current $(V-E_L)/R_m$ | `leak_ns` changes leak, input resistance, and time constant |
-| Signed source $E_L$ | Effective leak reversal potential | `rest_mv` changes the no-input equilibrium |
-| Current source $I(t)$ | Injected current or an approximation to summed synaptic currents | Current amplitude, duration, and arrival times |
+| Reference potential $E_L$ (implicit in this diagram) | Effective leak reversal potential | `rest_mv` changes the no-input equilibrium |
+| Input current $I(t)$ | Injected current or an approximation to summed synaptic currents | Current amplitude, duration, and arrival times |
 | Threshold/reset rule | Records events and restarts the state after a spike | `threshold_mv`, `reset_mv`, and `refractory_ms` |
 
 Kirchhoff's current law gives
@@ -134,7 +134,7 @@ $$
 I(t)=I_C+I_R=C_m\frac{dV}{dt}+\frac{V-E_L}{R_m}.
 $$
 
-Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The source represents a reversal potential phenomenologically. The capacitor integrates the portion of the input current that remains after leakage; the resistor continuously draws the voltage toward the leak reversal potential. An RC circuit alone therefore produces charging and relaxation. Spike generation requires the additional threshold and reset mechanism.
+Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The parameter $E_L$ represents the effective leak reversal potential. The capacitor integrates the portion of the input current that remains after leakage; the resistor continuously draws the voltage toward the leak reversal potential. An RC circuit alone therefore produces charging and relaxation. Spike generation requires the additional threshold and reset mechanism.
 
 ```{figure} ../assets/ch2-lif/threshold-reset-circuit.png
 :label: fig-lif-threshold-reset-circuit

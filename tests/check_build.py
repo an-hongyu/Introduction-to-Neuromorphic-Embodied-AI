@@ -63,7 +63,8 @@ for figure in lif_figures:
     assert f':label: {figure["label"]}' in chapter2_source, f'LIF figure label missing: {asset.name}'
     assert figure['label'] in all_html and asset.stem in all_html, f'LIF illustration not published: {asset.name}'
     if asset.suffix.lower() == '.gif':
-        published = (path for path in root.rglob('*.gif') if asset.stem in path.stem)
+        # MyST shortens file-name prefixes when adding its content hash.
+        published = root.rglob('*.gif')
         assert any(hashlib.sha256(path.read_bytes()).hexdigest() == figure['sha256'] for path in published), f'Original LIF animation bytes not published: {asset.name}'
 lecture_prompt = re.compile(r'\bread\s+the\s+(?:figure|animation)\b', re.IGNORECASE)
 for chapter in (Path(__file__).resolve().parents[1] / 'chapters').glob('*.md'):

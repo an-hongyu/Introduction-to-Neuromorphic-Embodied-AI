@@ -28,7 +28,17 @@ for text in ['Introduction to Neuromorphic Embodied AI', 'Closed-Loop Overview',
 assert 'katex' in all_html or 'MathJax' in all_html or '<math' in all_html, 'No rendered mathematics'
 assert 'Toward Robots That Learn from Experience' in all_html, 'Preface heading is missing'
 assert 'Part I' in all_html and 'Part II' in all_html and 'Part III' in all_html, 'Three core neuron model sections missing'
-assert 'Slide-by-Slide Read-Along' in all_html and 'Slide 58' in all_html, '58-slide HH lecture commentary missing'
+# The original slide artwork and teaching notes must be INLINE in Chapter 2, not a separate guide.
+chapter2_source = (Path(__file__).resolve().parents[1] / 'chapters' / '03-computational-neuron-models.md').read_text()
+lecture_assets = Path(__file__).resolve().parents[1] / 'assets' / 'ch2-hh-slides'
+assert len(list(lecture_assets.glob('slide-*.webp'))) == 58, 'Expected all 58 original HH slide images'
+for i in range(1, 59):
+    slide = f'slide-{i:02d}.webp'
+    asset = lecture_assets / slide
+    assert asset.is_file() and asset.stat().st_size > 2000, f'Original HH slide image missing: {slide}'
+    assert f'../assets/ch2-hh-slides/{slide}' in chapter2_source, f'HH slide {i} is not embedded in Chapter 2'
+    assert f'fig-ch2-hh-slide-{i:02d}' in chapter2_source, f'HH slide {i} caption label missing'
+assert 'slide-by-slide companion' not in chapter2_source.lower(), 'Chapter 2 still redirects to a separate HH guide'
 assert 'Tinotenda Taderera' in all_html, 'Reviewer acknowledgement is missing from the published book'
 assert len(list(root.rglob('*.ipynb'))) >= 8, 'Expected eight downloadable laboratories'
 assert len(list(root.rglob('*.png'))) >= 17, 'Expected at least seventeen notebook figure outputs'

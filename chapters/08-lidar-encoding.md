@@ -1,8 +1,9 @@
 ---
-title: "Chapter 8 \u00b7 Neural Encoding for LiDAR Sensing"
+title: "Chapter 7 \u00b7 Neural Encoding for LiDAR Sensing"
 ---
 
-## 8.1 Learning objectives
+(id-8-1-learning-objectives)=
+## 7.1 Learning objectives
 
 LiDAR measures returned light, not navigation decisions or biological spatial-cell responses. This chapter follows the supplied **Introduction to LiDAR** lecture to explain ranging, scanning hardware, sensor parameters, point clouds, and sensing limitations using its original figures, animations, and videos [[1]](#lidar-ref-1). It then develops a **36-channel neural encoder**, a LiDAR-to-LIF model, and interactive boundary-response robot experiments. These computational parameters are teaching choices, not specifications or biological findings from the lecture.
 
@@ -19,7 +20,8 @@ By the end of this chapter, you should be able to:
 - Preserve missing-data masks and distinguish body-relative sensory activity from world-relative spatial-cell models.
 - Derive a selected-wall response, check its world-frame rotation invariance, and run the square/circular LiDAR-to-LIF robot experiments.
 
-## 8.2 What LiDAR measures
+(id-8-2-what-lidar-measures)=
+## 7.2 What LiDAR measures
 
 **LiDAR** stands for **Light Detection and Ranging**. In the lecture's pulsed ranging example, the instrument emits light, receives some of the light reflected by a target, and measures its round-trip delay. Associating range with beam direction produces geometric observations of the environment [[1]](#lidar-ref-1), slides 2-9.
 
@@ -33,7 +35,8 @@ The vehicle, handheld-device, and airborne examples illustrate different deploym
 **LiDAR on vehicles, consumer devices, and airborne platforms.** The source photographs illustrate different deployment platforms, not equal sensor capabilities. Source: lecture slide(s) 3 [[1]](#lidar-ref-1). Slide credit: Uber, Apple, Xiaomi, DJI.
 ```
 
-### 8.2.1 Lecture video: LiDAR in a scene
+(id-8-2-1-lecture-video-lidar-in-a-scene)=
+### 7.2.1 Lecture video: LiDAR in a scene
 
 The following is the original video linked on slide 2, **Lidar 101 from Velodyne Lidar**. Its title and poster come from the PowerPoint's online-media object. While watching, distinguish the physical scene from the point-cloud visualization and from any object labels added by a perception algorithm.
 
@@ -48,9 +51,11 @@ The following is the original video linked on slide 2, **Lidar 101 from Velodyne
 
 **Viewing question.** Which part of the display is a measurement of geometry, and which part is an interpretation of that geometry? A colored cluster or bounding box is not itself a raw optical time-of-flight measurement.
 
-## 8.3 From light propagation to a distance
+(id-8-3-from-light-propagation-to-a-distance)=
+## 7.3 From light propagation to a distance
 
-### 8.3.1 Round-trip time of flight
+(id-8-3-1-round-trip-time-of-flight)=
+### 7.3.1 Round-trip time of flight
 
 Let $\Delta t$ be the elapsed time between emission and reception of a return. Under the ideal propagation model used in the lecture,
 
@@ -74,7 +79,8 @@ The horizontal separation between an emitted pulse and its corresponding return 
 
 The lecture also shows a phase-shift drawing on slides 5 and 7. It illustrates comparing transmitted and received signals, but does not provide a complete phase-ranging algorithm, modulation-frequency specification, or ambiguity-resolution procedure. The numerical examples here therefore use the explicitly stated time-of-flight equation rather than treating all LiDAR architectures as identical.
 
-### 8.3.2 Three different clocks
+(id-8-3-2-three-different-clocks)=
+### 7.3.2 Three different clocks
 
 Keep the following intervals separate:
 
@@ -86,9 +92,11 @@ Keep the following intervals separate:
 
 A neural encoder that emits an earlier spike for a nearer obstacle uses an **additional chosen latency rule**. Its millisecond-scale response is not the nanosecond optical flight time. Likewise, a 10 Hz scan update and a 40 Hz neural firing rate describe different processes.
 
-## 8.4 Components and scanning mechanisms
+(id-8-4-components-and-scanning-mechanisms)=
+## 7.4 Components and scanning mechanisms
 
-### 8.4.1 Follow the signal through the hardware
+(id-8-4-1-follow-the-signal-through-the-hardware)=
+### 7.4.1 Follow the signal through the hardware
 
 The lecture separates four roles: the laser source produces the outgoing light; transmit optics direct it; receive optics and a detector collect the return; and timing/readout electronics convert that response into a measurement. Its block diagram distinguishes transmit optical paths, receive optical paths, and electrical connections [[1]](#lidar-ref-1), slides 15-17.
 
@@ -102,7 +110,8 @@ The lecture separates four roles: the laser source produces the outgoing light; 
 
 The transmit and receive apertures may share an optical path or use separate paths, as discussed under the lecture's monostatic/bistatic terminology. The important modeling question is what measurement and coordinate convention the complete instrument delivers. The neural encoder does not need to simulate every optical component, but it must respect that measurement contract.
 
-### 8.4.2 Fixed-direction, planar, and multibeam measurements
+(id-8-4-2-fixed-direction-planar-and-multibeam-measurements)=
+### 7.4.2 Fixed-direction, planar, and multibeam measurements
 
 A fixed-direction measurement reports distance along a particular line of sight. A planar scanner changes azimuth and produces a sequence of range-angle samples in a plane. A multibeam system additionally samples several elevation directions. The lecture's rotating mechanism and its labeled elevation channels make this distinction visible [[1]](#lidar-ref-1), slides 8-9 and 18-19.
 
@@ -124,9 +133,11 @@ As the beam sweeps across the scene, successive intersections produce a sequence
 **Mechanical scanning and multiple elevation channels.** The rotating mechanism and the separate elevation channels sample different directions. Source: lecture slide(s) 15, 18 [[1]](#lidar-ref-1). The multichannel illustration identifies a Hesai device.
 ```
 
-## 8.5 Survey applications, intensity, and multiple returns
+(id-8-5-survey-applications-intensity-and-multiple-returns)=
+## 7.5 Survey applications, intensity, and multiple returns
 
-### 8.5.1 Airborne, terrestrial, and mobile systems
+(id-8-5-1-airborne-terrestrial-and-mobile-systems)=
+### 7.5.1 Airborne, terrestrial, and mobile systems
 
 The lecture organizes deployment into airborne surveying, ground-based terrestrial surveying, and mobile systems mounted on vehicles. Topographic applications describe terrain, buildings, and vegetation; terrestrial and mobile examples connect this geometry to nearby structures and driving scenes [[1]](#lidar-ref-1), slides 10-11, 22-23, and 29.
 
@@ -142,13 +153,15 @@ Airborne data collection combines a laser scanner with platform position and att
 
 In airborne scanning, the scan line sweeps across the scene as the aircraft moves forward. Each return must be associated with the platform position and orientation at acquisition. The illustrated footprint describes one example rather than a universal LiDAR spot size.
 
-### 8.5.2 Return intensity is not range
+(id-8-5-2-return-intensity-is-not-range)=
+### 7.5.2 Return intensity is not range
 
 Slide 24 describes return intensity as a measure associated with received reflected energy. Surface reflection and absorption affect the signal. Range describes **where** a return is; intensity describes an aspect of **how strongly** it was received. Intensity can help characterize surfaces, but the lecture does not define a calibrated material classifier or a universal intensity-to-material equation [[1]](#lidar-ref-1).
 
 Do not map point-cloud display colors directly to neural firing rates without reading the visualization's legend. Color may represent elevation, intensity, return order, a semantic label, or another assigned quantity. It need not represent visible surface color.
 
-### 8.5.3 Why a pulse can have multiple returns
+(id-8-5-3-why-a-pulse-can-have-multiple-returns)=
+### 7.5.3 Why a pulse can have multiple returns
 
 A beam footprint can encounter leaves, branches, and ground at different depths. Some light returns from an upper surface while other light passes through gaps and returns later. The lecture illustrates the resulting peaks and discretized returns [[1]](#lidar-ref-1), slides 25-27; its linked NEON tutorial explains the same waveform interpretation [[2]](#lidar-ref-4).
 
@@ -172,7 +185,8 @@ An earlier peak corresponds to a shorter optical path in this example. The talle
 
 The return-order visualization uses red for the first return, yellow for the second, and green for the third. These colors encode return order rather than the tree's visible colors. A pulse may produce several returns, although the illustration does not establish that every instrument records all of them on every pulse.
 
-### 8.5.4 Bathymetric sensing
+(id-8-5-4-bathymetric-sensing)=
+### 7.5.4 Bathymetric sensing
 
 Bathymetric LiDAR targets water depth and submerged terrain. The lecture diagram distinguishes a water-surface return from a bottom return and emphasizes attenuation in water [[1]](#lidar-ref-1), slide 28.
 
@@ -186,9 +200,11 @@ Bathymetric LiDAR targets water depth and submerged terrain. The lecture diagram
 
 **Technical clarification beyond the slide wording.** Slide 28 describes the penetrating channel as shorter-wavelength near-infrared. The linked MathWorks overview instead identifies an additional **green laser** for transmission through the water column. The illustration is retained, but its general near-infrared wording is not used as an instrument specification [[3]](#lidar-ref-3). The air-path equation by itself is also not a complete water-depth model: the propagation path and speed in each medium must be accounted for.
 
-## 8.6 Parameters that determine what the encoder can see
+(id-8-6-parameters-that-determine-what-the-encoder-can-see)=
+## 7.6 Parameters that determine what the encoder can see
 
-### 8.6.1 Field of view and angular sampling
+(id-8-6-1-field-of-view-and-angular-sampling)=
+### 7.6.1 Field of view and angular sampling
 
 **Field of view (FOV)** describes angular coverage. **Angular sampling/resolution** concerns the separation of sampled directions and the angular detail that can be distinguished. A wide field of view does not guarantee fine sampling. The lecture distinguishes horizontal and vertical quantities in its range/FOV diagram [[1]](#lidar-ref-1), slides 30-32.
 
@@ -218,7 +234,8 @@ $$
 
 for small angles expressed in radians. At 10 m, a 1-degree separation is about 0.175 m; a 10-degree separation is about 1.74 m. This calculation explains why a thin obstacle can occupy only a small part of a neural sector. It is not an assertion that each 10-degree sector is sampled by only one physical beam.
 
-### 8.6.2 Range resolution, precision, and maximum range
+(id-8-6-2-range-resolution-precision-and-maximum-range)=
+### 7.6.2 Range resolution, precision, and maximum range
 
 Slide 34 writes range, range resolution, and maximum range in terms of different timing quantities. If two returns can be separated in time by $\delta t$, their ideal range separation is
 
@@ -240,7 +257,8 @@ The short-, medium-, and long-range categories on slide 33 are descriptive lectu
 **Coverage and mounting geometry leave blind spots.** The two configurations show how placement and coverage affect unobserved regions. Source: lecture slide(s) 33 [[1]](#lidar-ref-1).
 ```
 
-### 8.6.3 Wavelength and safe operation
+(id-8-6-3-wavelength-and-safe-operation)=
+### 7.6.3 Wavelength and safe operation
 
 Slides 12-14 compare wavelength groups and discuss repetition rate, detection, and eye safety. They motivate asking how wavelength interacts with detector technology and the environment, but their "eye-safe" wording is not a safety certification for a complete device [[1]](#lidar-ref-1).
 
@@ -248,9 +266,11 @@ Slides 12-14 compare wavelength groups and discuss repetition rate, detection, a
 
 For the simulated encoder below, no real laser is operated. Simulating a short range or increasing a neural firing-rate parameter does not authorize changing a physical laser's power.
 
-## 8.7 From samples to point clouds
+(id-8-7-from-samples-to-point-clouds)=
+## 7.7 From samples to point clouds
 
-### 8.7.1 Geometry and attributes
+(id-8-7-1-geometry-and-attributes)=
+### 7.7.1 Geometry and attributes
 
 A point cloud is a collection of spatial points. The lecture lists coordinates $(X,Y,Z)$ and possible attributes such as intensity, return number, and positioning information [[1]](#lidar-ref-1), slide 35. A planar scan is a more restricted set of directions, even when plotted inside a three-dimensional viewer.
 
@@ -280,7 +300,8 @@ $$
 
 These equations are textbook geometry accompanying the lecture, not a claim about the packet layout of every LiDAR. A point cloud from a moving sensor must be transformed and aligned before successive observations can form a consistent map.
 
-### 8.7.2 A ROS planar-scan contract
+(id-8-7-2-a-ros-planar-scan-contract)=
+### 7.7.2 A ROS planar-scan contract
 
 For the robot exercises, use the actual `LaserScan` metadata rather than assuming that an array index already equals a bearing. In the message frame, zero angle points along positive x and angles increase about positive z. The header timestamp refers to the first ray [[5]](#lidar-ref-2).
 
@@ -295,9 +316,11 @@ For the robot exercises, use the actual `LaserScan` metadata rather than assumin
 
 For sample $i$, a corresponding calculation is $\theta_i=\theta_{\min}+i\Delta\theta$ and $t_i=t_0+i\Delta t_{\mathrm{ray}}$. Confirm the sensor mounting before calling these robot-body coordinates. Read the driver contract for special values; an invalid measurement is not automatically a confirmed empty ray.
 
-## 8.8 Advantages, limitations, and failure modes
+(id-8-8-advantages-limitations-and-failure-modes)=
+## 7.8 Advantages, limitations, and failure modes
 
-### 8.8.1 Geometry complements appearance
+(id-8-8-1-geometry-complements-appearance)=
+### 7.8.1 Geometry complements appearance
 
 The lecture contrasts metric range geometry with a camera's two-dimensional image, wide horizontal coverage with a narrower illustrated camera view, and active ranging with a dark camera image [[1]](#lidar-ref-1), slides 36-38.
 
@@ -311,7 +334,8 @@ The lecture contrasts metric range geometry with a camera's two-dimensional imag
 
 Read these as comparisons of the illustrated systems, not universal specifications. Not every LiDAR has a 360-degree view, and the slide's "no degradation at night" wording does not eliminate other sensing limitations. The practical benefit is that the sensor supplies its own illumination for ranging; acquisition still needs to be checked in the conditions of the intended task.
 
-### 8.8.2 Reflective and transparent surfaces
+(id-8-8-2-reflective-and-transparent-surfaces)=
+### 7.8.2 Reflective and transparent surfaces
 
 Slide 39 warns about glass and reflective surfaces. Its own figure shows transmitted paths, reflected paths, and apparent points behind a glass surface [[1]](#lidar-ref-1). Thus "cannot detect" is better treated here as the slide's warning about **unreliable interpretation**, not as proof that every such surface always yields zero returns.
 
@@ -325,7 +349,8 @@ Slide 39 warns about glass and reflective surfaces. Its own figure shows transmi
 
 For a neural controller, a spurious close return and a missing return have different consequences. The former may trigger avoidance; the latter should remain marked as unknown unless another validated measurement resolves it. Removing all unusual points without a documented rule can hide a real thin obstacle.
 
-### 8.8.3 Weather and competing returns
+(id-8-8-3-weather-and-competing-returns)=
+### 7.8.3 Weather and competing returns
 
 The fog, snow, and target illustration shows how energy may return before the beam reaches the intended object. The lecture uses it to motivate weather-dependent attenuation and unwanted returns [[1]](#lidar-ref-1), slides 40-41.
 
@@ -341,7 +366,8 @@ The fog, snow, and target illustration shows how energy may return before the be
 
 In an evaluation, log the proportion of invalid sectors, unexpected near returns, and changes to the neural representation. A lower average firing rate alone does not prove improved perception: an encoder that discards difficult observations could simply be losing information.
 
-### 8.8.4 Sequential acquisition and motion distortion
+(id-8-8-4-sequential-acquisition-and-motion-distortion)=
+### 7.8.4 Sequential acquisition and motion distortion
 
 The lecture calls the within-scan timing problem a **rolling shutter effect**: early and late beams observe the scene at different times. The moving-object example shows two positions separated by 100 ms [[1]](#lidar-ref-1), slides 42-44.
 
@@ -355,9 +381,11 @@ The lecture calls the within-scan timing problem a **rolling shutter effect**: e
 
 **Worked example.** At a constant 1 m/s, a platform translates 0.1 m during a 100 ms sweep. At a constant 90 degrees/s, it rotates 9 degrees during that interval. These are kinematic calculations, not values measured in the video. Assigning a single pose to every ray can therefore change reconstructed boundaries. Retain ray times and pose estimates when evaluating spatial representations.
 
-## 8.9 Worked neural encoder: 36 angular sectors
+(id-8-9-worked-neural-encoder-36-angular-sectors)=
+## 7.9 Worked neural encoder: 36 angular sectors
 
-### 8.9.1 State exactly what each channel represents
+(id-8-9-1-state-exactly-what-each-channel-represents)=
+### 7.9.1 State exactly what each channel represents
 
 Retain the book's compact planar interface: **36 angular channels, each covering 10 degrees**. The number is a design choice for the robot model, not a claim about the number of biological border cells or the number of lasers in the instrument.
 
@@ -370,9 +398,10 @@ $$
 
 Sector $k$ covers $[-\pi+k\Delta\theta,-\pi+(k+1)\Delta\theta)$ with $\Delta\theta=2\pi/36$. Under this convention, sector 18 covers $[0,10^\circ)$; forward is a sector boundary, not a sector center. A centered-forward convention is also possible, but must be implemented consistently rather than silently shifting channel labels.
 
-**Conventions differ in the interactive maze:** the executable square/circle example ray-casts **36 ray directions centered** at $\alpha_k=(k-18)10^\circ$; forward is exactly ray 18. The sector-aggregation Python example above remains edge-aligned. See [Section 8.9.6](#lidar-complete-parameter-derivation) for the explicit distinction and all simulation constants.
+**Conventions differ in the interactive maze:** the executable square/circle example ray-casts **36 ray directions centered** at $\alpha_k=(k-18)10^\circ$; forward is exactly ray 18. The sector-aggregation Python example above remains edge-aligned. See [Section 7.9.6](#lidar-complete-parameter-derivation) for the explicit distinction and all simulation constants.
 
-### 8.9.2 Aggregate valid measurements before encoding them
+(id-8-9-2-aggregate-valid-measurements-before-encoding-them)=
+### 7.9.2 Aggregate valid measurements before encoding them
 
 For each sector, select the minimum finite range within the configured limits:
 
@@ -384,7 +413,8 @@ The minimum preserves the nearest observed return but discards the sector's rema
 
 A sector with no accepted return has $m_k=0$ and an unknown distance. Keep that validity mask separate from its neural activity. In the conservative implementation below, `NaN`, infinity, out-of-limit values, and nonfinite angles are excluded; a particular driver may justify a more specific interpretation of infinity, but that requires its documented contract.
 
-### 8.9.3 The existing distance-to-rate map
+(id-8-9-3-the-existing-distance-to-rate-map)=
+### 7.9.3 The existing distance-to-rate map
 
 For valid sectors, the teaching map remains
 
@@ -443,7 +473,8 @@ This function assumes angles already refer to the intended body frame. A sensor 
 **The existing 36-sector teaching experiment.** A nearer frontal obstacle, farther background, and missing angular sector illustrate the chosen distance-to-rate mapping. This is a synthetic textbook example, not a recording from the sensor hardware. Run [Laboratory 6](../notebooks/sensory_encoding.ipynb) to vary obstacle direction, sector count, and invalid samples.
 ```
 
-### 8.9.4 From a prescribed rate to spike events
+(id-8-9-4-from-a-prescribed-rate-to-spike-events)=
+### 7.9.4 From a prescribed rate to spike events
 
 One possible implementation is a Poisson event generator. Under that explicit assumption, a rate $r_k$ over a window $T$ seconds gives an expected count $\mathbb E[N_k]=r_kT$. The count is not guaranteed on any one trial. For 42.8 Hz over 0.5 s, the expectation is 21.4 events; an observed count must be an integer.
 
@@ -484,7 +515,7 @@ The next subsection implements a physical-unit LIF neuron using a chosen **dista
 
 (lidar-lif-border)=
 
-### 8.9.5 LiDAR to LIF: nearer boundaries produce more spikes
+### 7.9.5 LiDAR to LIF: nearer boundaries produce more spikes
 
 The preceding rate encoder **prescribes** firing rates; an actual **leaky integrate-and-fire (LIF)** model instead integrates a current determined by the measured distance. For each valid LiDAR sector $k$, choose the teaching input-current map
 
@@ -586,7 +617,7 @@ for i in range(d.size):
 assert measured_hz[0] > measured_hz[1] > measured_hz[2] > measured_hz[3]
 assert measured_hz[3] == 0 and not valid_mask[4]
 
-# Apply to the 36-sector scan from Section 8.9.3:
+# Apply to the 36-sector scan from Section 7.9.3:
 # counts36, hz36, pA36 = lidar_lif_spikes(distance, valid)
 ```
 
@@ -595,11 +626,11 @@ assert measured_hz[3] == 0 and not valid_mask[4]
 
 (lidar-complete-parameter-derivation)=
 
-### 8.9.6 Boundary-distance model, coordinate transforms, and RF/LIF parameters
+### 7.9.6 Boundary-distance model, coordinate transforms, and RF/LIF parameters
 
 The [interactive square/circular robot experiment](#lidar-interactive-border-maze) has **two implemented encoders**, which must not be confused:
 
-- **Egocentric LiDAR sector neurons (36):** a range $d_k$ measured along a robot-relative ray produces a *linear distance-to-current* function $I_k$, followed by LIF spikes. Section 8.9.3 separately defines a **prescribed linear rate** $r_k$, which is **not** the LIF rate.
+- **Egocentric LiDAR sector neurons (36):** a range $d_k$ measured along a robot-relative ray produces a *linear distance-to-current* function $I_k$, followed by LIF spikes. Section 7.9.3 separately defines a **prescribed linear rate** $r_k$, which is **not** the LIF rate.
 - **Allocentric border-selective readout (one extra LIF neuron):** valid LiDAR ray endpoints are projected to the world frame, **all enclosing borders are selected by default**, and the estimated distance to the nearest boundary $d_{\mathrm{border}}$ drives a **Gaussian current receptive field**. An optional single-wall / arc mode uses $d_w$ instead. The downstream LIF firing rate is nonlinear and is **not itself Gaussian**.
 
 #### Boundary-distance tuning: descriptive rate versus implemented input current
@@ -651,7 +682,7 @@ $$
 \qquad \theta_k^{\mathrm{world}}=\psi+\alpha_k.
 $$
 
-Here $\psi$ is the robot heading (rad); $k=18$ measures straight ahead. This differs by a half-sector offset from the **edge-aligned binning** in Section 8.9.1, which remains suitable for aggregating a real `LaserScan`. In the interactive demonstration, **one ray is ray-cast at each sector center**, so there is no hidden raw high-density scan or sector-minimum aggregation.
+Here $\psi$ is the robot heading (rad); $k=18$ measures straight ahead. This differs by a half-sector offset from the **edge-aligned binning** in Section 7.9.1, which remains suitable for aggregating a real `LaserScan`. In the interactive demonstration, **one ray is ray-cast at each sector center**, so there is no hidden raw high-density scan or sector-minimum aggregation.
 
 For a valid range $d_k$, construct the affine current map by setting $I_k(0)=280$ pA and $I_k(5)=100$ pA:
 
@@ -664,7 +695,7 @@ I_k(d)&=100+180\left(1-\frac{d}{5\ \mathrm{m}}\right)\ \mathrm{pA}.
 \end{aligned}
 $$
 
-For example, $d_k=1.5\ \mathrm{m}$ yields $I_k=100+180(1-1.5/5)=226$ pA. Independently, the **prescribed-rate** interpolation in Section 8.9.3 selects two endpoints $(0,50\ \mathrm{Hz})$ and $(5\ \mathrm{m},5\ \mathrm{Hz})$:
+For example, $d_k=1.5\ \mathrm{m}$ yields $I_k=100+180(1-1.5/5)=226$ pA. Independently, the **prescribed-rate** interpolation in Section 7.9.3 selects two endpoints $(0,50\ \mathrm{Hz})$ and $(5\ \mathrm{m},5\ \mathrm{Hz})$:
 
 $$
 r_k(d)=r_{\max}+
@@ -882,14 +913,14 @@ $$
 
 The full lab uses **27×27 bins** (about 14.8 cm pitch) and the guided tutorial uses **25×25 bins** (16 cm pitch); they use the *same* continuous geometry, RF current, and LIF parameters. **Unvisited bins are displayed blank**, not as zero-firing cells. This map is an occupancy-normalized observed **spike-rate** map, not a Gaussian artificially painted over the arena, and not synaptic plasticity.
 
-Continue with [Section 8.9.7](#lidar-interactive-border-maze) to run the guided five-stage demonstration and the full robot maze. Record the random seed, boundary mode (and selected wall when applicable), trajectory, range mask, LIF spikes, and occupancy when making comparisons.
+Continue with [Section 7.9.7](#lidar-interactive-border-maze) to run the guided five-stage demonstration and the full robot maze. Record the random seed, boundary mode (and selected wall when applicable), trajectory, range mask, LIF spikes, and occupancy when making comparisons.
 
 
 (lidar-interactive-border-maze)=
 
-### 8.9.7 Interactive square and circular mazes: constructing a border-cell-like response
+### 7.9.7 Interactive square and circular mazes: constructing a border-cell-like response
 
-The following laboratory makes the connection between the [36-channel LiDAR model in Section 8.9.5](#lidar-lif-border) and the **world-fixed border-cell-like LIF model** concrete. The enclosure is either a **4 m × 4 m square** or a **circle of radius 2 m**. One robot follows a **seeded, stochastic, smooth-turning exploration trajectory** (rather than a predetermined raster sweep) while a simulated 360-degree LiDAR casts **36 rays spaced 10 degrees apart**. The robot starts at the arena center and samples varied interior/near-wall goals, with synthetic wall checks and a 0.15 m point-robot clearance guard. This is an illustrative navigation policy, **not a firing-driven motor controller**.
+The following laboratory makes the connection between the [36-channel LiDAR model in Section 7.9.5](#lidar-lif-border) and the **world-fixed border-cell-like LIF model** concrete. The enclosure is either a **4 m × 4 m square** or a **circle of radius 2 m**. One robot follows a **seeded, stochastic, smooth-turning exploration trajectory** (rather than a predetermined raster sweep) while a simulated 360-degree LiDAR casts **36 rays spaced 10 degrees apart**. The robot starts at the arena center and samples varied interior/near-wall goals, with synthetic wall checks and a 0.15 m point-robot clearance guard. This is an illustrative navigation policy, **not a firing-driven motor controller**.
 
 The experiment contains four stages, which can be revealed individually:
 
@@ -898,7 +929,7 @@ The experiment contains four stages, which can be revealed individually:
 3. **Encode:** Convert distance to input current and integrate a LIF neuron with membrane leak, voltage threshold, reset, and a 2 ms refractory period.
 4. **Build a spatial firing map:** In **All borders** (default), estimate distance to the nearest enclosing wall or circular perimeter from world-frame transformed LiDAR returns; in **Single wall / arc**, estimate distance to the selected north/east/south/west boundary. Accumulate a position-conditioned **occupancy-normalized spike-rate map** as the robot explores.
 
-For either boundary mode, use the Gaussian current equation derived in [Section 8.9.6](#lidar-complete-parameter-derivation) with $I_{\mathrm{base}}=100$ pA, $G_b=180$ pA, and $\sigma_b=0.55$ m. Its chosen Gaussian *current* half-maximum distance is $0.648$ m, while the LIF threshold produces sustained spikes for nearest-boundary or selected-wall distances below about $0.880$ m. The full numerical and analytical derivation—including **arena size, sensor range, 36 angular RFs, the Gaussian border RF, LIF threshold, firing rates, map bin width, and randomized trajectory equations**—is provided in [Section 8.9.6](#lidar-complete-parameter-derivation). For spatial bin $B$, the *measured simulation rate* is
+For either boundary mode, use the Gaussian current equation derived in [Section 7.9.6](#lidar-complete-parameter-derivation) with $I_{\mathrm{base}}=100$ pA, $G_b=180$ pA, and $\sigma_b=0.55$ m. Its chosen Gaussian *current* half-maximum distance is $0.648$ m, while the LIF threshold produces sustained spikes for nearest-boundary or selected-wall distances below about $0.880$ m. The full numerical and analytical derivation—including **arena size, sensor range, 36 angular RFs, the Gaussian border RF, LIF threshold, firing rates, map bin width, and randomized trajectory equations**—is provided in [Section 7.9.6](#lidar-complete-parameter-derivation). For spatial bin $B$, the *measured simulation rate* is
 
 $
 \widehat r_w(B)=
@@ -915,7 +946,7 @@ I_w=100+180\exp\left(-\frac{0.38^2}{2(0.55)^2}\right)
 \approx 241.8\ \mathrm{pA},
 $
 
-giving an ideal steady-state border-LIF prediction of approximately **46.8 Hz** with the membrane parameters in Section 8.9.6. The experiment's **Test 180° turn** button reproduces this comparison in both arena shapes.
+giving an ideal steady-state border-LIF prediction of approximately **46.8 Hz** with the membrane parameters in Section 7.9.6. The experiment's **Test 180° turn** button reproduces this comparison in both arena shapes.
 
 **Guided worked example — construct the border-cell-like response one stage at a time.** Before using the full research laboratory below, try the five-stage robot navigation walkthrough. Switch between the **4 × 4 m square** and **2 m radius circle**, then follow **Explore → Sense → Project → Spike → Map**. Advance the robot one movement step at a time or take 25/250 steps at once. Set a **random seed** to replay the same exploratory route, or choose **New random path** to change the route. The same trajectory, 36 LiDAR rays, default nearest-boundary or optional selected-wall distance, physical-unit LIF state and accumulated activity are carried through the stages. Stage 4 reveals the **160 ms membrane-voltage trace**, threshold, emitted spikes, injected current and expected steady-state rate; Stage 5 reveals the **actual occupancy-normalized firing-rate map**. This is a synthetic teaching construction, not experimentally recorded border cells or an SFN learning rule.
 
@@ -944,7 +975,8 @@ giving an ideal steady-state border-LIF prediction of approximately **46.8 Hz** 
 **Interpretation and limits.** The demonstration uses **idealized robot pose**, an **externally chosen all-border or single-world-boundary mode**, noise-free geometric ray casting, finite 10-degree angular sampling, and a **seeded random-goal policy with geometric collision guarding** (not a learned control policy). Circular-arc distances are approximated from discrete projected hits. The 36 channels are egocentric sensor neurons; the additional *single* border-response LIF readout is allocentric by construction, but **All borders pools across the enclosure** and should not be presented as the tuning of an experimentally identified single-wall-selective cell. **Accumulating spikes into a spatial map is not synaptic learning.** A research extension should estimate pose and boundary identity under uncertainty, specify a neural learning rule, and compare learned field stability with frozen and shuffled controls. A biological border-cell claim would require independent neural recordings [[16]](02-spatial-cells.md#spatial-ref-12).
 
 
-## 8.10 Connect the encoder to spatial representations
+(id-8-10-connect-the-encoder-to-spatial-representations)=
+## 7.10 Connect the encoder to spatial representations
 
 For planar robot pose $(x_r,y_r,\psi)$ and a sensor aligned at the robot origin, a valid ray endpoint is
 
@@ -968,18 +1000,19 @@ A **36-channel sensory encoder, even when implemented with LIF neurons, is not i
 
 For a reproducible experiment, retain the raw scan and timestamps, mounting transform, validity mask, sector aggregation rule, prescribed activity, emitted events, and motor command. First test the sensor-to-neural mapping in replay; only then judge learning or navigation. A controller receiving simulator ground-truth object labels instead of the scan is solving a different problem.
 
-**Interactive follow-through.** Run both square/circular robot demonstrations in [Section 8.9.7](#lidar-interactive-border-maze), then use the 180-degree turn test to distinguish egocentric rays from an environment-related boundary response. The observed spatial firing map is computed from model spikes and occupancy; it is not a biological recording or a trained synaptic network.
+**Interactive follow-through.** Run both square/circular robot demonstrations in [Section 7.9.7](#lidar-interactive-border-maze), then use the 180-degree turn test to distinguish egocentric rays from an environment-related boundary response. The observed spatial firing map is computed from model spikes and occupancy; it is not a biological recording or a trained synaptic network.
 
-## 8.11 Additional Reading Materials
+(id-8-11-additional-reading-materials)=
+## 7.11 Additional Reading Materials
 
 Read lecture slides 2-9 for ranging and scanning; 12-19 for wavelength and conventional scanning hardware; 22-29 for survey applications and returns; 30-35 for parameters and point clouds; and 36-44 for strengths and failure modes [[1]](#lidar-ref-1). The embedded videos preserve the source lecture links, while their adjacent questions are teaching prompts rather than transcripts.
 
 For implementation, read the complete `LaserScan` definition [[5]](#lidar-ref-2). For additional context, consult the MathWorks overview [[3]](#lidar-ref-3), NEON's waveform tutorial [[2]](#lidar-ref-4), and FDA laser guidance [[4]](#lidar-ref-5). The source PDF and PPTX share 56 slide positions; the filename says Topic 6 while the title slide says Topic 5. Citations in this chapter use **1-based slide order**, not the offset printed footer.
 
-Continue to [Chapter 9](09-nengo-ros-gazebo.md) for simulator integration.
+Continue to [Chapter 8](09-nengo-ros-gazebo.md) for simulator integration.
 
 (85-exercises)=
-## 8.12 Exercises
+## 7.12 Exercises
 
 1. Compute the prescribed rate at 1.5 m and compare it with 4 m.
 2. Compare minimum range with median range when one ray is an outlier.
@@ -995,7 +1028,7 @@ Continue to [Chapter 9](09-nengo-ros-gazebo.md) for simulator integration.
 12. Feed ranges $[0.8,3.0,\mathrm{NaN},5.0]$ at angles $[0^\circ,90^\circ,0^\circ,179^\circ]$ into the encoder. Report the valid sectors and rates.
 13. Compute the expected count in 500 ms at 42.8 Hz and the probability of at least one event in a 1 ms bin. Explain why an expected count need not be an integer.
 14. A robot moves at 1 m/s and rotates at 90 degrees/s during a 100 ms scan. Calculate the translation and heading change; identify the metadata needed to account for acquisition time.
-15. Transform the 1 m forward ray for the pose given in Section 8.10. Explain what changes when the LiDAR is mounted away from the body origin.
+15. Transform the 1 m forward ray for the pose given in Section 7.10. Explain what changes when the LiDAR is mounted away from the body origin.
 16. Design a replay test using a sequence of simulated LiDAR scans that separates missing returns, spurious close returns, and neural-encoding errors. State which information is available to the encoder and which simulator variables are used only for evaluation.
 
 [Worked solutions](solutions-embodied.md#lidar-solutions) are provided at the end of the book.

@@ -10,28 +10,27 @@ solutions = (root / 'chapters/solutions-embodied.md').read_text()
 toc = (root / 'myst.yml').read_text()
 assert not (root / 'chapters/05-neural-encoding.md').exists(), 'Removed chapter was restored'
 assert '05-neural-encoding.md' not in toc
-assert 'Chapter 5' not in solutions
 assert '06-visual-perception.md#66-exercises' in solutions
 assert 'solutions-embodied.md#vision-solutions' in chapter
-assert 'Chapter 6' in chapter and 'vision-solutions' in solutions
+assert 'Chapter 5' in chapter and 'vision-solutions' in solutions
 assert 'Neural Encoding and the ANN' not in (root / 'index.md').read_text()
 for word in ['Radiometry', 'Photometry', 'Bayer', 'CCD', 'CMOS', 'tristimulus',
              'color-matching', 'monadic', 'dyadic', 'Gaussian', 'chroma',
              '4-1 Visual Perception.pptx', '4-2 Visual Perception.pptx',
              'sensor-course-vision.png', '66-exercises']:
     assert word.lower() in chapter.lower(), f'Missing lecture material or retained anchor: {word}'
-questions = chapter.split('## 6.12 Exercises', 1)[1].split('## References', 1)[0]
+questions = chapter.split('## 5.12 Exercises', 1)[1].split('## References', 1)[0]
 assert len(re.findall(r'^\d+\. ', questions, re.M)) == 16
-answers = solutions.split('## Chapter 6', 1)[1].split('## Chapter 7', 1)[0]
+answers = solutions.split('## Chapter 5', 1)[1].split('## Chapter 6', 1)[0]
 assert len(re.findall(r'^\d+\. ', answers, re.M)) == 16
-assert chapter.index('## 6.11 Additional Reading Materials') < chapter.index('## 6.12 Exercises')
+assert chapter.index('## 5.11 Additional Reading Materials') < chapter.index('## 5.12 Exercises')
 
 # Execute the exact published snippets in order, not a parallel implementation.
 blocks = re.findall(r'```python\n(.*?)\n```', chapter, re.S)
 assert len(blocks) == 2
 ns = {'__name__': '__visual_examples__'}
 for i, block in enumerate(blocks):
-    exec(compile(block, f'Chapter6-example-{i+1}', 'exec'), ns)
+    exec(compile(block, f'Chapter5-example-{i+1}', 'exec'), ns)
 k = ns['gaussian_kernel'](3, 1.0)
 assert np.isclose(k[1, 1], 0.2041799555716581)
 assert np.isclose(k.sum(), 1)
@@ -67,7 +66,7 @@ class Content(HTMLParser):
     def handle_data(self, data): self.parts.append(data)
 p=Content(); p.feed(html)
 text=' '.join(p.parts).lower()
-for term in ['radiometry', 'bayer', 'color-matching', 'monadic', 'dyadic', 'gaussian', 'chroma', '6.12 exercises']:
+for term in ['radiometry', 'bayer', 'color-matching', 'monadic', 'dyadic', 'gaussian', 'chroma', '5.12 exercises']:
     assert term in text, f'Not rendered: {term}'
 # MyST prefixes explicit labels beginning with a digit with "id-" in HTML.
 assert {'vision-pipeline','id-66-exercises'}.issubset(p.ids)

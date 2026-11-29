@@ -1,8 +1,9 @@
 ---
-title: "Chapter 9 · Nengo, ROS 2, and Gazebo Integration"
+title: "Chapter 8 · Nengo, ROS 2, and Gazebo Integration"
 ---
 
-## 9.1 Learning objectives and scope
+(id-9-1-learning-objectives-and-scope)=
+## 8.1 Learning objectives and scope
 
 Bringing a neural model into a robot requires more than running a neuron simulation: sensor messages, neural updates, and motor commands must agree on timing, units, and interfaces. This chapter begins with an executable single-neuron Nengo experiment and then develops a step-by-step integration and validation plan for ROS 2 and Gazebo. **The ROS 2/Gazebo material is a guide, not a claim that a complete simulated robot has been implemented and validated in this release.**
 
@@ -13,7 +14,8 @@ By the end of this chapter, you should be able to:
 - Specify a sensor-to-controller message contract, including topic types, timing, and reference frames.
 - Organize a staged ROS 2 and Gazebo validation plan and distinguish executable demonstrations from future implementation tasks.
 
-## 9.2 One LIF neuron in Nengo
+(id-9-2-one-lif-neuron-in-nengo)=
+## 8.2 One LIF neuron in Nengo
 
 Nengo represents inputs with Nodes, neural populations with Ensembles, connections with Connection objects, and recorded values with Probes [[1]](#nengo-ref-1). Start with one neuron before introducing learned weights, sensor callbacks, or a robot.
 
@@ -52,13 +54,15 @@ Original Nengo 4.0.0 experiment. Change normalized current or either time consta
 
 The repository pins Nengo 4.0.0 with NumPy 1.26.4. For Colab, run `%pip install numpy==1.26.4 nengo==4.0.0 contourpy==1.3.3` before importing NumPy; restart the runtime if an incompatible NumPy version was already loaded, then run the notebook. The repository's Python 3.12 environment installs these dependencies together.
 
-## 9.3 A reproducible teaching profile
+(id-9-3-a-reproducible-teaching-profile)=
+## 8.3 A reproducible teaching profile
 
 Use Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic for a documented long-term-support pairing [[2]](#nengo-ref-2). Record exact package versions in the experiment log. Existing Humble installations should follow their supported Gazebo pairing rather than mixing commands across distributions. This profile is a recommendation for the integration exercise, not evidence that this repository has installed or tested that simulator stack.
 
 Begin with a robot that can publish sensor messages and accept velocity commands without a neural model. Then test the encoder on recorded messages. Only afterward connect the neural output. This ordering lets a failed stage be diagnosed independently.
 
-## 9.4 Topic and timing contract
+(id-9-4-topic-and-timing-contract)=
+## 8.4 Topic and timing contract
 
 The following names are proposed teaching interfaces; inspect the running robot because actual names and message types vary. ROS message definitions specify units and fields [[3]](#nengo-ref-3).
 
@@ -72,17 +76,19 @@ The following names are proposed teaching interfaces; inspect the running robot 
 
 Some controllers use stamped velocity commands. Match the controller's configured type before publishing. Use simulation time consistently; keep message age limits and the neural update interval explicit. Do not equate one asynchronous callback with one fixed neural step. Buffer or resample inputs onto a declared time grid and record the age of every value used.
 
-## 9.5 Validation milestones
+(id-9-5-validation-milestones)=
+## 8.5 Validation milestones
 
 1. **Simulator baseline:** demonstrate camera, IMU, and range topics; record frames, rates, and a short bag. Confirm zero commands stop the robot.
 2. **Encoder replay:** feed the same recorded inputs into the sensory notebook functions; compare features with the synthetic tests.
 3. **Neural replay:** reproduce the single-neuron rate check and separate voltage/event plots; reset state between trials.
 4. **Controller connection:** gate a bounded velocity command using a declared event-window criterion. Stop on stale or invalid required inputs; log the reason.
-5. **Learning trials:** follow Chapter 10's pairing, frozen tests, and controls with identical preprocessing and controller settings.
+5. **Learning trials:** follow Chapter 9's pairing, frozen tests, and controls with identical preprocessing and controller settings.
 
 Save sensor features, model parameters, random seed, software versions, spikes, weights, commands, and measured pose. An ideal command of 0.1 m/s for 2 s predicts 0.2 m of straight travel; actual displacement needs odometry or ground-truth measurement and may differ because of acceleration limits, contact, or slip. The notebook does not measure that displacement.
 
-## 9.6 Exercises
+(id-9-6-exercises)=
+## 8.6 Exercises
 
 1. Remove gain compensation and explain the rate change before running.
 2. Choose neural and sensor update rates; specify how stale measurements are detected.
@@ -91,7 +97,7 @@ Save sensor features, model parameters, random seed, software versions, spikes, 
 
 ## Additional Reading Materials
 
-After the single-cell example, read Nengo's [unsupervised learning example](https://www.nengo.ai/nengo/v4.0.0/examples/learning/learn-unsupervised.html) for the actual Oja API. It learns neural connections under its stated restrictions; it is distinct from Chapter 4's bounded trial rule. Use the course's ROS, Nengo, and Gazebo project material alongside the message contracts and milestones above.
+After the single-cell example, read Nengo's [unsupervised learning example](https://www.nengo.ai/nengo/v4.0.0/examples/learning/learn-unsupervised.html) for the actual Oja API. It learns neural connections under its stated restrictions; it is distinct from Chapter 3's bounded trial rule. Use the course's ROS, Nengo, and Gazebo project material alongside the message contracts and milestones above.
 
 ## References
 

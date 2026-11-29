@@ -67,7 +67,7 @@ plt.show()
 
 for name, title, intro, code, plot in [
     ('hebbian_learning', 'Laboratory 3 — Hebbian Association and STDP',
-     'Companion to Chapter 4. This controlled pairing example uses dimensionless activities and supplied output patterns. It demonstrates partial-cue recall and ambiguity, not autonomous learning. The STDP window is illustrated separately and does not train the association matrix.', hebb_code, hebb_plot),
+     'Companion to Chapter 3. This controlled pairing example uses dimensionless activities and supplied output patterns. It demonstrates partial-cue recall and ambiguity, not autonomous learning. The STDP window is illustrated separately and does not train the association matrix.', hebb_code, hebb_plot),
 ]:
     nb = nbformat.v4.new_notebook(cells=[
         nbformat.v4.new_markdown_cell('# ' + title + '\n\n' + intro + '\n\n[Run in Google Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/' + name + '.ipynb)'),

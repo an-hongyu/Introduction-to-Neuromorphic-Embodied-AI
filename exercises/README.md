@@ -16,7 +16,7 @@ The chapter-end written exercises and book-end solutions remain the canonical
 sources. `tools/build_exercise_center.py` extracts them, verifies one answer per
 question, and produces the standalone exercise section with collapsed answers.
 It also adds contextual practice links without removing or renumbering the
-original exercises. Chapter 5 remains removed. Generated pages are overwritten
+original exercises. Generated pages are overwritten
 from these sources on every build; do not hand-edit them.
 
 Build order:

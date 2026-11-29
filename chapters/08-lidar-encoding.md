@@ -65,10 +65,10 @@ Here $d$ is the one-way distance in metres and $c$ is the propagation speed in m
 :alt: From a transmitted pulse to a delayed return; original media from the supplied LiDAR lecture
 :width: 100%
 
-**From a transmitted pulse to a delayed return.** Follow the transmitted and received pulse sequences; the delay measures an outward and return path. Source: lecture slide(s) 6 [[1]](#lidar-ref-1).
+**From a transmitted pulse to a delayed return.** The transmitted and received pulse sequences illustrate the delay associated with the outward and return path. Source: lecture slide(s) 6 [[1]](#lidar-ref-1).
 ```
 
-**Read the figure.** Match an emitted pulse to the corresponding received pulse. The horizontal separation is a travel-time measurement, not the interval between successive emitted pulses. A larger separation corresponds to a more distant target under this model.
+The horizontal separation between an emitted pulse and its corresponding return measures the round-trip travel time. A larger separation corresponds to a more distant target under this model. The interval between successive emitted pulses instead describes the repetition period.
 
 **Worked examples.** A 20 ns delay gives $d=(3\times10^8)(20\times10^{-9})/2=3$ m. A 100 ns delay gives 15 m. Conversely, a target 0.8 m away has an ideal round-trip delay of approximately 5.33 ns. These are calculations, not measured data.
 
@@ -111,10 +111,10 @@ A fixed-direction measurement reports distance along a particular line of sight.
 :alt: A planar scanner builds up angular range samples; original media from the supplied LiDAR lecture
 :width: 50%
 
-**A planar scanner builds up angular range samples.** Original animated GIF from the PowerPoint. Watch the beam direction and the accumulation of samples. Source: lecture slide(s) 8, 18 [[1]](#lidar-ref-1).
+**A planar scanner builds up angular range samples.** The original animation shows the changing beam direction and the accumulation of samples. Source: lecture slide(s) 8, 18 [[1]](#lidar-ref-1).
 ```
 
-**Read the animation.** Follow the moving beam, its intersection with the scene, and the accumulating samples. A scan is assembled over time; the completed set of points should not automatically be treated as an instantaneous observation.
+As the beam sweeps across the scene, successive intersections produce a sequence of range samples. A scan is therefore assembled over time, and the completed set of points represents measurements acquired at different instants. This timing matters when the sensor or objects in the scene move during acquisition.
 
 ```{figure} ../assets/lidar-lecture/mechanical-and-multibeam.png
 :label: fig-lidar-mechanical-and-multibeam
@@ -140,7 +140,7 @@ Airborne data collection combines a laser scanner with platform position and att
 **Airborne scanning combines range, platform position, and attitude.** The original diagram preserves the flight direction, scan line, footprint label, and GPS reference. Source: lecture slide(s) 23 [[1]](#lidar-ref-1).
 ```
 
-**Read the figure.** The scan line is swept while the aircraft moves forward. The labeled footprint is a particular lecture example, not a universal LiDAR spot size. Relate each return to the position and orientation of the platform when that measurement was acquired.
+In airborne scanning, the scan line sweeps across the scene as the aircraft moves forward. Each return must be associated with the platform position and orientation at acquisition. The illustrated footprint describes one example rather than a universal LiDAR spot size.
 
 ### 8.5.2 Return intensity is not range
 
@@ -170,7 +170,7 @@ An earlier peak corresponds to a shorter optical path in this example. The talle
 **Tree points colored by return order.** The point colors indicate first, second, and third returns, not visible surface color. Source: lecture slide(s) 27 [[1]](#lidar-ref-1).
 ```
 
-**Read the figure.** The lecture labels red as the first return, yellow as the second, and green as the third. These are assigned return-order colors, not a measurement of the tree's visible colors. Multiple returns are possible; the slides do not establish that every instrument records all of them on every pulse.
+The return-order visualization uses red for the first return, yellow for the second, and green for the third. These colors encode return order rather than the tree's visible colors. A pulse may produce several returns, although the illustration does not establish that every instrument records all of them on every pulse.
 
 ### 8.5.4 Bathymetric sensing
 

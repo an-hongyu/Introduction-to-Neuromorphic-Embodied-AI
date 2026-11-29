@@ -389,6 +389,8 @@ Here $m$ and $h$ describe sodium activation and inactivation, while $n$ describe
 
 ### 2.6.0 Reading the original HH lecture as an engineering derivation
 
+**Slide-by-slide companion:** [Read all 58 lecture pages, with a separate visual interpretation for each slide](ch2-hh-slide-walkthrough.md). The page retains the slide sequence, including the repeated stepwise circuit reveals; the original slide-image archive is provided separately. This is intended to complement—not replace—the complete original presentation.
+
 The companion lecture *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* contains **58 slides** (including a cover, a dated announcement, an ending, and backup slides). The slide-by-slide notes linked below follow the lecturer's progression rather than treating the final set of equations as an unexplained formula. They retain the **purpose of each slide** and identify where an illustration is a modeling analogy rather than a biological mechanism.
 
 **Input and output.** The modeled input is an applied membrane-current density $I_{\mathrm{ext}}(t)$ (or total current if the model is consistently parameterized with total conductance and capacitance). The main output is the continuous membrane voltage $V_m(t)$; ionic currents and the gates $m(t),h(t),n(t)$ are internal model variables that can also be inspected. There is **no imposed reset** at a spike in the classical HH equations.

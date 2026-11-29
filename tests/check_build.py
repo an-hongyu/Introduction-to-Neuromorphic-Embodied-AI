@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import re
 import subprocess
 import sys
 
@@ -40,7 +41,10 @@ selected = {10, 22, 39, 45, 47, 50, 51}
 for i in selected:
     assert f'../assets/ch2-hh-slides/slide-{i:02d}.webp' in chapter2_source, f'Selected HH figure {i} missing'
     assert f'fig-ch2-hh-slide-{i:02d}' in chapter2_source, f'Selected HH figure {i} label missing'
-assert 'Read the figure — slide' not in chapter2_source, 'Lecture-style slide prompts should not appear in textbook prose'
+lecture_prompt = re.compile(r'\bread\s+the\s+(?:figure|animation)\b', re.IGNORECASE)
+for chapter in (Path(__file__).resolve().parents[1] / 'chapters').glob('*.md'):
+    assert not lecture_prompt.search(chapter.read_text()), f'Lecture-style prompt remains in {chapter.name}'
+assert '58 slides of the original' not in chapter2_source, 'Outdated HH slide-walkthrough introduction remains'
 assert 'slide-by-slide companion' not in chapter2_source.lower(), 'Chapter 2 still redirects to a separate HH guide'
 assert 'Tinotenda Taderera' in all_html, 'Reviewer acknowledgement is missing from the published book'
 assert len(list(root.rglob('*.ipynb'))) >= 8, 'Expected eight downloadable laboratories'
@@ -57,16 +61,24 @@ assert 'Grid Cells and Grid-to-Place Mapping' in all_html, 'Missing detailed gri
 
 class Links(HTMLParser):
     def __init__(self):
-        super().__init__(); self.urls = []
+        super().__init__(); self.urls = []; self.text = []; self.skip_text = 0
     def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style'): self.skip_text += 1
         attrs = dict(attrs)
         if tag == 'a' and attrs.get('href'): self.urls.append(attrs['href'])
         if tag in ('img', 'script', 'iframe') and attrs.get('src'): self.urls.append(attrs['src'])
         if tag == 'link' and attrs.get('href'): self.urls.append(attrs['href'])
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style'): self.skip_text -= 1
+    def handle_data(self, data):
+        if not self.skip_text: self.text.append(data)
 
 checked = set()
 for page in html_files:
     parser = Links(); parser.feed(page.read_text())
+    visible_text = ' '.join(parser.text)
+    assert not lecture_prompt.search(visible_text), f'Lecture-style prompt remains in generated page {page.relative_to(root)}'
+    assert '58 slides of the original' not in visible_text, f'Outdated HH slide-walkthrough introduction remains in {page.relative_to(root)}'
     for url in parser.urls:
         parts = urlsplit(url)
         if parts.scheme or parts.netloc: continue

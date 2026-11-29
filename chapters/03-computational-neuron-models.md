@@ -366,7 +366,7 @@ plt.legend(); plt.show()
 
 ## Part II — Hodgkin–Huxley (HH) Model
 
-The second part asks a deeper question: **what physical processes generate the shape of an action potential?** Following the author's 58-slide lecture, we move from biological ion gradients to reversal potentials, model channels as variable conductances, build an equivalent electrical circuit, and derive the coupled voltage and gating equations. All **58 slides of the original HH lecture are embedded directly below in this chapter**, next to the discussion of the biological mechanisms and equations. The incremental circuit reveals are intentionally preserved so students can follow the derivation visually.
+The Hodgkin–Huxley model explains the shape of an action potential through the movement of ions across the cell membrane. Ionic concentration gradients establish reversal potentials, while voltage-dependent channels regulate membrane conductance. An equivalent electrical circuit connects these mechanisms to coupled equations for membrane voltage and channel gating.
 
 ## 2.6 Conductance-based models and Hodgkin–Huxley
 
@@ -408,9 +408,9 @@ E_x=\frac{k_BT}{z_x e}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\righ
 =\frac{RT}{z_x F}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right).
 $$
 
-Here \(T\) is absolute temperature, \(z_x\) is ionic valence, and \(k_B\), \(e\), \(R\), and \(F\) are the Boltzmann constant, elementary charge, gas constant, and Faraday constant. The voltage convention is intracellular relative to extracellular potential. Consequently, both the sign of the ion's charge and the concentration ratio determine the equilibrium voltage.
+Here $T$ is absolute temperature, $z_x$ is ionic valence, and $k_B$, $e$, $R$, and $F$ are the Boltzmann constant, elementary charge, gas constant, and Faraday constant. The voltage convention is intracellular relative to extracellular potential. Consequently, both the sign of the ion's charge and the concentration ratio determine the equilibrium voltage.
 
-For a representative mammalian potassium example at \(37^\circ\mathrm C\), the intracellular and extracellular concentrations are 150 mM and 6 mM. Using \(RT/F\approx26.7\) mV gives
+For a representative mammalian potassium example at $37^\circ\mathrm C$, the intracellular and extracellular concentrations are 150 mM and 6 mM. Using $RT/F\approx26.7$ mV gives
 
 $$
 E_K=(26.7\ \mathrm{mV})\ln(6/150)\approx -86.0\ \mathrm{mV}.
@@ -428,20 +428,20 @@ This value is the equilibrium potential of potassium under the stated assumption
 
 #### The membrane equivalent circuit
 
-The lipid membrane separates electric charge and acts as a capacitance \(C_m\). Ionic channels are represented by parallel conductance branches, each with an associated reversal voltage \(E_x\). The reversal-voltage source models the electrochemical driving force maintained by the underlying ionic gradients; it is not a physical battery or a direct representation of the instantaneous ion-pump current. Under an outward-positive convention, an ionic branch carries current
+The lipid membrane separates electric charge and acts as a capacitance $C_m$. Ionic channels are represented by parallel conductance branches, each with an associated reversal voltage $E_x$. The reversal-voltage source models the electrochemical driving force maintained by the underlying ionic gradients; it is not a physical battery or a direct representation of the instantaneous ion-pump current. Under an outward-positive convention, an ionic branch carries current
 
 $$
 I_x(t)=g_x(V,t)(V-E_x).
 $$
 
-A leak branch has an approximately constant conductance \(g_L\). In contrast, sodium and potassium channel conductances vary with membrane voltage and internal gate states. The HH approximation writes
+A leak branch has an approximately constant conductance $g_L$. In contrast, sodium and potassium channel conductances vary with membrane voltage and internal gate states. The HH approximation writes
 
 $$
 g_{\mathrm{Na}}(V,t)=\overline g_{\mathrm{Na}}m^3h,\qquad
 g_{\mathrm K}(V,t)=\overline g_{\mathrm K}n^4.
 $$
 
-The maximal conductances are \(\overline g_{\mathrm{Na}}\) and \(\overline g_{\mathrm K}\), while \(m\), \(h\), and \(n\) are dimensionless gating variables between zero and one. Thus, a channel pathway differs from a fixed resistor: its instantaneous conductance changes as gating variables respond to voltage.
+The maximal conductances are $\overline g_{\mathrm{Na}}$ and $\overline g_{\mathrm K}$, while $m$, $h$, and $n$ are dimensionless gating variables between zero and one. Thus, a channel pathway differs from a fixed resistor: its instantaneous conductance changes as gating variables respond to voltage.
 
 ```{figure} ../assets/ch2-hh-slides/slide-39.webp
 :label: fig-ch2-hh-slide-39
@@ -453,7 +453,7 @@ The maximal conductances are \(\overline g_{\mathrm{Na}}\) and \(\overline g_{\m
 
 #### Deriving the membrane equation
 
-The injected stimulus current, \(I_{\mathrm{ext}}(t)\), is distributed among capacitive and ionic currents. Kirchhoff's current law therefore gives
+The injected stimulus current, $I_{\mathrm{ext}}(t)$, is distributed among capacitive and ionic currents. Kirchhoff's current law therefore gives
 
 $$
 I_{\mathrm{ext}}=I_C+I_{\mathrm{Na}}+I_{\mathrm K}+I_L,\qquad
@@ -481,7 +481,7 @@ Under this convention, a positive applied current drives depolarization, while p
 
 #### The three voltage-dependent gating processes
 
-The voltage equation is coupled to three additional state equations describing ion-channel gating. Sodium activation \(m\) responds rapidly to depolarization and increases sodium conductance through the factor \(m^3\). Sodium inactivation \(h\) decreases channel availability following depolarization. Potassium activation \(n\) responds more slowly and increases potassium conductance through \(n^4\). In the classical HH model, each gate \(q\in\{m,h,n\}\) follows voltage-dependent opening and closing rates:
+The voltage equation is coupled to three additional state equations describing ion-channel gating. Sodium activation $m$ responds rapidly to depolarization and increases sodium conductance through the factor $m^3$. Sodium inactivation $h$ decreases channel availability following depolarization. Potassium activation $n$ responds more slowly and increases potassium conductance through $n^4$. In the classical HH model, each gate $q\in\{m,h,n\}$ follows voltage-dependent opening and closing rates:
 
 $$
 \frac{dq}{dt}=\alpha_q(V)(1-q)-\beta_q(V)q.
@@ -502,7 +502,7 @@ The equilibrium value describes the gate state approached at a given voltage, wh
 :alt: Hodgkin–Huxley gating variables for sodium and potassium channels
 :width: 90%
 
-**Sodium and potassium channel gating.** The historical lecture figure contains an error in its sodium-inactivation equation: its closing-rate factor should be \(\beta_h(V)h\), not \(\beta_m(V)h\). The equations in this chapter use the corrected form.
+**Sodium and potassium channel gating.** The historical lecture figure contains an error in its sodium-inactivation equation: its closing-rate factor should be $\beta_h(V)h$, not $\beta_m(V)h$. The equations in this chapter use the corrected form.
 ```
 
 #### Model responses and scope
@@ -691,6 +691,8 @@ Begin the practical sequence with the [Computational Models of Neurons laborator
 5. Choose a model for (a) occupancy-map uncertainty, (b) adaptation, and (c) sodium-channel dynamics. Defend each choice.
 
 ## References
+
+The Hodgkin–Huxley illustrations are reproduced from Hongyu An's *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* course materials. Third-party credits shown in those illustrations remain applicable.
 
 (models-ref-1)=
 

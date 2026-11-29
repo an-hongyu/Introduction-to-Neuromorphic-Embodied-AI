@@ -410,7 +410,7 @@ $
 
 Here $k_B$ is the Boltzmann constant, $T$ is absolute temperature in kelvin, $z_x$ is ion valence, $e$ is the elementary charge, and the $R/F$ form uses the molar gas and Faraday constants. The voltage is **inside relative to outside**. For a positively charged ion, increasing the outside-to-inside concentration ratio raises $E_x$; for an anion, its negative charge reverses the sign. Concentration differences do not *by themselves* fix the actual resting voltage, because several permeant species contribute and pumps maintain nonequilibrium gradients.
 
-**Worked Nernst example from the lecture's concentration table (slide 22).** At $37\,^\circ$C, take $[K^+]_{\mathrm{in}}=150$ mM and $[K^+]_{\mathrm{out}}=6$ mM. With $RT/F\approx26.7$ mV,
+**Worked Nernst example from the lecture's concentration table (slide 22).** At $37^\circ\mathrm{C}$, take $[K^+]_{\mathrm{in}}=150$ mM and $[K^+]_{\mathrm{out}}=6$ mM. With $RT/F\approx26.7$ mV,
 
 $
 E_K=(26.7\ \mathrm{mV})\ln(6/150)

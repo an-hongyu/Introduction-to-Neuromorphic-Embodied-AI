@@ -2,7 +2,7 @@
 title: "Laboratory Guide · Computational Models of Neurons"
 ---
 
-Begin the computational laboratories here, before the Place Cell experiment. [Chapter 2](03-computational-neuron-models.md) develops the theory; this section turns the equations into a reproducible single-neuron simulation. The first executable experiment uses a leaky integrate-and-fire (LIF) neuron. We then move from a neuron's temporal dynamics to spatial tuning in Laboratory 2.
+Use this guide with the first computational lab. [Chapter 2](03-computational-neuron-models.md) develops the theory; this section turns the equations into a reproducible single-neuron simulation. The first executable experiment uses a leaky integrate-and-fire (LIF) neuron. Lab 2 applies the same model to visual cue encoding.
 
 ## L1.1 What will we model?
 
@@ -15,7 +15,7 @@ A computational neuron maps inputs and internal state to an output. Choose what 
 | LIF model | Membrane voltage and discrete spike events | How do integration, leak, threshold, and reset determine spike timing? |
 | Conductance-based model | Voltage and channel-gating states | Which ionic mechanisms are needed to explain the voltage waveform? |
 
-These are different abstractions, not interchangeable names for the same computation. In particular, a place field describes how activity depends on position; it does not specify how membrane voltage produces a spike. Laboratory 2 imposes a position-dependent rate and samples Poisson counts. It does not silently substitute that procedure for an LIF simulation.
+These are different abstractions, not interchangeable names for the same computation. In particular, a place field describes how activity depends on position; it does not specify how membrane voltage produces a spike. Lab 6 imposes a position-dependent rate and samples Poisson counts. It does not silently substitute that procedure for an LIF simulation.
 
 ## L1.2 Define the LIF experiment
 
@@ -49,7 +49,7 @@ The notebook checks threshold at the end of each step. Thus the passive voltage 
 
 ## L1.3 Run the notebook
 
-Open [Laboratory 1 — Leaky Integrate-and-Fire Neuron](../notebooks/lif_neuron.ipynb), [run it in Google Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/lif_neuron.ipynb), or {download}`download the notebook <../notebooks/lif_neuron.ipynb>` for local JupyterLab.
+Open [Lab 1 — Leaky Integrate-and-Fire Neuron](../notebooks/lif_neuron.ipynb), [run it in Google Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/lif_neuron.ipynb), or {download}`download the notebook <../notebooks/lif_neuron.ipynb>` for local JupyterLab.
 
 Run all cells in order. `simulate_lif` returns time, voltage, and a separate spike-event array. The notebook embeds its full simulation code, so Colab needs no repository imports. It contains four guided examples matching [Chapter 2, Section 2.5](03-computational-neuron-models.md#lif-editable-simulator):
 
@@ -89,7 +89,7 @@ Submit the voltage/event plot, the current–rate curve, your parameter values a
 4. Explain why searching the returned voltage trace for an action-potential peak will not recover the separate spike-event array.
 5. Before opening the Place Cell notebook, identify which input changes from a constant current to a position-dependent rate and which spike-generation assumption changes.
 
-Continue to the [Place Cell laboratory guide](04-place-cells.md) and [Laboratory 2 — Building a Place Cell from Scratch](../notebooks/place_cells.ipynb), followed by [Laboratory 3 — Hebbian Association and STDP](../notebooks/hebbian_learning.ipynb).
+Continue to [Lab 2 — Visual Perception](../notebooks/visual_perception.ipynb) to drive the LIF neuron with a feature from RGB input.
 
 ## L1.6 Read from mechanism to computation
 

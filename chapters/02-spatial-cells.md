@@ -118,7 +118,7 @@ $
 \qquad N_i[t]\sim\operatorname{Poisson}(\Lambda_i[t]).
 $
 
-The Poisson **count** model is valid for larger bins when this integrated intensity is correctly evaluated; multiplying one instantaneous rate by a large bin width may be inaccurate. For bins small enough that multiple events are rare, a binary event can be drawn with probability \(1-e^{-\Lambda_i[t]}\) (or \(1-e^{-r_i(\mathbf{x}_t)\Delta t}\) under the constant-rate approximation). Laboratory 2 compares different bin widths using the same underlying synthetic trajectory to isolate this approximation from changes in movement.
+The Poisson **count** model is valid for larger bins when this integrated intensity is correctly evaluated; multiplying one instantaneous rate by a large bin width may be inaccurate. For bins small enough that multiple events are rare, a binary event can be drawn with probability \(1-e^{-\Lambda_i[t]}\) (or \(1-e^{-r_i(\mathbf{x}_t)\Delta t}\) under the constant-rate approximation). Lab 6 compares different bin widths using the same underlying synthetic trajectory to isolate this approximation from changes in movement.
 
 This assumption generates stochastic events from a specified rate; it does not implement membrane dynamics, refractoriness, or learning [[7]](#spatial-ref-22). Reconstruct the rate with the occupancy-normalized estimator in [Section 4.8](#spatial-tuning-estimation), and compare it with the imposed field on sufficiently visited bins.
 
@@ -203,12 +203,12 @@ At the default settings and resolution, the diverse preset has one half-peak pat
 
 ### 4.3.7 Editable Python experiments
 
-[Laboratory 2](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The [laboratory guide](04-place-cells.md) supplies the execution sequence and parameter-change tasks, rather than a second copy of the model derivation.
+[Lab 6](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The [laboratory guide](04-place-cells.md) supplies the execution sequence and parameter-change tasks, rather than a second copy of the model derivation.
 
-[Laboratory 8](../notebooks/grid_to_place.ipynb) provides the full equations and parameter dictionaries, two executed figures, and geometry checks. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb), or {download}`download the notebook <../notebooks/grid_to_place.ipynb>`.
+[Lab 7](../notebooks/grid_to_place.ipynb) provides the full equations and parameter dictionaries, two executed figures, and geometry checks. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb), or {download}`download the notebook <../notebooks/grid_to_place.ipynb>`.
 
 ```python
-# Run the definitions in Laboratory 8 first.
+# Run the definitions in Lab 7 first.
 cells = make_cells()
 cells[0]['spacing'] = 0.76
 cells[0]['orientation'] = 30
@@ -327,7 +327,7 @@ The browser therefore exposes two physical translations, $p_x$ and $p_y$, in met
 
 A **path-integration model** must instead update internal state using self-motion over time. Continuous-attractor grid models are one explicit approach [[13]](#spatial-ref-9). Noise can accumulate, so landmark corrections and boundary information become important. The mathematical ability to integrate velocity is distinct from evidence that a particular biological population implements one proposed algorithm.
 
-The [place-cell readout in Section 4.3.5](#grid-place-readout) combines these grid inputs. Use the [interactive experiment in Section 4.3.6](#grid-place-live-example) to test the parameter predictions here, then reproduce the calculations in [Laboratory 8](../notebooks/grid_to_place.ipynb).
+The [place-cell readout in Section 4.3.5](#grid-place-readout) combines these grid inputs. Use the [interactive experiment in Section 4.3.6](#grid-place-live-example) to test the parameter predictions here, then reproduce the calculations in [Lab 7](../notebooks/grid_to_place.ipynb).
 
 (head-direction-models)=
 

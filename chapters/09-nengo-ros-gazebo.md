@@ -19,7 +19,7 @@ By the end of this chapter, you should be able to:
 
 Nengo represents inputs with Nodes, neural populations with Ensembles, connections with Connection objects, and recorded values with Probes [[1]](#nengo-ref-1). Start with one neuron before introducing learned weights, sensor callbacks, or a robot.
 
-[Laboratory 7](../notebooks/nengo_single_neuron.ipynb) runs a constant normalized current $J=1.5$ after 0.2 s, using $\tau_{\mathrm{RC}}=0.02$ s and $\tau_{\mathrm{ref}}=0.002$ s. In this convention the event threshold is 1 and reset is 0. For $J>1$,
+[The Nengo companion notebook](../notebooks/nengo_single_neuron.ipynb) runs a constant normalized current $J=1.5$ after 0.2 s, using $\tau_{\mathrm{RC}}=0.02$ s and $\tau_{\mathrm{ref}}=0.002$ s. In this convention the event threshold is 1 and reset is 0. For $J>1$,
 
 $$
 f(J)=\left[\tau_{\mathrm{ref}}+\tau_{\mathrm{RC}}\ln\left(\frac{J}{J-1}\right)\right]^{-1}.

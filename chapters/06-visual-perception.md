@@ -552,7 +552,7 @@ $F$ and $B$ are the foreground and replacement-background images. The formula ma
 (id-6-10-1-the-boundary-between-the-lectures-and-this-experiment)=
 ### 5.10.1 The boundary between the lectures and this experiment
 
-The preceding sections follow the supplied imaging and image-processing lectures. The lectures do not specify a calibrated RGB-to-spike equation, neural current gain, or validated robot detection accuracy. The following **existing textbook experiment** supplies one transparent encoding choice and connects it to [Chapter 2](03-computational-neuron-models.md), [Chapter 3](04-hebbian-learning.md), and [Laboratory 6](../notebooks/sensory_encoding.ipynb).
+The preceding sections follow the supplied imaging and image-processing lectures. The lectures do not specify a calibrated RGB-to-spike equation, neural current gain, or validated robot detection accuracy. The following **existing textbook experiment** supplies one transparent encoding choice and connects it to [Chapter 2](03-computational-neuron-models.md), [Chapter 3](04-hebbian-learning.md), and [Lab 2](../notebooks/visual_perception.ipynb).
 
 The processing sequence is **RGB image → selected region → preprocessing → red feature → input current → LIF response**. It is useful precisely because every step can be inspected. It is not a model of retinal phototransduction, a learned visual classifier, or a complete navigation system.
 
@@ -588,7 +588,7 @@ assert np.isclose(50 + 250 * z, 200.0)
 (id-6-10-3-a-larger-feature-does-not-automatically-mean-a-spike)=
 ### 5.10.3 A larger feature does not automatically mean a spike
 
-Laboratory 6 applies each current for 500 ms to the Chapter 2 LIF neuron. Under that experiment's parameters, 50 pA is below rheobase; 150 pA reaches the passive threshold only asymptotically and does not cross it in finite time in the ideal constant-current model. Full red supplies a larger current and produces repeated events. These are results of a declared encoder and neuron model, **not camera detection accuracies**.
+[Lab 2](../notebooks/visual_perception.ipynb) applies each current for 500 ms to the Chapter 2 LIF neuron. Under that experiment's parameters, 50 pA is below rheobase; 150 pA reaches the passive threshold only asymptotically and does not cross it in finite time in the ideal constant-current model. Full red supplies a larger current and produces repeated events. These are results of a declared encoder and neuron model, **not camera detection accuracies**.
 
 ```{figure} ../assets/sensor-course-vision.png
 :label: fig-sensor-vision

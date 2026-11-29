@@ -470,7 +470,7 @@ This function assumes angles already refer to the intended body frame. A sensor 
 :alt: Existing synthetic scan compressed into 36 body-relative sectors, prescribed firing rates, and an explicit missing-data mask
 :width: 100%
 
-**The existing 36-sector teaching experiment.** A nearer frontal obstacle, farther background, and missing angular sector illustrate the chosen distance-to-rate mapping. This is a synthetic textbook example, not a recording from the sensor hardware. Run [Laboratory 6](../notebooks/sensory_encoding.ipynb) to vary obstacle direction, sector count, and invalid samples.
+**The existing 36-sector teaching experiment.** A nearer frontal obstacle, farther background, and missing angular sector illustrate the chosen distance-to-rate mapping. This is a synthetic textbook example, not a recording from the sensor hardware. Run [Lab 3](../notebooks/lidar_encoding.ipynb) to vary obstacle direction, sector count, and invalid samples.
 ```
 
 (id-8-9-4-from-a-prescribed-rate-to-spike-events)=

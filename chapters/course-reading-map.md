@@ -24,20 +24,31 @@ This map connects the supplied course lectures and final project to the textbook
 
 The foundation sequence is Neurons and Synapses (Chapter 1), Computational Models of Neurons (Chapter 2), Hebbian Learning and Synaptic Plasticity (Chapter 3), and Spatial Cells and Their Models (Chapter 4). Sensory and implementation material follows them rather than inserting an unexplained coding laboratory ahead of neuron models. Spatial-cell research remains central: sensory measurements are explicitly distinguished from place/grid/border representations.
 
-## Eight executable laboratories
+(eight-executable-laboratories)=
+## Computational laboratories
 
 | Laboratory | Notebook | Main experiment |
 |---|---|---|
-| 1 | [LIF neuron](../notebooks/lif_neuron.ipynb) | RC dynamics, temporal/multisource integration, analytical rate |
-| 2 | [Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, occupancy-normalized map |
-| 3 | [Hebbian association](../notebooks/hebbian_learning.ipynb) | Partial cues and an illustrative STDP window |
-| 4 | [Hodgkin–Huxley](../notebooks/hodgkin_huxley.ipynb) | Gates, signed ionic currents, sodium ablation, time-step refinement |
-| 5 | [Conditioning](../notebooks/conditioning.ipynb) | Paired/unpaired/frozen schedules and separate LIF recall |
-| 6 | [Sensory encoding](../notebooks/sensory_encoding.ipynb) | Synthetic vision, causal vibration, and LiDAR masks |
-| 7 | [One neuron in Nengo](../notebooks/nengo_single_neuron.ipynb) | Normalized-current API example and analytical firing-rate check |
-| 8 | [Grid Cells to Place-Like Fields](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, explicit weighted readout, and periodic-alias controls |
+| 1 | [Leaky Integrate-and-Fire Neuron](../notebooks/lif_neuron.ipynb) | RC dynamics, temporal and multisource integration, analytical firing rate |
+| 2 | [Visual Perception](../notebooks/visual_perception.ipynb) | RGB cue features and the resulting LIF spike counts |
+| 3 | [LiDAR Encoding](../notebooks/lidar_encoding.ipynb) | 36 scan sectors, distance-to-rate mapping, and an explicit validity mask |
+| 4 | [Vibration Encoding](../notebooks/vibration_encoding.ipynb) | Stationary bias calibration and causal trailing RMS |
+| 5 | [Hebbian Learning and Associative Learning](../notebooks/hebbian_learning.ipynb) | Partial-cue recall, an illustrative STDP window, and [paired-cue conditioning](../notebooks/conditioning.ipynb) |
+| 6 | [Spatial Cell Models — Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, and an occupancy-normalized rate map |
+| 7 | [Spatial Cell Models — Grid-to-Place Mapping](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, weighted readout, and periodic-alias controls |
 
-Notebooks are self-contained and link to Colab; download them for local editing. Laboratory 7 additionally requires Nengo. Repository dependencies are pinned where needed for compatibility. Automated builds execute all eight laboratories before publishing.
+Download the notebooks for local editing or use their Colab links. The publishing workflow runs the lab notebooks and companions.
+
+### Lab guides and companion notebooks
+
+| Resource | What to use it for |
+|---|---|
+| [Computational Models of Neurons guide](computational-neuron-models-lab.md) | Lab 1 model selection, units, and exercises |
+| [Place Cell Experiment Guide](04-place-cells.md) | Lab 6 experimental procedure and exercises |
+| [Paired Cues and LIF Readout](../notebooks/conditioning.ipynb) | Lab 5 controls for paired, unpaired, and frozen learning |
+| [Hodgkin–Huxley Mechanisms](../notebooks/hodgkin_huxley.ipynb) | Gates, signed ionic currents, sodium ablation, and time-step refinement |
+| [Integrated Sensory Encoding](../notebooks/sensory_encoding.ipynb) | RGB, vibration, and LiDAR examples together |
+| [One LIF Neuron in Nengo](../notebooks/nengo_single_neuron.ipynb) | Nengo's normalized-current convention and analytical firing-rate check |
 
 ## What has and has not been demonstrated
 

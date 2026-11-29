@@ -237,7 +237,7 @@ def code(text):
 
 def build_notebook_and_plots():
     nb = nbformat.v4.new_notebook(cells=[
-        markdown(r'''# Laboratory 1 — Leaky Integrate-and-Fire Neuron
+        markdown(r'''# Lab 1 — Leaky Integrate-and-Fire Neuron
 
         Four worked examples accompany Chapter 2: current/rate, RC charging,
         temporal integration, and multisource integration. **Run all cells once.

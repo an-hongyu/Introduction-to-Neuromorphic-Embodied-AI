@@ -760,10 +760,10 @@ Original notebook output: applied current, action-potential waveform, gates, and
 
 ### 2.6.4 Worked experiment — remove sodium conductance
 
-Run the definitions in [Laboratory 4](../notebooks/hodgkin_huxley.ipynb), then change one parameter:
+Run the definitions in [the Hodgkin–Huxley companion notebook](../notebooks/hodgkin_huxley.ipynb), then change one parameter:
 
 ```python
-# simulate_hh is defined in Laboratory 4; units match the table above.
+# simulate_hh is defined in the Hodgkin–Huxley notebook; units match the table above.
 t, applied, state, ionic, events = simulate_hh(drive=10, g_na=120, g_k=36)
 print("Upward 0 mV crossings (ms):", events)
 # Rerun with g_na=0, drive=5, or dt=0.005. Predict before running.
@@ -871,7 +871,7 @@ Here $v$ is an excitation variable, $w$ is a recovery variable, $s$ is scaled ti
 
 This example adds a useful comparison: Hodgkin–Huxley describes explicit channel-gating variables; a two-variable reduction emphasizes excitation and recovery; LIF uses a passive voltage equation with discrete threshold/reset events. A reduced model can clarify qualitative behavior while leaving channel-specific questions unanswered. The present executable laboratory implements the four LIF/RC worked examples; no FitzHugh–Nagumo implementation is claimed here.
 
-Begin the practical sequence with the [Computational Models of Neurons laboratory guide](computational-neuron-models-lab.md), then run Laboratory 1 before the Place Cell rate-model experiment.
+Begin the practical sequence with the [Computational Models of Neurons laboratory guide](computational-neuron-models-lab.md), then run [Lab 1 on LIF dynamics](../notebooks/lif_neuron.ipynb).
 
 ## 2.9 Exercises
 
@@ -883,7 +883,7 @@ Begin the practical sequence with the [Computational Models of Neurons laborator
 
 ## Additional Reading Materials
 
-Read *Neuronal Dynamics*, chs. 1–2 [[1]](#models-ref-1), for the transition from membrane circuit to ion-channel kinetics. Compare the original HH paper [[2]](#models-ref-2) and the Brian 2 reference implementation [[8]](#models-ref-10) with Laboratory 4, recording voltage origin, temperature, and density units before comparing curves. Read Izhikevich's original paper [[3]](#models-ref-4), especially its model equations and firing-pattern examples, for the third core model. The adaptive exponential model [[9]](#models-ref-3) and Mallot's reduced excitation-recovery discussion, sec. 1.3 [[10]](#models-ref-5), are optional extensions.
+Read *Neuronal Dynamics*, chs. 1–2 [[1]](#models-ref-1), for the transition from membrane circuit to ion-channel kinetics. Compare the original HH paper [[2]](#models-ref-2) and the Brian 2 reference implementation [[8]](#models-ref-10) with the [Hodgkin–Huxley companion notebook](../notebooks/hodgkin_huxley.ipynb), recording voltage origin, temperature, and density units before comparing curves. Read Izhikevich's original paper [[3]](#models-ref-4), especially its model equations and firing-pattern examples, for the third core model. The adaptive exponential model [[9]](#models-ref-3) and Mallot's reduced excitation-recovery discussion, sec. 1.3 [[10]](#models-ref-5), are optional extensions.
 
 For further LIF study, Liu and Wang [[4]](#models-ref-6) extend the basic neuron with adaptation mechanisms, Cooper [[5]](#models-ref-7) provides the original current-driven simulation examples, and Indiveri et al. [[6]](#models-ref-8) connect neuronal computational functions to silicon circuit designs.
 

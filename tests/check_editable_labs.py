@@ -44,7 +44,7 @@ assert np.allclose(weights, [[0., 0.8, 0.8], [0.8, 0.8, 0.]])
 assert np.allclose(scores, [[0., 0.8], [0.8, 0.], [0.8, 0.8]])
 assert np.allclose(baseline_weights, [[0.8, 0.8, 0.], [0., 0.8, 0.8]])
 """,
-    "Lab 3 reversed output pairing without stale baseline failure",
+    "Lab 5 reversed output pairing without stale baseline failure",
 )
 
 variant(
@@ -55,7 +55,7 @@ assert np.isclose(STDP_TAU_MS, 10.0)
 assert np.isclose(pair_stdp(10, tau_ms=STDP_TAU_MS), 0.01*np.exp(-1))
 assert np.allclose(weights, baseline_weights)
 """,
-    "Lab 3 STDP tau = 10 ms changes curve and preserves reference test",
+    "Lab 5 STDP tau = 10 ms changes curve and preserves reference test",
 )
 
 variant(
@@ -70,5 +70,5 @@ assert np.allclose(position[::2], baseline_positions, atol=1e-12)
 assert np.isclose(expected_total, np.sum(expected_rate*DT))
 assert np.isclose(float(np.sum(fine_lambda)), fine_expected_total)
 """,
-    "Lab 2 smaller spike bin uses identical 20 ms path samples",
+    "Lab 6 smaller spike bin uses identical 20 ms path samples",
 )

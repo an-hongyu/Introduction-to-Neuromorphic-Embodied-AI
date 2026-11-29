@@ -401,21 +401,21 @@ The companion lecture *Neuromorphic Robotic Systems — Topic 3-1: Computational
 
 Cell membranes separate unequal intracellular and extracellular ion concentrations. **Ion pumps** use metabolic energy to help maintain these gradients; **ion channels** allow ions to move down their electrochemical gradients, with voltage- and time-dependent gating controlling permeability. These processes are distinct. In the standard single-ion idealization, the electrical and concentration drives cancel at the Nernst potential:
 
-$
+$$
 \boxed{
 E_x=\frac{k_BT}{z_x e}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
 =\frac{RT}{z_xF}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
 }
-$
+$$
 
 Here $k_B$ is the Boltzmann constant, $T$ is absolute temperature in kelvin, $z_x$ is ion valence, $e$ is the elementary charge, and the $R/F$ form uses the molar gas and Faraday constants. The voltage is **inside relative to outside**. For a positively charged ion, increasing the outside-to-inside concentration ratio raises $E_x$; for an anion, its negative charge reverses the sign. Concentration differences do not *by themselves* fix the actual resting voltage, because several permeant species contribute and pumps maintain nonequilibrium gradients.
 
 **Worked Nernst example from the lecture's concentration table (slide 22).** At $37^\circ\mathrm{C}$, take $[K^+]_{\mathrm{in}}=150$ mM and $[K^+]_{\mathrm{out}}=6$ mM. With $RT/F\approx26.7$ mV,
 
-$
+$$
 E_K=(26.7\ \mathrm{mV})\ln(6/150)
 \approx\boxed{-86.0\ \mathrm{mV}}.
-$
+$$
 
 The slide's approximately $-86.1$ mV is consistent with rounding. The same table illustrates sodium ($15$ mM inside, $120$ mM outside, approximately $+61.6$ mV), calcium (charge $+2$ and mixed nM/mM concentrations), and chloride (charge $-1$). **Do not substitute these mammalian examples directly for the classical squid-axon HH parameters** below: they come from different reference conditions.
 
@@ -438,18 +438,18 @@ The battery symbols denote **effective ion reversal potentials**, not ideal elec
 
 At the common membrane node, a positive inward **applied** current must be accounted for by capacitive charging and **outward-positive** ionic currents:
 
-$
+$$
 I_{\mathrm{ext}}=I_C+I_{\mathrm{Na}}+I_{\mathrm K}+I_L,\qquad
 I_C=C_m\frac{dV}{dt}.
-$
+$$
 
 Ohm's-law driving forces for each branch are
 
-$
+$$
 I_{\mathrm{Na}}=g_{\mathrm{Na}}(V,t)(V-E_{\mathrm{Na}}),\quad
 I_{\mathrm K}=g_{\mathrm K}(V,t)(V-E_{\mathrm K}),\quad
 I_L=g_L(V-E_L).
-$
+$$
 
 These definitions give the membrane equation below. Crucially, the positive sign of $I_{\mathrm{ext}}$ uses a depolarizing inward stimulus, whereas positive **ionic** current is outward. A negative $I_{\mathrm{Na}}$ under this convention represents sodium influx, not a negative concentration or negative conductance.
 
@@ -463,19 +463,19 @@ The gates are **dimensionless population-level probabilities/fractions in the cl
 
 For each $q\in\{m,h,n\}$, voltage-dependent transition rates give
 
-$
+$$
 \frac{dq}{dt}=\alpha_q(V)(1-q)-\beta_q(V)q.
-$
+$$
 
 When voltage is held constant, the steady-state gate and time constant can also be written as
 
-$
+$$
 q_\infty(V)=\frac{\alpha_q(V)}{\alpha_q(V)+\beta_q(V)},
 \qquad
 \tau_q(V)=\frac{1}{\alpha_q(V)+\beta_q(V)},
 \qquad
 \frac{dq}{dt}=\frac{q_\infty(V)-q}{\tau_q(V)}.
-$
+$$
 
 This alternative form makes two figures easier to read: the **steady-state curve** says where a gate tends to move, while the **time constant** says how rapidly it responds at a given voltage.
 

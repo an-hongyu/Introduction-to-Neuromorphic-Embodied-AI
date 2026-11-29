@@ -387,723 +387,147 @@ $$
 
 Here $m$ and $h$ describe sodium activation and inactivation, while $n$ describes potassium activation in the classical model. If conductances are specified per membrane area, capacitance and current must also be specified per area. Do not mix a current density with the total capacitance used in the LIF example.
 
-### 2.6.1 HH model-building, illustrated by the original course slides
+### 2.6.1 Biological foundations of the Hodgkin–Huxley model
 
-The following figures reproduce all **58 pages** of the author's *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* lecture, including the cover, a historical class announcement, cumulative circuit-equation reveals, and backup slides. Instead of sending the reader to a separate guide, **each image is placed here in Chapter 2 with a direct scientific explanation**. Historical logistical slides are marked as such; diagrams are interpreted as models, not literal biological components. The course presentation contains some third-party figures; verify the relevant reuse rights before externally redistributing those individual images.
-
-**Input and output.** The modeled input is an applied membrane-current density $I_{\mathrm{ext}}(t)$ (or total current if the model is consistently parameterized with total conductance and capacitance). The main output is the continuous membrane voltage $V_m(t)$; ionic currents and the gates $m(t),h(t),n(t)$ are internal model variables that can also be inspected. There is **no imposed reset** at a spike in the classical HH equations.
-
-**Follow the three questions in the lecture:** (1) Where does a membrane voltage come from? (2) How does each membrane component become an electrical element? (3) How does current conservation, together with voltage-dependent gates, generate a spike?
-
-#### Start with experimental data and engineering modeling (slides 1–13)
-
-```{figure} ../assets/ch2-hh-slides/slide-01.webp
-:label: fig-ch2-hh-slide-01
-:alt: Original HH lecture slide 1, Course title
-:width: 100%
-
-Original course lecture, slide 1: Course title.
-```
-
-**Read the figure — slide 1.** The lecture belongs to *Neuromorphic Robotic Systems*, Topic 3. Connect the biophysical spike model to the larger goal of neuromorphic robotic computation.
-
-```{figure} ../assets/ch2-hh-slides/slide-02.webp
-:label: fig-ch2-hh-slide-02
-:alt: Original HH lecture slide 2, Historical class announcement
-:width: 100%
-
-Original course lecture, slide 2: Historical class announcement.
-```
-
-**Read the figure — slide 2.** This is a dated class logistics slide (no in-person class and a February quiz); it is **not** a scientific statement or a current assignment.
-
-```{figure} ../assets/ch2-hh-slides/slide-03.webp
-:label: fig-ch2-hh-slide-03
-:alt: Original HH lecture slide 3, Original HH learning objectives
-:width: 100%
-
-Original course lecture, slide 3: Original HH learning objectives.
-```
-
-**Read the figure — slide 3.** The guiding questions are the input current, output voltage, meaning of the biophysical components, the three gates $m,h,n$, and the accuracy-versus-computation tradeoff.
-
-```{figure} ../assets/ch2-hh-slides/slide-04.webp
-:label: fig-ch2-hh-slide-04
-:alt: Original HH lecture slide 4, Resistors and the current–voltage question
-:width: 100%
-
-Original course lecture, slide 4: Resistors and the current–voltage question.
-```
-
-**Read the figure — slide 4.** The physical resistor motivates $I=V/R=gV$. In an ionic branch the correct driving voltage is $V-E_x$, not simply the transmembrane voltage $V$.
-
-```{figure} ../assets/ch2-hh-slides/slide-05.webp
-:label: fig-ch2-hh-slide-05
-:alt: Original HH lecture slide 5, From device physics to an engineering model
-:width: 100%
-
-Original course lecture, slide 5: From device physics to an engineering model.
-```
-
-**Read the figure — slide 5.** The transistor and its $I$–$V$ characteristic demonstrate the chain physical device → measured characteristic → mathematical approximation. The HH model applies the same modeling discipline to a membrane.
-
-```{figure} ../assets/ch2-hh-slides/slide-06.webp
-:label: fig-ch2-hh-slide-06
-:alt: Original HH lecture slide 6, Animal models
-:width: 100%
-
-Original course lecture, slide 6: Animal models.
-```
-
-**Read the figure — slide 6.** A photograph of a rat illustrates an experimental organism. An animal model provides observations against which computational hypotheses may be tested; it is not an electrical substitute for a neuron.
-
-```{figure} ../assets/ch2-hh-slides/slide-07.webp
-:label: fig-ch2-hh-slide-07
-:alt: Original HH lecture slide 7, Animal model versus computational model
-:width: 100%
-
-Original course lecture, slide 7: Animal model versus computational model.
-```
-
-**Read the figure — slide 7.** Compare the biological rat photograph with an input/output neural schematic. The latter is an abstraction aimed at predicting selected measurements, not recreating every biological feature.
-
-```{figure} ../assets/ch2-hh-slides/slide-08.webp
-:label: fig-ch2-hh-slide-08
-:alt: Original HH lecture slide 8, Specify inputs, outputs, features, and validation
-:width: 100%
-
-Original course lecture, slide 8: Specify inputs, outputs, features, and validation.
-```
-
-**Read the figure — slide 8.** The morphology image and current-injection response motivate a design checklist: Which stimulus is controlled? Which electrophysiological responses are measured? How should a model be falsified?
-
-```{figure} ../assets/ch2-hh-slides/slide-09.webp
-:label: fig-ch2-hh-slide-09
-:alt: Original HH lecture slide 9, Electrophysiological target
-:width: 100%
-
-Original course lecture, slide 9: Electrophysiological target.
-```
-
-**Read the figure — slide 9.** The recording sketch distinguishes imposed current pulses from voltage responses. Spike shape, latency, and subthreshold charging are different targets from spike count alone.
+An action potential is a transient change in membrane voltage generated by time-dependent ionic currents. Following an applied stimulus, membrane voltage may rise sharply, overshoot zero, repolarize, and briefly fall below its resting value. Rather than prescribing this waveform, the Hodgkin–Huxley (HH) model explains how sodium and potassium channel kinetics generate it. The classical theory was established using electrophysiological measurements of the squid giant axon [[2]](#models-ref-2). Applied membrane current is the controlled input; membrane voltage, ion currents, and channel states are observable or inferred responses. A rate-only description may reproduce spike counts but cannot explain the ionic origin of a spike waveform.
 
 ```{figure} ../assets/ch2-hh-slides/slide-10.webp
 :label: fig-ch2-hh-slide-10
-:alt: Original HH lecture slide 10, What generates an action potential?
-:width: 100%
+:alt: Membrane-voltage action-potential waveform
+:width: 90%
 
-Original course lecture, slide 10: What generates an action potential?.
+**Action-potential dynamics.** Depolarization, repolarization, and recovery reflect ionic currents with distinct voltage-dependent kinetics.
 ```
 
-**Read the figure — slide 10.** The membrane-voltage trace rises, overshoots, falls, and undershoots. Ask which ionic mechanisms explain each segment rather than merely plotting a fixed spike-shaped template.
+#### Ionic concentration gradients and equilibrium potentials
 
-```{figure} ../assets/ch2-hh-slides/slide-11.webp
-:label: fig-ch2-hh-slide-11
-:alt: Original HH lecture slide 11, Ion-channel origin of the waveform
-:width: 100%
-
-Original course lecture, slide 11: Ion-channel origin of the waveform.
-```
-
-**Read the figure — slide 11.** The ion-channel membrane drawing introduces separate sodium and potassium conductances. Their voltage-dependent timing produces qualitatively different inward and outward current contributions.
-
-```{figure} ../assets/ch2-hh-slides/slide-12.webp
-:label: fig-ch2-hh-slide-12
-:alt: Original HH lecture slide 12, Squid giant-axon experiments
-:width: 100%
-
-Original course lecture, slide 12: Squid giant-axon experiments.
-```
-
-**Read the figure — slide 12.** The historical photograph accompanies the HH squid axon result. It establishes the experimental inspiration: voltage-dependent ionic currents inferred through electrophysiology, not a purely fitted curve.
-
-```{figure} ../assets/ch2-hh-slides/slide-13.webp
-:label: fig-ch2-hh-slide-13
-:alt: Original HH lecture slide 13, Connect structure, ion pathways, and recording
-:width: 100%
-
-Original course lecture, slide 13: Connect structure, ion pathways, and recording.
-```
-
-**Read the figure — slide 13.** The neuron anatomy, membrane-channel sketch, and electrode image emphasize three distinct scales: neural morphology, membrane transport, and electrical measurement.
-
-#### From ion concentrations to equilibrium potentials (slides 14–25)
-
-Cell membranes separate unequal intracellular and extracellular ion concentrations. **Ion pumps** use metabolic energy to help maintain these gradients; **ion channels** allow ions to move down their electrochemical gradients, with voltage- and time-dependent gating controlling permeability. These processes are distinct. In the standard single-ion idealization, the electrical and concentration drives cancel at the Nernst potential:
+A cell membrane separates fluids with unequal intracellular and extracellular ionic concentrations. Ion pumps and other energy-dependent transport processes help maintain these gradients, while ion channels provide pathways through which ions move in response to electrochemical driving forces. For a single ion species, the electrical and chemical contributions balance at its Nernst equilibrium potential:
 
 $$
-\boxed{
-E_x=\frac{k_BT}{z_x e}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
-=\frac{RT}{z_xF}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
-}
+E_x=\frac{k_BT}{z_x e}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
+=\frac{RT}{z_x F}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right).
 $$
 
-Here $k_B$ is the Boltzmann constant, $T$ is absolute temperature in kelvin, $z_x$ is ion valence, $e$ is the elementary charge, and the $R/F$ form uses the molar gas and Faraday constants. The voltage is **inside relative to outside**. For a positively charged ion, increasing the outside-to-inside concentration ratio raises $E_x$; for an anion, its negative charge reverses the sign. Concentration differences do not *by themselves* fix the actual resting voltage, because several permeant species contribute and pumps maintain nonequilibrium gradients.
+Here \(T\) is absolute temperature, \(z_x\) is ionic valence, and \(k_B\), \(e\), \(R\), and \(F\) are the Boltzmann constant, elementary charge, gas constant, and Faraday constant. The voltage convention is intracellular relative to extracellular potential. Consequently, both the sign of the ion's charge and the concentration ratio determine the equilibrium voltage.
 
-**Worked Nernst example from the lecture's concentration table (slide 22).** At $37^\circ\mathrm{C}$, take $[K^+]_{\mathrm{in}}=150$ mM and $[K^+]_{\mathrm{out}}=6$ mM. With $RT/F\approx26.7$ mV,
+For a representative mammalian potassium example at \(37^\circ\mathrm C\), the intracellular and extracellular concentrations are 150 mM and 6 mM. Using \(RT/F\approx26.7\) mV gives
 
 $$
-E_K=(26.7\ \mathrm{mV})\ln(6/150)
-\approx\boxed{-86.0\ \mathrm{mV}}.
+E_K=(26.7\ \mathrm{mV})\ln(6/150)\approx -86.0\ \mathrm{mV}.
 $$
 
-The slide's approximately $-86.1$ mV is consistent with rounding. The same table illustrates sodium ($15$ mM inside, $120$ mM outside, approximately $+61.6$ mV), calcium (charge $+2$ and mixed nM/mM concentrations), and chloride (charge $-1$). **Do not substitute these mammalian examples directly for the classical squid-axon HH parameters** below: they come from different reference conditions.
-
-#### Visual derivation: gradients, pumps, channels, and Nernst potential (slides 14–25)
-
-```{figure} ../assets/ch2-hh-slides/slide-14.webp
-:label: fig-ch2-hh-slide-14
-:alt: Original HH lecture slide 14, Membrane compartments and concentration differences
-:width: 100%
-
-Original course lecture, slide 14: Membrane compartments and concentration differences.
-```
-
-**Read the figure — slide 14.** The two-sided ion diagram shows why inside and outside cannot be treated as one solution. The concentration ratio provides chemical driving force; electrical balance requires charge and permeability.
-
-```{figure} ../assets/ch2-hh-slides/slide-15.webp
-:label: fig-ch2-hh-slide-15
-:alt: Original HH lecture slide 15, Ion pumps maintain gradients
-:width: 100%
-
-Original course lecture, slide 15: Ion pumps maintain gradients.
-```
-
-**Read the figure — slide 15.** The concentration-flow drawing introduces pumps that use energy to maintain nonequilibrium ion distributions. The pump is not the same thing as a voltage-gated channel.
-
-```{figure} ../assets/ch2-hh-slides/slide-16.webp
-:label: fig-ch2-hh-slide-16
-:alt: Original HH lecture slide 16, Sodium concentration example
-:width: 100%
-
-Original course lecture, slide 16: Sodium concentration example.
-```
-
-**Read the figure — slide 16.** The slide gives approximately 10 mM intracellular versus 145 mM extracellular sodium as an illustration. Higher external sodium makes $E_{Na}$ positive under inside-minus-outside convention.
-
-The concentrations shown are approximate biological examples; they do not define the other ion concentrations or the membrane's actual resting voltage.
-
-```{figure} ../assets/ch2-hh-slides/slide-17.webp
-:label: fig-ch2-hh-slide-17
-:alt: Original HH lecture slide 17, Connect concentration gradient to voltage
-:width: 100%
-
-Original course lecture, slide 17: Connect concentration gradient to voltage.
-```
-
-**Read the figure — slide 17.** The positive sodium equilibrium potential is illustrated as roughly +67 mV. This is an **equilibrium potential for sodium**, not a claim that the resting membrane potential is +67 mV.
-
-A sodium equilibrium potential is not the whole-neuron resting membrane potential. If only one ion is freely permeant, net passive flux ceases at that ion's equilibrium voltage.
-
-```{figure} ../assets/ch2-hh-slides/slide-18.webp
-:label: fig-ch2-hh-slide-18
-:alt: Original HH lecture slide 18, Define the Nernst potential
-:width: 100%
-
-Original course lecture, slide 18: Define the Nernst potential.
-```
-
-**Read the figure — slide 18.** At electrochemical equilibrium, net passive flux of one ion vanishes. The Nernst voltage depends on temperature, valence, and the concentration ratio.
-
-```{figure} ../assets/ch2-hh-slides/slide-19.webp
-:label: fig-ch2-hh-slide-19
-:alt: Original HH lecture slide 19, Derive the Nernst formula
-:width: 100%
-
-Original course lecture, slide 19: Derive the Nernst formula.
-```
-
-**Read the figure — slide 19.** Read the diagram together with $E_x=(k_BT/z_xe)\ln(c_{out}/c_{in})$. Be explicit that the logarithm is dimensionless and the charge sign determines voltage polarity.
-
-```{figure} ../assets/ch2-hh-slides/slide-20.webp
-:label: fig-ch2-hh-slide-20
-:alt: Original HH lecture slide 20, Potassium Nernst example, setup
-:width: 100%
-
-Original course lecture, slide 20: Potassium Nernst example, setup.
-```
-
-**Read the figure — slide 20.** The slide defines a potassium-specific use of the formula. Potassium usually has a high intracellular concentration, making the inside-relative equilibrium voltage negative.
-
-```{figure} ../assets/ch2-hh-slides/slide-21.webp
-:label: fig-ch2-hh-slide-21
-:alt: Original HH lecture slide 21, Potassium Nernst example, numerical values
-:width: 100%
-
-Original course lecture, slide 21: Potassium Nernst example, numerical values.
-```
-
-**Read the figure — slide 21.** Insert potassium concentrations and absolute temperature in kelvin. Show how a negative logarithm appears when outside concentration is lower than inside.
-
-**Numerical check of this particular slide:** it uses roughly 140 mM K⁺ inside and 5 mM outside, at room temperature, giving approximately −83 mV. This differs from slide 22's mammalian example at 37°C (150 mM inside, 6 mM outside, approximately −86.1 mV); the two examples use different assumptions.
+This value is the equilibrium potential of potassium under the stated assumptions, not the resting potential of the whole neuron. The latter depends on several permeant species. Likewise, example mammalian ion concentrations should not be substituted into the classical squid-axon parameter set, which uses different experimental reference conditions.
 
 ```{figure} ../assets/ch2-hh-slides/slide-22.webp
 :label: fig-ch2-hh-slide-22
-:alt: Original HH lecture slide 22, Nernst values across ion species
-:width: 100%
+:alt: Comparison of ionic equilibrium potentials from different concentration ratios
+:width: 90%
 
-Original course lecture, slide 22: Nernst values across ion species.
+**Ionic equilibrium potentials.** Sodium, potassium, calcium, and chloride have different concentration ratios and valences; concentration units must be made consistent before using the Nernst equation.
 ```
 
-**Read the figure — slide 22.** The source table compares Na$^+$, K$^+$, Ca$^{2+}$ and Cl$^-$. Calcium uses charge +2; chloride's negative valence reverses the sign. These are example mammalian values, not the squid HH parameter set.
+#### The membrane equivalent circuit
 
-Pay attention to the source table's temperature of 37°C. The calcium concentration is given in nM inside and mM outside, so convert units before taking the logarithm.
+The lipid membrane separates electric charge and acts as a capacitance \(C_m\). Ionic channels are represented by parallel conductance branches, each with an associated reversal voltage \(E_x\). The reversal-voltage source models the electrochemical driving force maintained by the underlying ionic gradients; it is not a physical battery or a direct representation of the instantaneous ion-pump current. Under an outward-positive convention, an ionic branch carries current
 
-```{figure} ../assets/ch2-hh-slides/slide-23.webp
-:label: fig-ch2-hh-slide-23
-:alt: Original HH lecture slide 23, Passive ion channels
-:width: 100%
+$$
+I_x(t)=g_x(V,t)(V-E_x).
+$$
 
-Original course lecture, slide 23: Passive ion channels.
-```
+A leak branch has an approximately constant conductance \(g_L\). In contrast, sodium and potassium channel conductances vary with membrane voltage and internal gate states. The HH approximation writes
 
-**Read the figure — slide 23.** Ion channels permit ions to move under electrochemical driving force without directly spending ATP per ion. Their conductance and gating determine when that movement becomes appreciable.
+$$
+g_{\mathrm{Na}}(V,t)=\overline g_{\mathrm{Na}}m^3h,\qquad
+g_{\mathrm K}(V,t)=\overline g_{\mathrm K}n^4.
+$$
 
-```{figure} ../assets/ch2-hh-slides/slide-24.webp
-:label: fig-ch2-hh-slide-24
-:alt: Original HH lecture slide 24, Ion pumps versus ion channels
-:width: 100%
-
-Original course lecture, slide 24: Ion pumps versus ion channels.
-```
-
-**Read the figure — slide 24.** The paired comparison separates active gradient maintenance from passive channel conduction. The distinction is essential to interpret the voltage-source and conductance branches of the HH circuit.
-
-```{figure} ../assets/ch2-hh-slides/slide-25.webp
-:label: fig-ch2-hh-slide-25
-:alt: Original HH lecture slide 25, Resting membrane voltage
-:width: 100%
-
-Original course lecture, slide 25: Resting membrane voltage.
-```
-
-**Read the figure — slide 25.** Multiple channel species contribute simultaneously to a typical approximately −65 mV resting example. The value cannot generally be identified with one isolated Nernst potential.
-
-#### Turn the membrane into a circuit (slides 26–40)
-
-The lecture deliberately introduces resistors, nonlinear current–voltage relationships, and effective voltage sources before presenting the HH circuit. The circuit analogy is:
-
-| Biological property | Electrical representation | What the student should notice |
-|---|---|---|
-| Lipid membrane separates charge | Membrane capacitance $C_m$ | The voltage changes when net charge accumulates |
-| Passive leak pathways | Conductance $g_L$ with reversal potential $E_L$ | Leak current is proportional to the **driving force** $(V-E_L)$ |
-| Voltage-gated sodium channels | Variable conductance $g_{\mathrm{Na}}(V,t)$ with source $E_{\mathrm{Na}}$ | Na$^+$ availability changes quickly as $m$ activates and $h$ inactivates |
-| Voltage-gated potassium channels | Variable conductance $g_{\mathrm K}(V,t)$ with source $E_{\mathrm K}$ | Delayed K$^+$ activation assists repolarization |
-| Experimenter's current injection | Applied stimulus $I_{\mathrm{ext}}(t)$ | This is the **input**; it is not a biological channel |
-| Voltage recorded across membrane | $V_m(t)$ | This is the primary **output** |
-
-The battery symbols denote **effective ion reversal potentials**, not ideal electric circuits physically installed by ion pumps. Pumps help maintain ion gradients; a simple HH experiment usually treats their resulting reversal potentials as fixed over the brief simulated interval. Slide 33's title, “From Ion Pumps to Equivalent Voltage Sources,” is therefore an engineering shorthand, not a literal mapping of each pump protein to one battery.
-
-#### Read the membrane equivalent circuit one component at a time (slides 26–40)
-
-```{figure} ../assets/ch2-hh-slides/slide-26.webp
-:label: fig-ch2-hh-slide-26
-:alt: Original HH lecture slide 26, First electrical analogy
-:width: 100%
-
-Original course lecture, slide 26: First electrical analogy.
-```
-
-**Read the figure — slide 26.** The lecture asks how to represent ion gates with circuit elements. A branch's reversal potential supplies the electrochemical driving force and its conductance determines instantaneous current.
-
-```{figure} ../assets/ch2-hh-slides/slide-27.webp
-:label: fig-ch2-hh-slide-27
-:alt: Original HH lecture slide 27, Equivalent source and resistor
-:width: 100%
-
-Original course lecture, slide 27: Equivalent source and resistor.
-```
-
-**Read the figure — slide 27.** The slide adds voltage-source and resistor symbols beside the membrane image. Read them as an **effective representation of one ionic branch**, not physical batteries installed by pumps.
-
-```{figure} ../assets/ch2-hh-slides/slide-28.webp
-:label: fig-ch2-hh-slide-28
-:alt: Original HH lecture slide 28, Variable resistive channel
-:width: 100%
-
-Original course lecture, slide 28: Variable resistive channel.
-```
-
-**Read the figure — slide 28.** The resistor alone is insufficient: voltage-gated channels require conductances that change with state. The role of voltage sources remains distinct from channel opening.
-
-```{figure} ../assets/ch2-hh-slides/slide-29.webp
-:label: fig-ch2-hh-slide-29
-:alt: Original HH lecture slide 29, Declare HH input
-:width: 100%
-
-Original course lecture, slide 29: Declare HH input.
-```
-
-**Read the figure — slide 29.** The current injection electrode and membrane circuit identify $I(t)$ as the experimental input. The current must be expressed consistently as density or total current with capacitance and conductance.
-
-```{figure} ../assets/ch2-hh-slides/slide-30.webp
-:label: fig-ch2-hh-slide-30
-:alt: Original HH lecture slide 30, Map input to membrane network
-:width: 100%
-
-Original course lecture, slide 30: Map input to membrane network.
-```
-
-**Read the figure — slide 30.** The parallel electrical branches show current splitting into capacitive, sodium, potassium, and leak pathways. The measured $V_m(t)$ is shared across those branches.
-
-```{figure} ../assets/ch2-hh-slides/slide-31.webp
-:label: fig-ch2-hh-slide-31
-:alt: Original HH lecture slide 31, Ion channel branches
-:width: 100%
-
-Original course lecture, slide 31: Ion channel branches.
-```
-
-**Read the figure — slide 31.** The Na and K components represent passive flow down the electrochemical driving force at a given open state. **Opening** is voltage dependent, so the whole neuron remains nonlinear.
-
-```{figure} ../assets/ch2-hh-slides/slide-32.webp
-:label: fig-ch2-hh-slide-32
-:alt: Original HH lecture slide 32, Two branches, distinct behavior
-:width: 100%
-
-Original course lecture, slide 32: Two branches, distinct behavior.
-```
-
-**Read the figure — slide 32.** Although both ionic currents use conductance times driving force, sodium activation/inactivation and potassium activation do not share the same kinetics.
-
-```{figure} ../assets/ch2-hh-slides/slide-33.webp
-:label: fig-ch2-hh-slide-33
-:alt: Original HH lecture slide 33, From pumps to effective reversal sources
-:width: 100%
-
-Original course lecture, slide 33: From pumps to effective reversal sources.
-```
-
-**Read the figure — slide 33.** The title introduces a pedagogical mapping: pumps maintain gradients, and Nernst potentials act as fixed sources over short simulations. Do not interpret a voltage source as the direct instantaneous pump current.
-
-The source's shorthand should be read carefully: equilibrium potentials are effective circuit sources sustained by ion gradients, not instantaneous models of ATP-consuming pump proteins.
-
-```{figure} ../assets/ch2-hh-slides/slide-34.webp
-:label: fig-ch2-hh-slide-34
-:alt: Original HH lecture slide 34, Define the voltage output
-:width: 100%
-
-Original course lecture, slide 34: Define the voltage output.
-```
-
-**Read the figure — slide 34.** The circuit readout $V_m(t)$ is the potential inside relative to outside. The action potential is a *time-varying voltage*, unlike a model's imposed spike counter.
-
-```{figure} ../assets/ch2-hh-slides/slide-35.webp
-:label: fig-ch2-hh-slide-35
-:alt: Original HH lecture slide 35, Mark the two voltage reference sides
-:width: 100%
-
-Original course lecture, slide 35: Mark the two voltage reference sides.
-```
-
-**Read the figure — slide 35.** Inside/outside labels fix the sign convention. Without a common polarity reference, the current terms and reversal potentials can be interpreted backward.
-
-```{figure} ../assets/ch2-hh-slides/slide-36.webp
-:label: fig-ch2-hh-slide-36
-:alt: Original HH lecture slide 36, Collect the model components
-:width: 100%
-
-Original course lecture, slide 36: Collect the model components.
-```
-
-**Read the figure — slide 36.** The full circuit contains the input source, membrane capacitor, leak, and sodium/potassium branches. Identify each element by its biological interpretation.
-
-```{figure} ../assets/ch2-hh-slides/slide-37.webp
-:label: fig-ch2-hh-slide-37
-:alt: Original HH lecture slide 37, One electrical element per modeled mechanism
-:width: 100%
-
-Original course lecture, slide 37: One electrical element per modeled mechanism.
-```
-
-**Read the figure — slide 37.** The slide states the equivalent-circuit principle. Modeling requires approximations: a single compartment does not capture dendritic cable effects or multiple channel subtypes.
-
-```{figure} ../assets/ch2-hh-slides/slide-38.webp
-:label: fig-ch2-hh-slide-38
-:alt: Original HH lecture slide 38, Membrane as a capacitor
-:width: 100%
-
-Original course lecture, slide 38: Membrane as a capacitor.
-```
-
-**Read the figure — slide 38.** Read $I_C=C_m\,dV/dt$. A nonzero current can change voltage even before any action potential occurs.
+The maximal conductances are \(\overline g_{\mathrm{Na}}\) and \(\overline g_{\mathrm K}\), while \(m\), \(h\), and \(n\) are dimensionless gating variables between zero and one. Thus, a channel pathway differs from a fixed resistor: its instantaneous conductance changes as gating variables respond to voltage.
 
 ```{figure} ../assets/ch2-hh-slides/slide-39.webp
 :label: fig-ch2-hh-slide-39
-:alt: Original HH lecture slide 39, Channels as time- and voltage-dependent conductance
-:width: 100%
+:alt: Conductance-based membrane circuit with voltage-dependent ionic channels
+:width: 90%
 
-Original course lecture, slide 39: Channels as time- and voltage-dependent conductance.
+**Voltage-dependent conductances.** Sodium and potassium current pathways vary with the membrane's electrical state rather than behaving as fixed resistors.
 ```
 
-**Read the figure — slide 39.** Unlike a fixed resistor, the sodium and potassium conductances depend on gates that are dynamic functions of membrane voltage.
+#### Deriving the membrane equation
 
-```{figure} ../assets/ch2-hh-slides/slide-40.webp
-:label: fig-ch2-hh-slide-40
-:alt: Original HH lecture slide 40, Equilibrium voltages for ionic branches
-:width: 100%
-
-Original course lecture, slide 40: Equilibrium voltages for ionic branches.
-```
-
-**Read the figure — slide 40.** Each branch combines a conductance with an effective reversal voltage. The correct branch current is $I_x=g_x(V-E_x)$ under the stated outward-positive convention.
-
-#### Current conservation: derive the HH voltage equation (slides 41–46)
-
-At the common membrane node, a positive inward **applied** current must be accounted for by capacitive charging and **outward-positive** ionic currents:
+The injected stimulus current, \(I_{\mathrm{ext}}(t)\), is distributed among capacitive and ionic currents. Kirchhoff's current law therefore gives
 
 $$
 I_{\mathrm{ext}}=I_C+I_{\mathrm{Na}}+I_{\mathrm K}+I_L,\qquad
 I_C=C_m\frac{dV}{dt}.
 $$
 
-Ohm's-law driving forces for each branch are
+Combining current conservation with the ionic driving forces yields
 
 $$
-I_{\mathrm{Na}}=g_{\mathrm{Na}}(V,t)(V-E_{\mathrm{Na}}),\quad
-I_{\mathrm K}=g_{\mathrm K}(V,t)(V-E_{\mathrm K}),\quad
-I_L=g_L(V-E_L).
+C_m\frac{dV}{dt}=I_{\mathrm{ext}}
+-\overline g_{\mathrm{Na}}m^3h(V-E_{\mathrm{Na}})
+-\overline g_{\mathrm K}n^4(V-E_{\mathrm K})
+-g_L(V-E_L).
 $$
 
-These definitions give the membrane equation below. Crucially, the positive sign of $I_{\mathrm{ext}}$ uses a depolarizing inward stimulus, whereas positive **ionic** current is outward. A negative $I_{\mathrm{Na}}$ under this convention represents sodium influx, not a negative concentration or negative conductance.
-
-#### Derive the membrane equation from Kirchhoff's current law (slides 41–46)
-
-```{figure} ../assets/ch2-hh-slides/slide-41.webp
-:label: fig-ch2-hh-slide-41
-:alt: Original HH lecture slide 41, Applied stimulus current
-:width: 100%
-
-Original course lecture, slide 41: Applied stimulus current.
-```
-
-**Read the figure — slide 41.** The incremental reveal highlights $I(t)$. This is the source of externally imposed charge flow, not the same term as membrane capacitance current.
-
-```{figure} ../assets/ch2-hh-slides/slide-42.webp
-:label: fig-ch2-hh-slide-42
-:alt: Original HH lecture slide 42, Capacitive branch current
-:width: 100%
-
-Original course lecture, slide 42: Capacitive branch current.
-```
-
-**Read the figure — slide 42.** The circuit reveal introduces $I_C=C_m\,dV/dt$. The capacitor is necessary for temporal integration of the difference between applied and ionic currents.
-
-```{figure} ../assets/ch2-hh-slides/slide-43.webp
-:label: fig-ch2-hh-slide-43
-:alt: Original HH lecture slide 43, Ionic branch currents
-:width: 100%
-
-Original course lecture, slide 43: Ionic branch currents.
-```
-
-**Read the figure — slide 43.** The next reveal introduces the sum of ionic currents. $I_{ext}=I_C+\sum_xI_x$ is the Kirchhoff current balance at the membrane node.
-
-Using the outward-positive convention for *ionic* currents, the explicit balance is $I_{\mathrm{ext}}(t)=C_m\,dV/dt+I_{\mathrm{Na}}+I_{\mathrm{K}}+I_L$.
-
-```{figure} ../assets/ch2-hh-slides/slide-44.webp
-:label: fig-ch2-hh-slide-44
-:alt: Original HH lecture slide 44, Combine the full current balance
-:width: 100%
-
-Original course lecture, slide 44: Combine the full current balance.
-```
-
-**Read the figure — slide 44.** The equation evolves from a circuit statement to a differential equation. Show the sign choice explicitly before expanding Na, K, and leak terms.
+Under this convention, a positive applied current drives depolarization, while positive ionic current is outward. An inward sodium current has a negative value in the ionic-current convention and can accelerate membrane depolarization. Potassium efflux generally opposes depolarization and supports recovery. The membrane capacitor integrates the imbalance between applied and ionic currents. If a model expresses ionic currents per unit membrane area, its capacitance and conductances must also be expressed per area; total-cell and area-normalized quantities cannot be mixed.
 
 ```{figure} ../assets/ch2-hh-slides/slide-45.webp
 :label: fig-ch2-hh-slide-45
-:alt: Original HH lecture slide 45, State the membrane ODE
-:width: 100%
+:alt: Kirchhoff current balance in the Hodgkin–Huxley equivalent circuit
+:width: 90%
 
-Original course lecture, slide 45: State the membrane ODE.
+**Current balance at the membrane.** The applied current is partitioned into capacitor charging and sodium, potassium, and leak currents.
 ```
 
-**Read the figure — slide 45.** Collect $C_m\dot V=I_{ext}-I_{Na}-I_K-I_L$. The resting and spiking solutions emerge from the coupled conductance dynamics, not a prescribed reset.
+#### The three voltage-dependent gating processes
 
-```{figure} ../assets/ch2-hh-slides/slide-46.webp
-:label: fig-ch2-hh-slide-46
-:alt: Original HH lecture slide 46, Prepare to model variable ionic conductances
-:width: 100%
-
-Original course lecture, slide 46: Prepare to model variable ionic conductances.
-```
-
-**Read the figure — slide 46.** Voltage cannot be solved independently of channel states. The next slide therefore introduces additional differential equations.
-
-#### What do the three gates mean? (slides 47–50)
-
-The gates are **dimensionless population-level probabilities/fractions in the classical kinetic approximation**, each lying between zero and one. They are not three separate measured ionic currents:
-
-- **$m$ — Na activation:** increasing $m$ increases sodium conductance through the $m^3$ term, producing fast regenerative depolarization.
-- **$h$ — Na inactivation:** decreasing $h$ removes sodium availability after depolarization and contributes to recovery.
-- **$n$ — K activation:** increasing $n$ raises potassium conductance through the $n^4$ term and promotes repolarization and afterhyperpolarization.
-
-For each $q\in\{m,h,n\}$, voltage-dependent transition rates give
+The voltage equation is coupled to three additional state equations describing ion-channel gating. Sodium activation \(m\) responds rapidly to depolarization and increases sodium conductance through the factor \(m^3\). Sodium inactivation \(h\) decreases channel availability following depolarization. Potassium activation \(n\) responds more slowly and increases potassium conductance through \(n^4\). In the classical HH model, each gate \(q\in\{m,h,n\}\) follows voltage-dependent opening and closing rates:
 
 $$
 \frac{dq}{dt}=\alpha_q(V)(1-q)-\beta_q(V)q.
 $$
 
-When voltage is held constant, the steady-state gate and time constant can also be written as
+For fixed voltage, the corresponding equilibrium gate value and time constant are
 
 $$
-q_\infty(V)=\frac{\alpha_q(V)}{\alpha_q(V)+\beta_q(V)},
-\qquad
-\tau_q(V)=\frac{1}{\alpha_q(V)+\beta_q(V)},
-\qquad
+q_\infty(V)=\frac{\alpha_q(V)}{\alpha_q(V)+\beta_q(V)},\qquad
+\tau_q(V)=\frac{1}{\alpha_q(V)+\beta_q(V)},\qquad
 \frac{dq}{dt}=\frac{q_\infty(V)-q}{\tau_q(V)}.
 $$
 
-This alternative form makes two figures easier to read: the **steady-state curve** says where a gate tends to move, while the **time constant** says how rapidly it responds at a given voltage.
-
-#### Complete the model using m, h, and n gating variables (slides 47–50)
+The equilibrium value describes the gate state approached at a given voltage, while the time constant describes the speed of approach. Rapid sodium activation creates positive feedback during the rising phase of an action potential. Sodium inactivation and delayed potassium activation reduce the inward drive and promote repolarization. Recovery of these states influences the response to subsequent stimuli. The spike arises from the coupled equations themselves; unlike the LIF model, classical HH does not require an imposed spike threshold and reset.
 
 ```{figure} ../assets/ch2-hh-slides/slide-47.webp
 :label: fig-ch2-hh-slide-47
-:alt: Original HH lecture slide 47, Three gates $m,h,n$
-:width: 100%
+:alt: Hodgkin–Huxley gating variables for sodium and potassium channels
+:width: 90%
 
-Original course lecture, slide 47: Three gates $m,h,n$.
+**Sodium and potassium channel gating.** The historical lecture figure contains an error in its sodium-inactivation equation: its closing-rate factor should be \(\beta_h(V)h\), not \(\beta_m(V)h\). The equations in this chapter use the corrected form.
 ```
 
-**Read the figure — slide 47.** The lecture defines sodium activation $m$, sodium inactivation $h$, and potassium activation $n$. Their classic conductance factors are $m^3h$ and $n^4$.
+#### Model responses and scope
 
-**Erratum in the original slide:** its $dh/dt$ equation labels the closing-rate term $\beta_m h$. The standard HH sodium-inactivation equation uses $\beta_h h$: $dh/dt=\alpha_h(V)(1-h)-\beta_h(V)h$. Use the corrected form in equations and code; the original slide image is retained for traceability.
-
-```{figure} ../assets/ch2-hh-slides/slide-48.webp
-:label: fig-ch2-hh-slide-48
-:alt: Original HH lecture slide 48, HH parameter table, first view
-:width: 100%
-
-Original course lecture, slide 48: HH parameter table, first view.
-```
-
-**Read the figure — slide 48.** Read capacitance, maximal conductances, reversal potentials and rate parameters together with their units and temperature. The textbook's executable laboratory declares its own consistent squid-axon parameter set.
-
-Compare the slide's parameter conventions with the executable notebook before copying numbers; temperature, area-normalized units, and the voltage reference can all change the calculated response.
-
-```{figure} ../assets/ch2-hh-slides/slide-49.webp
-:label: fig-ch2-hh-slide-49
-:alt: Original HH lecture slide 49, HH parameter table, continued
-:width: 100%
-
-Original course lecture, slide 49: HH parameter table, continued.
-```
-
-**Read the figure — slide 49.** Confirm initial gate states and the rate functions before integration. Compare voltage origin and units before copying constants between sources.
-
-The rate expressions require numerically stable evaluation near removable zero-over-zero expressions. The HH notebook uses finite limits instead of dividing by zero.
+The timing and shape of an HH action potential depend on applied current, maximal conductances, reversal potentials, initial gate states, temperature, and numerical integration accuracy. These quantities must be specified before results from different simulations or biological preparations can be compared. The following sections introduce a consistent classical squid-axon parameter set and a controlled experiment removing sodium conductance. Such an ablation establishes the role of sodium current in that particular numerical model, rather than proving that all biological neurons respond identically.
 
 ```{figure} ../assets/ch2-hh-slides/slide-50.webp
 :label: fig-ch2-hh-slide-50
-:alt: Original HH lecture slide 50, Example HH response
-:width: 100%
+:alt: Example action-potential trace from a Hodgkin–Huxley-type model
+:width: 90%
 
-Original course lecture, slide 50: Example HH response.
+**Emergent action-potential waveform.** The voltage response results from coupled ionic conductances, rather than a predefined spike-shaped signal.
 ```
 
-**Read the figure — slide 50.** The plotted voltage waveform connects input stimulus to spike shape and recovery; the peaks emerge from nonlinear gating. The lecture links to an additional reference model.
-
-A plotted example waveform illustrates a model's response to a stimulus; the exact trace depends on the chosen current waveform, initial conditions, temperature, and time step.
-
-#### Why this extra detail matters (slides 51–53)
-
-The lecture closes by connecting conductance-based neurons to a larger computational network used in Parkinson's-disease DBS research. A published cortical–basal ganglia model illustrates a **possible application of modified HH-type neurons**, not proof that the single-cell example in this textbook reproduces that network. The cited study is J. E. Fleming, E. Dunn, and M. M. Lowery, “Simulation of closed-loop deep brain stimulation control schemes for suppression of pathological beta oscillations in Parkinson’s disease,” *Front. Neurosci.*, vol. 14, Art. no. 166, 2020, doi: [10.3389/fnins.2020.00166](https://doi.org/10.3389/fnins.2020.00166).
-
-The main tradeoff is **biophysical interpretability versus model complexity**: HH explicitly represents the sodium/potassium mechanisms behind the waveform, while LIF and Izhikevich use more abstract event or recovery representations. A classical Na/K/leak HH model also omits many channel species and anatomical compartments; it is not a complete model of every neuron.
-
-#### Applications, limitations, and retained backup slides (slides 51–58)
+Conductance-based descriptions can be extended to interacting neurons in larger networks. For example, J. E. Fleming, E. Dunn, and M. M. Lowery, “Simulation of closed-loop deep brain stimulation control schemes for suppression of pathological beta oscillations in Parkinson’s disease,” *Front. Neurosci.*, vol. 14, Art. no. 166, 2020, doi: [10.3389/fnins.2020.00166](https://doi.org/10.3389/fnins.2020.00166), uses modified HH-type neurons in a cortical–basal ganglia network. Network-level oscillations and closed-loop stimulation outcomes require separate validation and should not be confused with the single-neuron squid-axon example.
 
 ```{figure} ../assets/ch2-hh-slides/slide-51.webp
 :label: fig-ch2-hh-slide-51
-:alt: Original HH lecture slide 51, Modified HH models in Parkinson's disease
-:width: 100%
+:alt: Application of modified conductance-based neurons in a cortical–basal ganglia network
+:width: 90%
 
-Original course lecture, slide 51: Modified HH models in Parkinson's disease.
+**A network-level application.** Conductance-based neurons can form components of neural-circuit simulations, but network behavior depends on connectivity and further assumptions beyond the single-cell membrane equations.
 ```
 
-**Read the figure — slide 51.** The network diagram from Fleming et al. (2020) uses modified HH-type neurons in a cortical–basal-ganglia framework. This is a **published application example**, not the same numerical model as the single-cell squid-axon laboratory.
-
-The illustration is from a network application, not the basic single-compartment squid-axon experiment; do not confuse the two levels of modeling.
-
-```{figure} ../assets/ch2-hh-slides/slide-52.webp
-:label: fig-ch2-hh-slide-52
-:alt: Original HH lecture slide 52, Closed-loop DBS application, continued
-:width: 100%
-
-Original course lecture, slide 52: Closed-loop DBS application, continued.
-```
-
-**Read the figure — slide 52.** The subsequent figure continues the cited Parkinson's modeling example. Keep network-level pathological beta suppression and control experiments separate from the mechanism of one HH spike.
-
-Network-level beta oscillations and closed-loop control outcomes need separate validation beyond a single-cell action-potential simulation.
-
-```{figure} ../assets/ch2-hh-slides/slide-53.webp
-:label: fig-ch2-hh-slide-53
-:alt: Original HH lecture slide 53, Strengths and limitations
-:width: 100%
-
-Original course lecture, slide 53: Strengths and limitations.
-```
-
-**Read the figure — slide 53.** HH models explicit Na/K membrane physics, but require many parameters, ODE integration, and appropriate time resolution. The classical three-current model omits many channel types and compartments.
-
-```{figure} ../assets/ch2-hh-slides/slide-54.webp
-:label: fig-ch2-hh-slide-54
-:alt: Original HH lecture slide 54, End slide
-:width: 100%
-
-Original course lecture, slide 54: End slide.
-```
-
-**Read the figure — slide 54.** This is an end marker in the original teaching deck, not a new scientific result.
-
-```{figure} ../assets/ch2-hh-slides/slide-55.webp
-:label: fig-ch2-hh-slide-55
-:alt: Original HH lecture slide 55, Backup separator
-:width: 100%
-
-Original course lecture, slide 55: Backup separator.
-```
-
-**Read the figure — slide 55.** This indicates that the following slides are supplementary material from the instructor's deck.
-
-```{figure} ../assets/ch2-hh-slides/slide-56.webp
-:label: fig-ch2-hh-slide-56
-:alt: Original HH lecture slide 56, Blank backup page
-:width: 100%
-
-Original course lecture, slide 56: Blank backup page.
-```
-
-**Read the figure — slide 56.** No substantive visible lecture statement is present on this page. It is retained in the source slide archive for slide-number fidelity.
-
-**Source-material caution:** the infographic's claim that channels need exactly one gate whereas pumps need at least two gates is not a general biological law. The reliable teaching distinction here is passive channel flux down an electrochemical gradient versus energy-coupled active transport.
-
-```{figure} ../assets/ch2-hh-slides/slide-57.webp
-:label: fig-ch2-hh-slide-57
-:alt: Original HH lecture slide 57, Backup: pumps versus channels
-:width: 100%
-
-Original course lecture, slide 57: Backup: pumps versus channels.
-```
-
-**Read the figure — slide 57.** The backup repeats the active-transport versus passive-channel distinction, useful as a recap when interpreting the equivalent electrical sources.
-
-The lower schematic expresses a potassium pathway as a conductance and reversal potential. If $g_K=N_K\gamma_K$, $N_K$ must mean the number of *open* channels (or include an open-probability factor); it should not be read as every channel in the membrane conducting at once.
-
-```{figure} ../assets/ch2-hh-slides/slide-58.webp
-:label: fig-ch2-hh-slide-58
-:alt: Original HH lecture slide 58, Backup: HH model definition
-:width: 100%
-
-Original course lecture, slide 58: Backup: HH model definition.
-```
-
-**Read the figure — slide 58.** The final slide summarizes HH as nonlinear differential equations describing excitation. Its wording is introductory: the standard single-compartment equations model *membrane electrical dynamics*, while propagation along an axon requires spatial coupling.
-
-A spatial HH cable model adds axial coupling between compartments to explain propagation; the single-compartment equations in this chapter primarily explain the local membrane action-potential waveform.
+The classical HH formulation makes ionic currents and channel-gating mechanisms interpretable, but its additional state variables and parameters increase numerical requirements. The standard sodium–potassium–leak model also omits numerous channel subtypes and neuronal compartments. To investigate propagation along axons or dendrites, a spatial cable model adds coupling between neighboring membrane segments. The single-compartment HH equations developed here primarily describe local membrane electrical dynamics.
 
 ### 2.6.2 A circuit with voltage-dependent conductances
 

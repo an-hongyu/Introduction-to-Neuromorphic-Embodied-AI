@@ -26,6 +26,7 @@ project:
     children:
     - file: chapters/01-neuroscience-background.md
     - file: chapters/03-computational-neuron-models.md
+    - file: chapters/ch2-hh-slide-walkthrough.md
     - file: chapters/04-hebbian-learning.md
     - file: chapters/02-spatial-cells.md
   - title: Encoding, Sensing, and Embodied Learning

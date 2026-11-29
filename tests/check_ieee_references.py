@@ -110,9 +110,11 @@ for path in documents:
     for label, number, entry in entries:
         check_format(path.name, number, entry)
         if path.suffix == ".md":
-            assert label and label not in references, (path.name, number, label)
+            assert label, (path.name, number)
+        if label:
+            assert label not in references, (path.name, number, label)
             references[label] = (path, number)
-    if path.suffix == ".md":
+    if any(label for label, _, _ in entries):
         first_appearances = list(dict.fromkeys(label for _, relative, label in citations if not relative))
         assert first_appearances == [label for label, _, _ in entries], (path.name, first_appearances)
     sources[path] = (entries, citations)

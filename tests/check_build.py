@@ -2,9 +2,12 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import hashlib
+import json
 import re
 import subprocess
 import sys
+from PIL import Image
 
 subprocess.run([sys.executable, str(Path(__file__).with_name('check_visual_chapter.py'))], check=True)
 subprocess.run([sys.executable, str(Path(__file__).with_name('check_visual_slide_figures.py'))], check=True)
@@ -41,6 +44,27 @@ selected = {10, 22, 39, 45, 47, 50, 51}
 for i in selected:
     assert f'../assets/ch2-hh-slides/slide-{i:02d}.webp' in chapter2_source, f'Selected HH figure {i} missing'
     assert f'fig-ch2-hh-slide-{i:02d}' in chapter2_source, f'Selected HH figure {i} label missing'
+# Verify the selected LIF illustrations without publishing the source title page.
+lif_assets = Path(__file__).resolve().parents[1] / 'assets' / 'ch2-lif'
+lif_manifest = json.loads((lif_assets / 'manifest.json').read_text())
+lif_figures = lif_manifest['figures']
+assert lif_manifest['excluded_slides'] == [1], 'The LIF title slide must remain excluded'
+assert len(lif_figures) == 9, 'Expected nine selected LIF illustrations'
+assert len({figure['label'] for figure in lif_figures}) == len(lif_figures), 'Duplicate LIF figure labels'
+for figure in lif_figures:
+    asset = lif_assets / figure['file']
+    assert figure['source_slides'] and all(type(slide) is int and slide >= 2 for slide in figure['source_slides']), f'Invalid LIF source slide: {asset.name}'
+    assert asset.is_file(), f'LIF illustration missing: {asset.name}'
+    assert hashlib.sha256(asset.read_bytes()).hexdigest() == figure['sha256'], f'LIF source image changed: {asset.name}'
+    with Image.open(asset) as illustration:
+        assert illustration.size == (figure['width'], figure['height']), f'LIF image dimensions changed: {asset.name}'
+        assert getattr(illustration, 'n_frames', 1) == figure['frames'], f'LIF animation frames changed: {asset.name}'
+    assert f'../assets/ch2-lif/{asset.name}' in chapter2_source, f'LIF illustration not embedded: {asset.name}'
+    assert f':label: {figure["label"]}' in chapter2_source, f'LIF figure label missing: {asset.name}'
+    assert figure['label'] in all_html and asset.stem in all_html, f'LIF illustration not published: {asset.name}'
+    if asset.suffix.lower() == '.gif':
+        published = (path for path in root.rglob('*.gif') if asset.stem in path.stem)
+        assert any(hashlib.sha256(path.read_bytes()).hexdigest() == figure['sha256'] for path in published), f'Original LIF animation bytes not published: {asset.name}'
 lecture_prompt = re.compile(r'\bread\s+the\s+(?:figure|animation)\b', re.IGNORECASE)
 for chapter in (Path(__file__).resolve().parents[1] / 'chapters').glob('*.md'):
     assert not lecture_prompt.search(chapter.read_text()), f'Lecture-style prompt remains in {chapter.name}'

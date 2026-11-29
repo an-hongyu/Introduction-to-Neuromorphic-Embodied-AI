@@ -64,7 +64,19 @@ The expected total is 20; an individual realization need not equal 20. Independe
 
 ## 2.4 Leaky integrate-and-fire: integrate, cross threshold, reset
 
-The **leaky integrate-and-fire (LIF)** model uses a passive voltage equation between spikes:
+The **leaky integrate-and-fire (LIF)** model describes how a neuron combines inputs over time and converts the resulting membrane depolarization into a sequence of spike events. It retains a membrane voltage, a passive leak, and a rule for emitting a spike. Dendritic geometry and the ionic mechanisms that generate the action-potential waveform are omitted from this basic description. This reduction makes the model useful when the main questions concern input integration, firing times, and network activity [[1]](#models-ref-1).
+
+A presynaptic action potential reaches an axon terminal and influences the postsynaptic cell through a synapse. In a current-based LIF model, that influence is represented by a current waveform. Several synaptic currents can contribute to the same membrane state, together with externally injected current. The individual input events and the postsynaptic output events are therefore distinct: an incoming spike may change the membrane voltage without immediately causing the receiving neuron to fire.
+
+```{figure} ../assets/ch2-lif/synaptic-input.png
+:label: fig-lif-synaptic-input
+:alt: A spike travels along an axon to a synaptic contact on the dendritic tree of a postsynaptic neuron with its soma labeled
+:width: 100%
+
+**From presynaptic activity to postsynaptic input.** The synapse connects an arriving axonal spike to a change in the receiving cell. A current-based point-neuron model represents this influence through its input current and a single membrane-potential variable. Illustration supplied in Hongyu An's LIF course materials.
+```
+
+Between spikes, the membrane voltage obeys
 
 $$
 C_m\frac{dV}{dt}=-g_L(V-E_L)+I(t).
@@ -94,9 +106,11 @@ $$
 
 The exponential update is exact between events under the constant-input assumption. Detecting a threshold crossing only at time-step endpoints still quantizes spike times.
 
-### 2.4.1 Where are the resistor and capacitor?
+(id-2-4-1-where-are-the-resistor-and-capacitor)=
 
-Yes: the passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$. A leak path is represented by resistance $R_m=1/g_L$. A reversal-potential source $E_L$ sets the voltage to which the membrane relaxes without input. The capacitor is connected between the intracellular node and extracellular reference; the resistor and reversal source form the parallel leak branch. See the standard [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
+### 2.4.1 The membrane as an RC circuit
+
+The passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$. A leak path is represented by resistance $R_m=1/g_L$. A reversal-potential source $E_L$ sets the voltage to which the membrane relaxes without input. The capacitor is connected between the intracellular node and extracellular reference; the resistor and reversal source form the parallel leak branch. This is the passive-membrane construction in [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
 
 ```{figure} ../assets/lif-rc-circuit.svg
 :label: fig-lif-rc-circuit
@@ -120,7 +134,184 @@ $$
 I(t)=I_C+I_R=C_m\frac{dV}{dt}+\frac{V-E_L}{R_m}.
 $$
 
-Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The source represents a reversal potential phenomenologically, not a literal cellular battery. **An RC circuit alone charges and discharges; the threshold/reset rule adds the “fire” part.** Changing capacitance while keeping resistance fixed changes the speed but not the constant-current equilibrium $E_L+R_m I$.
+Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The source represents a reversal potential phenomenologically. The capacitor integrates the portion of the input current that remains after leakage; the resistor continuously draws the voltage toward the leak reversal potential. An RC circuit alone therefore produces charging and relaxation. Spike generation requires the additional threshold and reset mechanism.
+
+```{figure} ../assets/ch2-lif/threshold-reset-circuit.png
+:label: fig-lif-threshold-reset-circuit
+:alt: Parallel capacitor and resistor feed a threshold detector whose output controls a switch that discharges the capacitor
+:width: 85%
+
+**Integration, leakage, and feedback reset.** The capacitor and resistor determine the continuous membrane response. A threshold detector produces an output event and activates the reset switch. The ground symbol in this simplified representation is interpreted as the chosen voltage reference. Illustration supplied in Hongyu An's LIF course materials; the lecture notes list [[6]](#models-ref-6) as related reading.
+```
+
+The switch diagram is particularly convenient when voltage is measured relative to rest. Defining $u=V-E_L$ gives $C_m\,du/dt=-u/R_m+I(t)$. Resetting this relative voltage to zero corresponds to $V_{\mathrm{reset}}=E_L$. It does not require a biological membrane to reset to an absolute voltage of 0 mV. More generally, the model can reset to a value below rest, as some of the response plots below illustrate. The absolute-voltage convention in the equations above keeps these choices explicit.
+
+### 2.4.2 Charging, relaxation, and the membrane time constant
+
+The response to a constant current follows directly from the passive equation. Suppose that $I(t)=I_0$ beginning at time $t_0$, and consider an interval without a spike or refractory hold. In relative voltage, the equation is
+
+$$
+\frac{du}{dt}+\frac{u}{\tau_m}=\frac{I_0}{C_m},
+\qquad \tau_m=R_mC_m.
+$$
+
+Multiplication by the integrating factor $e^{(t-t_0)/\tau_m}$ combines the two terms on the left into a single derivative:
+
+$$
+\frac{d}{dt}\left[u(t)e^{(t-t_0)/\tau_m}\right]
+=\frac{I_0}{C_m}e^{(t-t_0)/\tau_m}.
+$$
+
+Integrating from $t_0$ to $t$ and applying the initial condition yields
+
+$$
+u(t)=R_m I_0+\left[u(t_0)-R_m I_0\right]e^{-(t-t_0)/\tau_m}.
+$$
+
+In the absolute-voltage convention, the same solution is
+
+$$
+V(t)=V_\infty+\left[V(t_0)-V_\infty\right]e^{-(t-t_0)/\tau_m},
+\qquad V_\infty=E_L+R_m I_0.
+$$
+
+Thus the passive membrane approaches a current-dependent equilibrium. Starting from rest gives the familiar charging curve
+
+$$
+V(t)-E_L=R_m I_0\left[1-e^{-(t-t_0)/\tau_m}\right].
+$$
+
+For a positive current, charging is initially fastest because the leak current is initially zero. As the voltage rises, a larger share of the input passes through the leak branch and the rate of charging decreases. After one time constant, the membrane has completed $1-e^{-1}\approx63.2\%$ of its approach to the new equilibrium. This statement describes the passive trajectory; a spike may interrupt it before that time.
+
+When the current ends at $t_1$, the equilibrium returns to $E_L$, and the remaining displacement decays as
+
+$$
+V(t)-E_L=\left[V(t_1)-E_L\right]e^{-(t-t_1)/\tau_m},
+\qquad t\geq t_1.
+$$
+
+Charging and relaxation therefore share the same time constant in the basic model. Increasing capacitance at fixed resistance increases $\tau_m$ and reduces the initial charging slope $I_0/C_m$, while leaving $V_\infty$ unchanged. Increasing resistance at fixed capacitance increases both $\tau_m$ and the steady voltage displacement $R_m I_0$. Its effect on reaching a fixed firing threshold depends on both changes: a longer time constant alone does not establish a longer first-spike latency. These relationships provide direct checks on numerical simulations and circuit implementations [[1]](#models-ref-1).
+
+### 2.4.3 Pulse inputs and temporal integration
+
+The same membrane dynamics explain why the timing of synaptic inputs matters. An isolated excitatory input raises the membrane potential, after which leakage reduces the remaining depolarization. A second input arriving soon afterward acts on a membrane that is still depolarized; one arriving much later acts on a membrane that has nearly returned to rest. The membrane time constant sets the scale over which this residual influence persists.
+
+```{figure} ../assets/ch2-lif/pulse-integration.png
+:label: fig-lif-pulse-integration
+:alt: Separated current pulses cause decaying voltage excursions while closely spaced pulses accumulate to threshold, emit one spike, and reset the voltage
+:width: 100%
+
+**Temporal integration of pulse inputs.** Closely spaced inputs build on residual depolarization until threshold is reached. The voltage then resets and integration begins again. The vertical output marker identifies an event time. Illustration supplied in Hongyu An's LIF course materials.
+```
+
+For a sufficiently short input pulse, the charge delivered is $Q=\int I(t)\,dt$. If leakage during the pulse is negligible, the voltage change is approximately $\Delta V=Q/C_m$. This approximation explains the abrupt increments in the schematic. A pulse with finite duration instead produces a smooth charging segment, and some of its charge passes through the leak branch while the pulse is still active. Pulse amplitude, pulse duration, and the intervals between pulses all influence whether the membrane reaches threshold.
+
+For an arbitrary current history, the passive solution makes this temporal weighting explicit:
+
+$$
+V(t)-E_L=\left[V(t_0)-E_L\right]e^{-(t-t_0)/\tau_m}
++\frac{1}{C_m}\int_{t_0}^{t}e^{-(t-s)/\tau_m}I(s)\,ds.
+$$
+
+Earlier inputs receive less weight because their contributions have had more time to decay. Linear superposition applies while the neuron follows the passive equation. A threshold crossing and reset interrupt that trajectory and establish a new initial condition.
+
+```{figure} ../assets/ch2-lif/subthreshold-pulses.png
+:label: fig-lif-subthreshold-pulses
+:alt: Repeated rectangular current pulses of about one nanoampere drive a membrane voltage that rises from minus 60 millivolts into a bounded oscillation below threshold
+:width: 62%
+
+**A subthreshold response to repeated stimulation.** The current pulses continue throughout the later part of the trace, but leakage balances their repeated depolarizing effect and the voltage settles into a bounded oscillation. No spike event occurs. Source: I. Cooper [[7]](#models-ref-7), Fig. 2, as included in the LIF course materials.
+```
+
+Repeated excitation does not necessarily lead to indefinite accumulation. In the subthreshold pulse train, voltage rises during each pulse and falls during the intervening gap. After the initial transient, successive cycles approach the same range of voltages. The membrane thus retains a fading history of recent input while continuously losing older contributions through leakage.
+
+The following pulse-response comparison shows the consequences of reaching threshold. In the left trace, the membrane remains in the passive regime and relaxes after the pulse. In the right trace, a threshold crossing produces an event and reset, followed by recovery toward rest. These are illustrative runs rather than a documented experiment in which only one parameter changes; their complete matched parameter sets are not specified. The reference plots use voltage and current scales that differ from the worked example in Section 2.5 [[7]](#models-ref-7).
+
+```{figure} ../assets/ch2-lif/pulse-response-comparison.png
+:label: fig-lif-pulse-response-comparison
+:alt: Two rectangular-current examples show a subthreshold voltage excursion on the left and one threshold-triggered event followed by reset below rest on the right
+:width: 100%
+
+**Subthreshold and spiking responses to a finite pulse.** The left-hand voltage trace follows passive charging and relaxation. The right-hand trace includes a spike marker and a reset below the resting level. The tall marker is a display convention for the emitted event. Source: I. Cooper [[7]](#models-ref-7), Fig. 4, as included in the LIF course materials.
+```
+
+### 2.4.4 From input current to firing rate
+
+Under constant drive, the passive equilibrium determines whether a neuron starting below threshold can sustain repetitive firing. If $V_\infty<V_{\mathrm{th}}$, voltage approaches a subthreshold value. If $V_\infty=V_{\mathrm{th}}$, it approaches threshold asymptotically and does not reach it in finite time. Repeated firing from reset therefore requires
+
+$$
+I_0>I_{\mathrm{crit}}=\frac{V_{\mathrm{th}}-E_L}{R_m},
+$$
+
+assuming $V_{\mathrm{reset}}<V_{\mathrm{th}}$ and fixed model parameters. Once this condition holds, each reset begins another charging interval. A stronger current raises the passive equilibrium and shortens the time needed to reach threshold.
+
+```{figure} ../assets/ch2-lif/current-driven-response.gif
+:label: fig-lif-current-driven-response
+:alt: A sequence of LIF traces sweeps constant current from 3.50 to 10.00 nanoamperes, progressing from subthreshold charging to increasingly frequent threshold crossings and resets
+:width: 100%
+
+**Current-dependent LIF responses.** The original sequence varies the current while keeping a 60 mV threshold and a zero reset in its relative-voltage convention. The emphasized trace corresponds to the displayed current; faint traces provide comparisons. These illustrative voltage levels are separate from the absolute membrane potentials used in Section 2.5. Source: Hongyu An's LIF course materials; the original animation is preserved.
+```
+
+The charging time can be calculated by setting $V(T_{\mathrm{charge}})=V_{\mathrm{th}}$ in the constant-current solution, with time measured from release at the reset voltage:
+
+$$
+T_{\mathrm{charge}}=\tau_m\ln\left(
+\frac{V_\infty-V_{\mathrm{reset}}}{V_\infty-V_{\mathrm{th}}}
+\right).
+$$
+
+If the neuron is held at reset for an absolute refractory interval $t_{\mathrm{ref}}$ after each event, the steady interspike interval is $T_{\mathrm{ISI}}=T_{\mathrm{charge}}+t_{\mathrm{ref}}$. The firing rate is
+
+$$
+f(I_0)=
+\begin{cases}
+0, & I_0\leq I_{\mathrm{crit}},\\[4pt]
+\displaystyle\frac{1}{t_{\mathrm{ref}}+\tau_m\ln\!\left(
+\dfrac{E_L+R_m I_0-V_{\mathrm{reset}}}{E_L+R_m I_0-V_{\mathrm{th}}}
+\right)}, & I_0>I_{\mathrm{crit}}.
+\end{cases}
+$$
+
+This expression gives hertz when all times are in seconds. A positive refractory interval limits the rate to an upper asymptote of $1/t_{\mathrm{ref}}$. Without that interval, the ideal model has no refractory rate ceiling. Reset and refractory duration also have different effects: reset specifies the voltage from which charging resumes, whereas the refractory interval specifies how long that resumption is delayed.
+
+```{figure} ../assets/ch2-lif/tonic-firing.png
+:label: fig-lif-tonic-firing
+:alt: A sustained two-nanoampere current step produces repeated evenly spaced spike markers, each followed by a reset near minus 80 millivolts
+:width: 55%
+
+**Regular firing during a sustained current step.** Once the input is established, identical charging and reset cycles produce regular event intervals. This source example has zero absolute refractory duration; the displayed spike peaks are artificial markers. Source: I. Cooper [[7]](#models-ref-7), Fig. 5a, as included in the LIF course materials.
+```
+
+The latency of the first spike after stimulus onset need not equal the interval between subsequent spikes. The first charging interval begins at the initial membrane voltage, which may be the resting voltage; later intervals begin at the reset voltage. In the illustrated constant-current response, the reset lies below rest, so the neuron must cover a larger voltage range after each event. Once the same reset state recurs under the same constant current, the intervals repeat.
+
+```{figure} ../assets/ch2-lif/ramp-current.png
+:label: fig-lif-ramp-current
+:alt: An input current rising from zero to five nanoamperes over one hundred milliseconds produces progressively shorter intervals between LIF spike events
+:width: 62%
+
+**Increasing drive shortens the intervals between spikes.** The current ramp changes the input continuously, so successive charging cycles occur under stronger excitation. This source example has zero absolute refractory duration. Source: I. Cooper [[7]](#models-ref-7), Fig. 6a, as included in the LIF course materials.
+```
+
+A ramp current produces a different sequence because the drive keeps changing. Later cycles reach threshold more quickly, and the event intervals contract. This is a response to increasing input, rather than intrinsic spike-frequency adaptation. The constant-current rate formula describes stationary drive; applying it instantaneously to a ramp is an approximation that requires the input to vary sufficiently slowly relative to the membrane and firing timescales.
+
+### 2.4.5 Silicon implementation and the scope of the model
+
+The separation between charge storage, leakage, threshold detection, and reset also guides neuromorphic circuit design. In the voltage-amplifier integrate-and-fire circuit below, $C_{\mathrm{mem}}$ stores charge, the transistor controlled by $V_{\mathrm{lk}}$ provides a leak, and a comparator detects when $V_{\mathrm{mem}}$ crosses $V_{\mathrm{thr}}$. Feedback then generates an output pulse and activates the discharge path [[8]](#models-ref-8).
+
+```{figure} ../assets/ch2-lif/silicon-neuron.png
+:label: fig-lif-silicon-neuron
+:alt: Panel A shows a voltage-amplifier integrate-and-fire transistor circuit with membrane capacitance, leak, threshold comparator, and feedback; panel B separates integration, spike upswing, width, downswing, and refractory phases
+:width: 90%
+
+**A silicon circuit implementing integration and spike generation.** The circuit in panel A gives physical form to the stages of the voltage trace in panel B. Reproduced from G. Indiveri et al. [[8]](#models-ref-8), Fig. 4, as included in the LIF course materials.
+```
+
+The waveform distinguishes the integration interval from the upswing, finite pulse width, downswing, and refractory interval. In this circuit, a second capacitor $C_K$ and its charging and discharging currents set the timing of pulse termination and recovery: $I_{\mathrm{Kup}}$ controls pulse width, and $I_{\mathrm{Kdn}}$ controls refractory recovery. These are circuit dynamics. The ideal LIF equations replace spike generation with an instantaneous event and reset, so a physical pulse shape should not be interpreted as a waveform predicted by the passive membrane equation [[8]](#models-ref-8).
+
+The basic LIF model preserves the times of its output events. Those times determine spike counts, interspike intervals, and firing rates, and can also support temporal descriptions of neural activity. Representing each spike as an event therefore does not remove timing or frequency information. What the model leaves unresolved is the detailed ionic waveform and its dependence on channel kinetics. A fixed-parameter LIF neuron under constant drive also lacks an intrinsic adaptation mechanism; generalized integrate-and-fire models add variables such as an adaptation current or a changing threshold when those effects matter [[6]](#models-ref-6).
+
+This balance of simplicity and scope makes LIF a useful starting point for studying integration and event generation. The worked examples that follow turn these relationships into executable experiments, with explicit units and controlled parameter changes. Hodgkin–Huxley and Izhikevich then provide complementary descriptions for questions that require ionic mechanisms or a wider range of firing patterns.
 
 ## 2.5 A worked LIF neuron with units
 
@@ -694,6 +885,8 @@ Begin the practical sequence with the [Computational Models of Neurons laborator
 
 The Hodgkin–Huxley illustrations are reproduced from Hongyu An's *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* course materials. Third-party credits shown in those illustrations remain applicable.
 
+The LIF illustrations are extracted from Hongyu An's *Neuromorphic Robotic Systems — Topic 3-2: Computational Models of Neural Systems — LIF* course materials. The original simulation figures are credited to I. Cooper [[7]](#models-ref-7), and the silicon-neuron illustration to G. Indiveri et al. [[8]](#models-ref-8). The lecture's related reference to Liu and Wang [[6]](#models-ref-6) is retained. Third-party credits remain applicable.
+
 (models-ref-1)=
 
 [1] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, chs. 1–3 and 5–6. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).
@@ -714,7 +907,21 @@ The Hodgkin–Huxley illustrations are reproduced from Hongyu An's *Neuromorphic
 
 [5] H. A. Mallot, *Computational Neuroscience: A First Course*. Cham, Switzerland: Springer, 2013, sec. 1.3, doi: [10.1007/978-3-319-00861-5](https://link.springer.com/book/10.1007/978-3-319-00861-5). [Online]. Available: [Publisher](https://link.springer.com/book/10.1007/978-3-319-00861-5).
 
+(models-ref-6)=
+
+[6] Y.-H. Liu and X.-J. Wang, “Spike-frequency adaptation of a generalized leaky integrate-and-fire model neuron,” *J. Comput. Neurosci.*, vol. 10, no. 1, pp. 25–45, 2001, doi: [10.1023/A:1008916026143](https://doi.org/10.1023/A:1008916026143). [Online]. Available: [Author-hosted full text](https://www.cns.nyu.edu/wanglab/publications/pdf/liu2001.pdf).
+
+(models-ref-7)=
+
+[7] I. Cooper, “Spiking neurons: Leaky integrate-and-fire model,” *Doing Physics with MATLAB*. [Online]. Available: [LIF simulations and figures](https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007.htm).
+
+(models-ref-8)=
+
+[8] G. Indiveri et al., “Neuromorphic silicon neuron circuits,” *Front. Neurosci.*, vol. 5, Art. no. 73, 2011, doi: [10.3389/fnins.2011.00073](https://doi.org/10.3389/fnins.2011.00073).
+
 
 ## Additional Reading Materials
 
 Read *Neuronal Dynamics*, chs. 1–2 [[1]](#models-ref-1), for the transition from membrane circuit to ion-channel kinetics. Compare the original HH paper and the linked Brian implementation [[2]](#models-ref-2) with Laboratory 4, recording voltage origin, temperature, and density units before comparing curves. Read Izhikevich's original paper [[3]](#models-ref-4), especially its model equations and firing-pattern examples, for the third core model. The adaptive exponential model [[4]](#models-ref-3) and Mallot's reduced excitation-recovery discussion, sec. 1.3 [[5]](#models-ref-5), are optional extensions.
+
+For further LIF study, Liu and Wang [[6]](#models-ref-6) extend the basic neuron with adaptation mechanisms, Cooper [[7]](#models-ref-7) provides the original current-driven simulation examples, and Indiveri et al. [[8]](#models-ref-8) connect neuronal computational functions to silicon circuit designs.

@@ -307,11 +307,8 @@ def build_notebook_and_plots():
 
         ## References
 
-        [1] Wulfram Gerstner, Werner M. Kistler, Richard Naud, and Liam Paninski,
-        *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*.
-        Cambridge, U.K.: Cambridge University Press, 2014, secs. 1.3–1.4.
-        [RC circuit and integration](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html);
-        [limitations](https://neuronaldynamics.epfl.ch/online/Ch1.S4.html).
+        [1] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, secs. 1.3–1.4. [Online]. Available: [RC circuit and integration](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html); [limitations](https://neuronaldynamics.epfl.ch/online/Ch1.S4.html).
+
         Circuit and plots in this textbook are original teaching illustrations.''')
     ])
     nb.metadata.kernelspec = {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}

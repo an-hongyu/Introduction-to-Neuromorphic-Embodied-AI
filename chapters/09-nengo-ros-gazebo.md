@@ -89,6 +89,10 @@ Save sensor features, model parameters, random seed, software versions, spikes, 
 3. Separate camera detection failure from association failure in a trial log.
 4. Design a reset procedure for sensor buffers, neuron state, weights, and simulated pose.
 
+## Additional Reading Materials
+
+After the single-cell example, read Nengo's [unsupervised learning example](https://www.nengo.ai/nengo/v4.0.0/examples/learning/learn-unsupervised.html) for the actual Oja API. It learns neural connections under its stated restrictions; it is distinct from Chapter 4's bounded trial rule. Use the course's ROS, Nengo, and Gazebo project material alongside the message contracts and milestones above.
+
 ## References
 
 (nengo-ref-1)=
@@ -102,7 +106,3 @@ Save sensor features, model parameters, random seed, software versions, spikes, 
 (nengo-ref-3)=
 
 [3] ROS 2 contributors, *common_interfaces*, Jazzy branch. [Online]. Available: [Official message definitions](https://github.com/ros2/common_interfaces/tree/jazzy).
-
-## Additional Reading Materials
-
-After the single-cell example, read Nengo's [unsupervised learning example](https://www.nengo.ai/nengo/v4.0.0/examples/learning/learn-unsupervised.html) for the actual Oja API. It learns neural connections under its stated restrictions; it is distinct from Chapter 4's bounded trial rule. Use the course's ROS, Nengo, and Gazebo project material alongside the message contracts and milestones above.

@@ -150,7 +150,7 @@ Do not map point-cloud display colors directly to neural firing rates without re
 
 ### 8.5.3 Why a pulse can have multiple returns
 
-A beam footprint can encounter leaves, branches, and ground at different depths. Some light returns from an upper surface while other light passes through gaps and returns later. The lecture illustrates the resulting peaks and discretized returns [[1]](#lidar-ref-1), slides 25-27; its linked NEON tutorial explains the same waveform interpretation [[4]](#lidar-ref-4).
+A beam footprint can encounter leaves, branches, and ground at different depths. Some light returns from an upper surface while other light passes through gaps and returns later. The lecture illustrates the resulting peaks and discretized returns [[1]](#lidar-ref-1), slides 25-27; its linked NEON tutorial explains the same waveform interpretation [[2]](#lidar-ref-4).
 
 ```{figure} ../assets/lidar-lecture/multiple-return-waveforms.png
 :label: fig-lidar-multiple-return-waveforms
@@ -244,7 +244,7 @@ The short-, medium-, and long-range categories on slide 33 are descriptive lectu
 
 Slides 12-14 compare wavelength groups and discuss repetition rate, detection, and eye safety. They motivate asking how wavelength interacts with detector technology and the environment, but their "eye-safe" wording is not a safety certification for a complete device [[1]](#lidar-ref-1).
 
-**Safety clarification.** Wavelength or visible brightness alone does not establish safe exposure. Use the instrument's specified hazard class, manufacturer instructions, and applicable laboratory safety procedures; do not look into a laser beam or defeat its protective features. This qualification follows FDA laser-safety guidance rather than the slide's wavelength-only shorthand [[5]](#lidar-ref-5).
+**Safety clarification.** Wavelength or visible brightness alone does not establish safe exposure. Use the instrument's specified hazard class, manufacturer instructions, and applicable laboratory safety procedures; do not look into a laser beam or defeat its protective features. This qualification follows FDA laser-safety guidance rather than the slide's wavelength-only shorthand [[4]](#lidar-ref-5).
 
 For the simulated encoder below, no real laser is operated. Simulating a short range or increasing a neural firing-rate parameter does not authorize changing a physical laser's power.
 
@@ -282,7 +282,7 @@ These equations are textbook geometry accompanying the lecture, not a claim abou
 
 ### 8.7.2 A ROS planar-scan contract
 
-For the robot exercises, use the actual `LaserScan` metadata rather than assuming that an array index already equals a bearing. In the message frame, zero angle points along positive x and angles increase about positive z. The header timestamp refers to the first ray [[2]](#lidar-ref-2).
+For the robot exercises, use the actual `LaserScan` metadata rather than assuming that an array index already equals a bearing. In the message frame, zero angle points along positive x and angles increase about positive z. The header timestamp refers to the first ray [[5]](#lidar-ref-2).
 
 | Field | Meaning to preserve |
 |---|---|
@@ -941,7 +941,7 @@ giving an ideal steady-state border-LIF prediction of approximately **46.8 Hz** 
 
 [Open the border-cell maze laboratory in a full-width page](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-cell-maze.html).
 
-**Interpretation and limits.** The demonstration uses **idealized robot pose**, an **externally chosen all-border or single-world-boundary mode**, noise-free geometric ray casting, finite 10-degree angular sampling, and a **seeded random-goal policy with geometric collision guarding** (not a learned control policy). Circular-arc distances are approximated from discrete projected hits. The 36 channels are egocentric sensor neurons; the additional *single* border-response LIF readout is allocentric by construction, but **All borders pools across the enclosure** and should not be presented as the tuning of an experimentally identified single-wall-selective cell. **Accumulating spikes into a spatial map is not synaptic learning.** A research extension should estimate pose and boundary identity under uncertainty, specify a neural learning rule, and compare learned field stability with frozen and shuffled controls. A biological border-cell claim would require independent neural recordings [[12]](02-spatial-cells.md#spatial-ref-12).
+**Interpretation and limits.** The demonstration uses **idealized robot pose**, an **externally chosen all-border or single-world-boundary mode**, noise-free geometric ray casting, finite 10-degree angular sampling, and a **seeded random-goal policy with geometric collision guarding** (not a learned control policy). Circular-arc distances are approximated from discrete projected hits. The 36 channels are egocentric sensor neurons; the additional *single* border-response LIF readout is allocentric by construction, but **All borders pools across the enclosure** and should not be presented as the tuning of an experimentally identified single-wall-selective cell. **Accumulating spikes into a spatial map is not synaptic learning.** A research extension should estimate pose and boundary identity under uncertainty, specify a neural learning rule, and compare learned field stability with frozen and shuffled controls. A biological border-cell claim would require independent neural recordings [[16]](02-spatial-cells.md#spatial-ref-12).
 
 
 ## 8.10 Connect the encoder to spatial representations
@@ -974,7 +974,7 @@ For a reproducible experiment, retain the raw scan and timestamps, mounting tran
 
 Read lecture slides 2-9 for ranging and scanning; 12-19 for wavelength and conventional scanning hardware; 22-29 for survey applications and returns; 30-35 for parameters and point clouds; and 36-44 for strengths and failure modes [[1]](#lidar-ref-1). The embedded videos preserve the source lecture links, while their adjacent questions are teaching prompts rather than transcripts.
 
-For implementation, read the complete `LaserScan` definition [[2]](#lidar-ref-2). For additional context, consult the MathWorks overview [[3]](#lidar-ref-3), NEON's waveform tutorial [[4]](#lidar-ref-4), and FDA laser guidance [[5]](#lidar-ref-5). The source PDF and PPTX share 56 slide positions; the filename says Topic 6 while the title slide says Topic 5. Citations in this chapter use **1-based slide order**, not the offset printed footer.
+For implementation, read the complete `LaserScan` definition [[5]](#lidar-ref-2). For additional context, consult the MathWorks overview [[3]](#lidar-ref-3), NEON's waveform tutorial [[2]](#lidar-ref-4), and FDA laser guidance [[4]](#lidar-ref-5). The source PDF and PPTX share 56 slide positions; the filename says Topic 6 while the title slide says Topic 5. Citations in this chapter use **1-based slide order**, not the offset printed footer.
 
 Continue to [Chapter 9](09-nengo-ros-gazebo.md) for simulator integration.
 
@@ -1008,18 +1008,18 @@ Continue to [Chapter 9](09-nengo-ros-gazebo.md) for simulator integration.
 
 [1] H. An, “Neuromorphic Robotic Systems: Introduction to LiDAR,” course lecture slides, Dept. Electr. Comput. Eng., Michigan Technological University, Houghton, MI, USA, n.d.
 
-(lidar-ref-2)=
+(lidar-ref-4)=
 
-[2] ROS 2 contributors, “LaserScan message,” *sensor_msgs*, ROS 2 Jazzy. [Online]. Available: [Official message definition](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg).
+[2] L. A. Wasser, “The Basics of LiDAR - Light Detection and Ranging - Remote Sensing,” *National Ecological Observatory Network*. [Online]. Available: [NEON LiDAR tutorial](https://www.neonscience.org/resources/learning-hub/tutorials/lidar-basics). Accessed: Nov. 13, 2026.
 
 (lidar-ref-3)=
 
 [3] The MathWorks, Inc., “Introduction to Lidar,” *MATLAB and Simulink Documentation*. [Online]. Available: [Official overview](https://www.mathworks.com/help/pointcloud/gs/lidar-processing-overview.html). Accessed: Nov. 13, 2026.
 
-(lidar-ref-4)=
-
-[4] L. A. Wasser, “The Basics of LiDAR - Light Detection and Ranging - Remote Sensing,” *National Ecological Observatory Network*. [Online]. Available: [NEON LiDAR tutorial](https://www.neonscience.org/resources/learning-hub/tutorials/lidar-basics). Accessed: Nov. 13, 2026.
-
 (lidar-ref-5)=
 
-[5] U.S. Food and Drug Administration, “Frequently Asked Questions About Lasers.” [Online]. Available: [FDA safety guidance](https://www.fda.gov/radiation-emitting-products/laser-products-and-instruments/frequently-asked-questions-about-lasers). Accessed: Nov. 13, 2026.
+[4] U.S. Food and Drug Administration, “Frequently Asked Questions About Lasers.” [Online]. Available: [FDA safety guidance](https://www.fda.gov/radiation-emitting-products/laser-products-and-instruments/frequently-asked-questions-about-lasers). Accessed: Nov. 13, 2026.
+
+(lidar-ref-2)=
+
+[5] ROS 2 contributors, “LaserScan message,” *sensor_msgs*, ROS 2 Jazzy. [Online]. Available: [Official message definition](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg).

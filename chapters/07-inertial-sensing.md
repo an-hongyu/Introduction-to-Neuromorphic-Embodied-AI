@@ -67,12 +67,12 @@ Changing sampling rate without changing $W$ changes the physical window duration
 3. Explain why subtracting 9.81 from an arbitrary IMU z axis can be wrong.
 4. Add a slow orientation-induced change to the synthetic trace and measure false detections.
 
+## Additional Reading Materials
+
+Read the course's MEMS accelerometer and gyroscope material, then inspect the units, covariance conventions, and unavailable-orientation flag in [[1]](#imu-ref-1). Continue to [Chapter 9](09-nengo-ros-gazebo.md) for timestamps and message contracts before consuming live measurements.
+
 ## References
 
 (imu-ref-1)=
 
 [1] ROS 2 contributors, “Imu message,” *sensor_msgs*, Jazzy distribution. [Online]. Available: [Official message definition](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Imu.msg).
-
-## Additional Reading Materials
-
-Read the course's MEMS accelerometer and gyroscope material, then inspect the units, covariance conventions, and unavailable-orientation flag in [[1]](#imu-ref-1). Continue to [Chapter 9](09-nengo-ros-gazebo.md) for timestamps and message contracts before consuming live measurements.

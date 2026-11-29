@@ -21,24 +21,24 @@ A nervous system allows an organism to sense its surroundings, combine sensory i
 
 The brain contains specialized yet interconnected regions. Sensory and motor cortices process and influence particular forms of perception and action; structures such as the hippocampus are important for memory and spatial behavior. This book introduces those spatial representations in [Chapter 4](02-spatial-cells.md). For now, the essential point is that **behavior emerges from coordinated neural circuits**, not from a single isolated neuron [[1]](#neuro-ref-1).
 
-**How do we study neural systems?** Different questions require different experimental approaches. Animal models make it possible to study circuits and behavior under conditions that cannot routinely be reproduced in human experiments. Rodents are particularly important for spatial navigation and memory studies. Simpler preparations can isolate cellular mechanisms: research using the sea slug *Aplysia*, highlighted in the supplied lecture, helped establish how changes in synaptic transmission contribute to learning and memory [[5]](#neuro-ref-5).
+**How do we study neural systems?** Different questions require different experimental approaches. Animal models make it possible to study circuits and behavior under conditions that cannot routinely be reproduced in human experiments. Rodents are particularly important for spatial navigation and memory studies. Simpler preparations can isolate cellular mechanisms: research using the sea slug *Aplysia*, highlighted in the supplied lecture, helped establish how changes in synaptic transmission contribute to learning and memory [[2]](#neuro-ref-5).
 
 ```{figure} ../assets/ch1-neuroscience/aplysia-animal-model.webp
 :label: fig-ch1-aplysia
 :alt: Sea slug Aplysia photographed underwater on the seafloor, as shown in the neuroscience lecture.
 :width: 76%
 
-**An animal model for synaptic learning.** The large, experimentally accessible neurons of *Aplysia* made it useful for mechanistic studies of synapses and memory. Source: *Neuroscience Foundations – Introduction*, slide 7 [[5]](#neuro-ref-5).
+**An animal model for synaptic learning.** The large, experimentally accessible neurons of *Aplysia* made it useful for mechanistic studies of synapses and memory. Source: *Neuroscience Foundations – Introduction*, slide 7 [[2]](#neuro-ref-5).
 ```
 
-Neural activity can also be measured or modified by **neural interfaces**. Scalp electroencephalography (EEG) records population-level electrical activity without penetrating the skull. Electrocorticography (ECoG) records closer to the cortical surface, while intracortical electrodes can capture more localized signals, sometimes including spikes. Deep brain stimulation (DBS) instead delivers electrical stimulation to specific brain targets, for example to treat symptoms of Parkinson's disease. The choice of interface depends on what must be measured or controlled, as well as safety and invasiveness [[5]](#neuro-ref-5).
+Neural activity can also be measured or modified by **neural interfaces**. Scalp electroencephalography (EEG) records population-level electrical activity without penetrating the skull. Electrocorticography (ECoG) records closer to the cortical surface, while intracortical electrodes can capture more localized signals, sometimes including spikes. Deep brain stimulation (DBS) instead delivers electrical stimulation to specific brain targets, for example to treat symptoms of Parkinson's disease. The choice of interface depends on what must be measured or controlled, as well as safety and invasiveness [[2]](#neuro-ref-5).
 
 ```{figure} ../assets/ch1-neuroscience/neural-recording-modalities.webp
 :label: fig-ch1-recording
 :alt: Lecture illustration comparing scalp EEG, surface electrodes, and intracortical recording arrangements.
 :width: 88%
 
-**Different recording locations reveal different signals.** Noninvasive EEG, cortical-surface ECoG, and intracortical electrodes differ in placement and the neural activity they can resolve. Source: *Neuroscience Foundations – Introduction*, slide 26 [[5]](#neuro-ref-5).
+**Different recording locations reveal different signals.** Noninvasive EEG, cortical-surface ECoG, and intracortical electrodes differ in placement and the neural activity they can resolve. Source: *Neuroscience Foundations – Introduction*, slide 26 [[2]](#neuro-ref-5).
 ```
 
 The same **sense–integrate–act** structure appears in embodied AI. Sensors supply observations, neural or computational circuits maintain internal state, and actuators change the environment. Understanding this biological loop gives us a foundation for designing and evaluating neuromorphic robots.
@@ -68,7 +68,7 @@ A common resting example is $V_m=-65\,\mathrm{mV}$, although resting values diff
 :alt: Lecture schematic of ionic charge distributions on either side of a neuronal membrane.
 :width: 68%
 
-**Charge separation across the membrane.** Local charge separation gives rise to membrane voltage even though the bulk intracellular and extracellular solutions remain approximately electrically neutral. Source: *Neuroscience Foundations – Neurons*, slide 16 [[6]](#neuro-ref-6).
+**Charge separation across the membrane.** Local charge separation gives rise to membrane voltage even though the bulk intracellular and extracellular solutions remain approximately electrically neutral. Source: *Neuroscience Foundations – Neurons*, slide 16 [[3]](#neuro-ref-6).
 ```
 
 ```{figure} ../assets/ch1-neuroscience/ion-channel-types.webp
@@ -76,7 +76,7 @@ A common resting example is $V_m=-65\,\mathrm{mV}$, although resting values diff
 :alt: Illustration of different ion-channel proteins spanning a cell membrane.
 :width: 82%
 
-**Selective ion channels.** The type and state of an ion channel determine which ions can flow and how membrane voltage responds. Source: *Neuroscience Foundations – Neurons*, slide 24 [[6]](#neuro-ref-6).
+**Selective ion channels.** The type and state of an ion channel determine which ions can flow and how membrane voltage responds. Source: *Neuroscience Foundations – Neurons*, slide 24 [[3]](#neuro-ref-6).
 ```
 
 A passive membrane can be approximated by a resistor–capacitor (RC) system:
@@ -94,7 +94,7 @@ Here $C_m$ is membrane capacitance, $g_L$ is leak conductance, $E_L$ is its reve
 :alt: Lecture graphs of membrane potential across the threshold and the action potential waveform.
 :width: 92%
 
-**Threshold and action-potential waveform.** Subthreshold voltage changes are graded; suprathreshold excitation initiates a regenerative spike. Source: *Neuroscience Foundations – Neurons*, slide 38 [[6]](#neuro-ref-6).
+**Threshold and action-potential waveform.** Subthreshold voltage changes are graded; suprathreshold excitation initiates a regenerative spike. Source: *Neuroscience Foundations – Neurons*, slide 38 [[3]](#neuro-ref-6).
 ```
 
 Once initiated, the spike propagates along the axon through successive activation of voltage-gated channels. A **refractory period** follows each spike, limiting the ability to generate another spike immediately. A neuron's output is therefore described not only by whether it fires but also by its **spike train**. If four spikes are observed over 100 ms, the window-averaged rate is $4/0.1=40$ Hz; that rate does not specify the exact spike times.
@@ -104,7 +104,7 @@ Once initiated, the spike propagates along the axon through successive activatio
 :alt: Lecture schematic of an action potential traveling down a neuronal axon.
 :width: 94%
 
-**Axonal conduction.** Regenerative membrane dynamics allow action potentials to propagate over distance. Source: *Neuroscience Foundations – Neurons*, slide 41 [[6]](#neuro-ref-6).
+**Axonal conduction.** Regenerative membrane dynamics allow action potentials to propagate over distance. Source: *Neuroscience Foundations – Neurons*, slide 41 [[3]](#neuro-ref-6).
 ```
 
 For computation, a neuron is not simply a binary switch: its response depends on **input location, timing, membrane state, and recent history**. The output spikes then influence other cells through synapses.
@@ -118,7 +118,7 @@ A **synapse** is a specialized connection through which one neuron influences an
 :alt: Original lecture panels A through C showing presynaptic calcium entry, vesicle fusion and neurotransmitter release, postsynaptic receptor-channel opening, and a delayed graded EPSP.
 :width: 100%
 
-**From neuron A's spike to neuron B's response.** (A) Terminal depolarization opens voltage-gated $\mathrm{Ca}^{2+}$ channels. (B) Calcium triggers synaptic vesicle fusion and neurotransmitter release. (C) Neurotransmitter binds postsynaptic receptors, producing a graded postsynaptic response. The lower-left EPSP remains below threshold: it is **not** a second spike. Figure from *Neuroscience Foundations – Synapse*, slide 10 [[7]](#neuro-ref-7); the lecture adapts the transmission sequence discussed in *Principles of Neural Science* [[1]](#neuro-ref-1).
+**From neuron A's spike to neuron B's response.** (A) Terminal depolarization opens voltage-gated $\mathrm{Ca}^{2+}$ channels. (B) Calcium triggers synaptic vesicle fusion and neurotransmitter release. (C) Neurotransmitter binds postsynaptic receptors, producing a graded postsynaptic response. The lower-left EPSP remains below threshold: it is **not** a second spike. Figure from *Neuroscience Foundations – Synapse*, slide 10 [[4]](#neuro-ref-7); the lecture adapts the transmission sequence discussed in *Principles of Neural Science* [[1]](#neuro-ref-1).
 ```
 
 The conversion has three main stages. **First**, an arriving action potential opens voltage-gated calcium channels, allowing calcium to enter the terminal. **Second**, calcium-dependent release machinery causes vesicles to fuse with the presynaptic membrane and release neurotransmitter into the cleft. **Third**, neurotransmitter binds postsynaptic receptors and alters ion conductance or intracellular signaling. Release is probabilistic, and a presynaptic spike does not guarantee a postsynaptic spike.
@@ -138,7 +138,7 @@ For $g_{\mathrm{syn}}=3\,\mathrm{nS}$, $E_{\mathrm{syn}}=0\,\mathrm{mV}$, and $V
 :alt: Lecture illustration of excitatory and inhibitory inputs summed at the axon hillock.
 :width: 78%
 
-**EPSPs and IPSPs combine at the receiving neuron.** Their timing and relative effects help determine whether threshold is reached. Source: *Neuroscience Foundations – Synapse*, slide 29 [[7]](#neuro-ref-7).
+**EPSPs and IPSPs combine at the receiving neuron.** Their timing and relative effects help determine whether threshold is reached. Source: *Neuroscience Foundations – Synapse*, slide 29 [[4]](#neuro-ref-7).
 ```
 
 An inhibitory conductance can also reduce the response to excitation without producing a large negative voltage shift. This **shunting inhibition** increases total membrane conductance and shortens the passive integration time constant. If $C_m=200\,\mathrm{pF}$, $g_L=10\,\mathrm{nS}$, and an additional $g_I=20\,\mathrm{nS}$ has $E_I=E_L$, then $\tau_{\mathrm{eff}}=200/(10+20)=6.67\,\mathrm{ms}$. Under a constant 120 pA input, the steady voltage shift is $120/30=4$ mV. These are passive-model predictions, not complete spike simulations.
@@ -150,7 +150,7 @@ An inhibitory conductance can also reduce the response to excitation without pro
 :alt: Three panels from the synapse lecture showing single input, spatial summation, and temporal summation.
 :width: 100%
 
-**Two ways inputs combine.** Spatial summation combines signals from distinct sites; temporal summation reflects closely timed responses. Both affect the receiving neuron's membrane potential. Source: *Neuroscience Foundations – Synapse*, slide 24 [[7]](#neuro-ref-7).
+**Two ways inputs combine.** Spatial summation combines signals from distinct sites; temporal summation reflects closely timed responses. Both affect the receiving neuron's membrane potential. Source: *Neuroscience Foundations – Synapse*, slide 24 [[4]](#neuro-ref-7).
 ```
 
 For a simple decaying voltage contribution after an input at $t_k$, use
@@ -183,32 +183,36 @@ The resulting computational view is straightforward: **sensory signals alter mem
 11. Distinguish synaptic transmission, short-term plasticity, LTP/LTD, and intrinsic excitability changes. Which of these does a fixed-weight LIF network necessarily include?
 12. Design a robot example that separately identifies a measured input, a dynamic state, a connection efficacy, and an observable output. State what evidence would be needed to claim learning.
 
+## Additional Reading Materials
+
+See *Computational Cognitive Neuroscience* [[5]](#neuro-ref-2), *Neuronal Dynamics* [[6]](#neuro-ref-3), and the fourth edition of *Principles of Neural Science* [[7]](#neuro-ref-4), ch. 2, Fig. 2-10, for complementary background.
+
 ## References
 
 (neuro-ref-1)=
 
 [1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013, chs. 2, 6–8, 10–13, and 66–67. [Online]. Available: [Publisher](https://www.mheducation.com/highered/mhp/product/principles-neural-science-fifth-edition.html).
 
-(neuro-ref-2)=
-
-[2] R. C. O'Reilly, Y. Munakata, M. J. Frank, T. E. Hazy, and Contributors, *Computational Cognitive Neuroscience*, 5th ed., 2024, ch. 2. [Online]. Available: [Open textbook source](https://github.com/compcogneuro/book/blob/e0c697b4d4d134f29cb5c2bbde41b1b6b409b63d/chapter-02.md); [edition and copyright](https://github.com/compcogneuro/book/blob/e0c697b4d4d134f29cb5c2bbde41b1b6b409b63d/frontmatter.md); [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
-
-(neuro-ref-3)=
-
-[3] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, chs. 1–3 and 6. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).
-
-(neuro-ref-4)=
-
-[4] E. R. Kandel, J. H. Schwartz, and T. M. Jessell, Eds., *Principles of Neural Science*, 4th ed. New York, NY, USA: McGraw-Hill, 2000, ch. 2, Fig. 2-10. [Online]. Available: [Chapter 2 source](https://neurodatasharing.bme.gatech.edu/cloud/Fong%20et%20al/Additional%20Data/Images/Imaging%20resources/KSJ_Ch2.pdf).
-
 (neuro-ref-5)=
 
-[5] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Introduction,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
+[2] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Introduction,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
 
 (neuro-ref-6)=
 
-[6] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Neurons,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
+[3] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Neurons,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
 
 (neuro-ref-7)=
 
-[7] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Synapse,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
+[4] H. An, “Neuromorphic Robotic Systems: Neuroscience Foundations for Neuromorphic Robotics — Synapse,” course lecture slides, Michigan Technological University, Houghton, MI, USA, 2026.
+
+(neuro-ref-2)=
+
+[5] R. C. O'Reilly, Y. Munakata, M. J. Frank, T. E. Hazy, and Contributors, *Computational Cognitive Neuroscience*, 5th ed., 2024, ch. 2. [Online]. Available: [Open textbook source](https://github.com/compcogneuro/book/blob/e0c697b4d4d134f29cb5c2bbde41b1b6b409b63d/chapter-02.md); [edition and copyright](https://github.com/compcogneuro/book/blob/e0c697b4d4d134f29cb5c2bbde41b1b6b409b63d/frontmatter.md); [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+
+(neuro-ref-3)=
+
+[6] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, chs. 1–3 and 6. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).
+
+(neuro-ref-4)=
+
+[7] E. R. Kandel, J. H. Schwartz, and T. M. Jessell, Eds., *Principles of Neural Science*, 4th ed. New York, NY, USA: McGraw-Hill, 2000, ch. 2, Fig. 2-10. [Online]. Available: [Chapter 2 source](https://neurodatasharing.bme.gatech.edu/cloud/Fong%20et%20al/Additional%20Data/Images/Imaging%20resources/KSJ_Ch2.pdf).

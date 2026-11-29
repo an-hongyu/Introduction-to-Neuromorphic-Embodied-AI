@@ -54,7 +54,7 @@ For example, a positive numerical weight update is not by itself an LTP experime
 :alt: Original three-stage pairing schematic: a presynaptic test spike evokes an EPSP of amplitude x, both neurons are active during pairing, and the same test input later evokes a larger EPSP of amplitude y without a postsynaptic spike.
 :width: 100%
 
-**A test–pair–test comparison of synaptic efficacy.** Original course illustration [[8]](#hebb-ref-8). The waveforms are a qualitative teaching schematic, not measured results from this book.
+**A test–pair–test comparison of synaptic efficacy.** Original course illustration [[4]](#hebb-ref-8). The waveforms are a qualitative teaching schematic, not measured results from this book.
 ```
 
 The three rows separate the initial response, the period of coactivity, and the later test. At the top, one presynaptic spike produces a small excitatory postsynaptic potential (EPSP), labeled $x$, that remains below the firing threshold. In the middle, presynaptic and postsynaptic spikes occur during the same training episode; the schematic does not specify exact spike coincidence or a complete induction protocol. At the bottom, the same test input produces the larger response labeled $y$, while the postsynaptic neuron still does not fire. The comparison therefore concerns the amplitude of the response to a controlled input, rather than the number of spikes produced during training. Here $x$ and $y$ label EPSP amplitudes, whereas $x_i$ and $y_j$ in Section 3.2 denote the activities used by the learning rule. The source's $W_{ij}$ denotes the illustrated connection; this chapter consistently writes the weight from input $i$ to output $j$ as $w_{ji}$.
@@ -68,7 +68,7 @@ To interpret a larger test response as a lasting synaptic change, the induction 
 :alt: Four original quadrant diagrams with presynaptic rate on the horizontal axis and postsynaptic rate on the vertical axis: light gray marks LTP, dark gray marks LTD, and white marks no update.
 :width: 88%
 
-**Four alternatives for rate-dependent plasticity.** Original four-panel image embedded in the course materials [[8]](#hebb-ref-8). Light gray denotes potentiation, dark gray denotes depression, and white denotes no modeled update. Related rate-rule examples are discussed by Miller [[9]](#hebb-ref-9), ch. 8.
+**Four alternatives for rate-dependent plasticity.** Original four-panel image embedded in the course materials [[4]](#hebb-ref-8). Light gray denotes potentiation, dark gray denotes depression, and white denotes no modeled update. Related rate-rule examples are discussed by Miller [[5]](#hebb-ref-9), ch. 8.
 ```
 
 Each panel places the presynaptic firing rate on the horizontal axis and the postsynaptic rate on the vertical axis. The dotted lines mark the threshold $r_T$, dividing activity into *high* rates above the threshold and *low* rates at or below it. All four rules potentiate high/high activity and leave low/low activity unchanged. They differ in which mismatched activity states cause depression, as summarized below. These are alternative definitions of the learning rule, with different consequences for which inputs are retained.
@@ -113,7 +113,7 @@ Several constraints are possible: bounded weights, decay, normalization, competi
 :alt: Original continuous plasticity curve: zero update at zero postsynaptic rate, negative updates between zero and 15 Hz, zero at 15 Hz, and positive updates above 15 Hz for fixed positive presynaptic activity.
 :width: 88%
 
-**A continuous transition between depression and potentiation.** Original course image [[8]](#hebb-ref-8), with an illustrative threshold of 15 Hz. The plotted vertical magnitude is a scaled model quantity. See also Miller [[9]](#hebb-ref-9), ch. 8.
+**A continuous transition between depression and potentiation.** Original course image [[4]](#hebb-ref-8), with an illustrative threshold of 15 Hz. The plotted vertical magnitude is a scaled model quantity. See also Miller [[5]](#hebb-ref-9), ch. 8.
 ```
 
 The curved line replaces an abrupt choice between activity states with an update that varies smoothly with the postsynaptic firing rate. For a fixed positive presynaptic rate, the curve begins at zero, becomes negative at low but nonzero postsynaptic rates, and crosses zero again at the 15 Hz threshold. Beyond that threshold, increasing postsynaptic activity strengthens the connection. The gray region identifies the range associated with depression, but the boundary at zero activity still gives no change. Presynaptic activity scales the magnitude of this curve; an inactive input receives no update. This is a phenomenological rate rule, and its vertical scale does not specify a measured biological change per second.
@@ -141,7 +141,7 @@ When $\rho_{\mathrm{pre}}=0$, every case instead gives zero change. A depression
 
 ## 3.5 Oja's rule: learning with a stabilizing term
 
-For a single linear output $y=\mathbf w^\top\mathbf x$, Oja's rule adds activity-dependent normalization [[4]](#hebb-ref-4):
+For a single linear output $y=\mathbf w^\top\mathbf x$, Oja's rule adds activity-dependent normalization [[6]](#hebb-ref-4):
 
 $$
 \Delta\mathbf w=\eta y(\mathbf x-y\mathbf w).
@@ -158,10 +158,10 @@ The first term is Hebbian; the second opposes growth along the current weight ve
 :alt: Original STDP illustration with a presynaptic red spike preceding a postsynaptic green spike and a relative weight-change plot whose negative horizontal values represent pre-before-post timing and potentiation.
 :width: 88%
 
-**Timing-dependent changes in synaptic efficacy.** Original image embedded in the course materials [[8]](#hebb-ref-8). The timing window is schematically redrawn after Bi and Poo [[5]](#hebb-ref-5); the source credited by the course describes changes after repeated spike pairings [[10]](#hebb-ref-10), Fig. 1. Its horizontal coordinate is presynaptic time minus postsynaptic time.
+**Timing-dependent changes in synaptic efficacy.** Original image embedded in the course materials [[4]](#hebb-ref-8). The timing window is schematically redrawn after Bi and Poo [[7]](#hebb-ref-5); the source credited by the course describes changes after repeated spike pairings [[8]](#hebb-ref-10), Fig. 1. Its horizontal coordinate is presynaptic time minus postsynaptic time.
 ```
 
-The red and green traces show a presynaptic spike followed by a postsynaptic spike. In the lower plot, this ordering lies to the left of zero and is associated with a positive relative change in synaptic efficacy. Reversing the order moves the timing difference to the right and is associated with depression. The points and curve describe the outcome of a repeated-pairing protocol, rather than the effect of one isolated spike pair. **Spike-timing-dependent plasticity (STDP)** therefore introduces information about temporal order that average firing rates alone cannot retain. Bi and Poo demonstrated this timing dependence in cultured hippocampal neurons, while also showing that the effects depend on initial synaptic strength and postsynaptic cell type [[5]](#hebb-ref-5).
+The red and green traces show a presynaptic spike followed by a postsynaptic spike. In the lower plot, this ordering lies to the left of zero and is associated with a positive relative change in synaptic efficacy. Reversing the order moves the timing difference to the right and is associated with depression. The points and curve describe the outcome of a repeated-pairing protocol, rather than the effect of one isolated spike pair. **Spike-timing-dependent plasticity (STDP)** therefore introduces information about temporal order that average firing rates alone cannot retain. Bi and Poo demonstrated this timing dependence in cultured hippocampal neurons, while also showing that the effects depend on initial synaptic strength and postsynaptic cell type [[7]](#hebb-ref-5).
 
 The original image labels the presynaptic neuron $j$ and the postsynaptic neuron $i$, so its horizontal coordinate is $s=t_{\mathrm{pre}}-t_{\mathrm{post}}$. For the equations below, this chapter retains input $i$, output $j$, and weight $w_{ji}$, and defines the timing difference in the opposite direction:
 
@@ -188,7 +188,7 @@ Biological STDP windows may differ in shape, polarity, and cell-type dependence;
 
 ## 3.7 Eligibility traces and a third factor
 
-A reward may arrive after the neural events that should receive credit. A **three-factor** learning rule can retain a local eligibility state and modulate its effect with another signal [[6]](#hebb-ref-6):
+A reward may arrive after the neural events that should receive credit. A **three-factor** learning rule can retain a local eligibility state and modulate its effect with another signal [[9]](#hebb-ref-6):
 
 $$
 \tau_e\frac{de_{ji}}{dt}=-e_{ji}+f\!\left(x_i,y_j\right),
@@ -261,7 +261,7 @@ A bounded-duration teaching experiment: paired-pattern outer-product learning, p
 
 ### 3.8.1 Course case — a visual cue acquires a motor response
 
-Use a red visual cue as the conditioned stimulus (CS) and vibration as the unconditioned stimulus (US). Before training, US alone drives the output; CS alone does not. Pair them, freeze learning, then probe CS alone. This course variant is motivated by associative robotic learning [[7]](#hebb-ref-7). The published system uses different visual processing, network details, and hardware; our small example is not its reproduction.
+Use a red visual cue as the conditioned stimulus (CS) and vibration as the unconditioned stimulus (US). Before training, US alone drives the output; CS alone does not. Pair them, freeze learning, then probe CS alone. This course variant is motivated by associative robotic learning [[10]](#hebb-ref-7). The published system uses different visual processing, network details, and hardware; our small example is not its reproduction.
 
 Let $x,u\in\{0,1\}$ denote detected CS and US, $w$ the CS weight, and $y=\mathbf1[wx+u>0.5]$ a trial-level teaching response. Choose a **bounded coactivity rule**:
 
@@ -310,7 +310,11 @@ Later SFN material will build on these ideas as a proposed research framework. I
 5. Compare recall before learning, after learning, and after shuffling the supplied pairings.
 6. Design a reward-delay experiment that separates an eligibility-trace model from an instantaneous two-factor rule.
 
-**Figure sources.** The pairing schematic, four rate-threshold maps, continuous curve, and STDP illustration are supplied in the author's course materials [[8]](#hebb-ref-8). Miller [[9]](#hebb-ref-9) provides related background on rate-based plasticity; the STDP timing window is credited to Sjöström and Gerstner [[10]](#hebb-ref-10), following Bi and Poo [[5]](#hebb-ref-5).
+**Figure sources.** The pairing schematic, four rate-threshold maps, continuous curve, and STDP illustration are supplied in the author's course materials [[4]](#hebb-ref-8). Miller [[5]](#hebb-ref-9) provides related background on rate-based plasticity; the STDP timing window is credited to Sjöström and Gerstner [[8]](#hebb-ref-10), following Bi and Poo [[7]](#hebb-ref-5).
+
+## Additional Reading Materials
+
+Read Hebb's original proposal [[1]](#hebb-ref-1) alongside the course lecture's pairing and threshold-rule illustrations [[4]](#hebb-ref-8). For further background on rate-based modeling, see Miller [[5]](#hebb-ref-9). Then compare the explicit stabilization in Oja [[6]](#hebb-ref-4), the experimental timing dependence in Bi and Poo [[7]](#hebb-ref-5), and the delayed modulation discussed in Gerstner et al. [[9]](#hebb-ref-6). Read the robot chapter [[10]](#hebb-ref-7) alongside our course variant and list the differences in cues, learning rule, and deployment.
 
 ## References
 
@@ -326,35 +330,30 @@ Later SFN material will build on these ideas as a proposed research framework. I
 
 [3] T. V. P. Bliss and T. Lømo, “Long-lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path,” *J. Physiol.*, vol. 232, no. 2, pp. 331–356, 1973, doi: [10.1113/jphysiol.1973.sp010273](https://pubmed.ncbi.nlm.nih.gov/4727084/).
 
-(hebb-ref-4)=
-
-[4] E. Oja, “A simplified neuron model as a principal component analyzer,” *J. Math. Biol.*, vol. 15, no. 3, pp. 267–273, 1982, doi: [10.1007/BF00275687](https://pubmed.ncbi.nlm.nih.gov/7153672/).
-
-(hebb-ref-5)=
-
-[5] G.-Q. Bi and M.-M. Poo, “Synaptic modifications in cultured hippocampal neurons: Dependence on spike timing, synaptic strength, and postsynaptic cell type,” *J. Neurosci.*, vol. 18, no. 24, pp. 10464–10472, 1998, doi: [10.1523/JNEUROSCI.18-24-10464.1998](https://pubmed.ncbi.nlm.nih.gov/9852584/).
-
-(hebb-ref-6)=
-
-[6] W. Gerstner, M. Lehmann, V. Liakoni, D. Corneil, and J. Brea, “Eligibility traces and plasticity on behavioral time scales: Experimental support of neoHebbian three-factor learning rules,” *Front. Neural Circuits*, vol. 12, Art. no. 53, 2018, doi: [10.3389/fncir.2018.00053](https://pubmed.ncbi.nlm.nih.gov/30108488/).
-
-
-(hebb-ref-7)=
-
-[7] N. Zins, Y. Zhang, and H. An, “Implementation of Associative Memory Learning in Mobile Robots Using Neuromorphic Computing,” in *Neuromorphic Computing*, 2023, doi: [10.5772/intechopen.110364](https://www.intechopen.com/chapters/86265).
-
 (hebb-ref-8)=
 
-[8] H. An, “Neuromorphic Robotic Systems: Computational Models of Neural Systems—Hebbian's Rule,” course lecture slides, Dept. Electr. Comput. Eng., Michigan Technological University, Houghton, MI, USA, n.d., slides 6–7 and 18–34.
+[4] H. An, “Neuromorphic Robotic Systems: Computational Models of Neural Systems—Hebbian's Rule,” course lecture slides, Dept. Electr. Comput. Eng., Michigan Technological University, Houghton, MI, USA, n.d., slides 6–7 and 18–34.
 
 (hebb-ref-9)=
 
-[9] P. Miller, *An Introductory Course in Computational Neuroscience*. Cambridge, MA, USA: MIT Press, 2018, ch. 8. [Online]. Available: [Author's textbook resources](https://www.brandeis.edu/biology/faculty/millerp-research/textbook.html).
+[5] P. Miller, *An Introductory Course in Computational Neuroscience*. Cambridge, MA, USA: MIT Press, 2018, ch. 8. [Online]. Available: [Author's textbook resources](https://www.brandeis.edu/biology/faculty/millerp-research/textbook.html).
+
+(hebb-ref-4)=
+
+[6] E. Oja, “A simplified neuron model as a principal component analyzer,” *J. Math. Biol.*, vol. 15, no. 3, pp. 267–273, 1982, doi: [10.1007/BF00275687](https://pubmed.ncbi.nlm.nih.gov/7153672/).
+
+(hebb-ref-5)=
+
+[7] G.-Q. Bi and M.-M. Poo, “Synaptic modifications in cultured hippocampal neurons: Dependence on spike timing, synaptic strength, and postsynaptic cell type,” *J. Neurosci.*, vol. 18, no. 24, pp. 10464–10472, 1998, doi: [10.1523/JNEUROSCI.18-24-10464.1998](https://pubmed.ncbi.nlm.nih.gov/9852584/).
 
 (hebb-ref-10)=
 
-[10] J. Sjöström and W. Gerstner, “Spike-timing dependent plasticity,” *Scholarpedia*, vol. 5, no. 2, Art. no. 1362, 2010, doi: [10.4249/scholarpedia.1362](https://www.scholarpedia.org/article/Spike-timing_dependent_plasticity).
+[8] J. Sjöström and W. Gerstner, “Spike-timing dependent plasticity,” *Scholarpedia*, vol. 5, no. 2, Art. no. 1362, 2010, doi: [10.4249/scholarpedia.1362](https://www.scholarpedia.org/article/Spike-timing_dependent_plasticity).
 
-## Additional Reading Materials
+(hebb-ref-6)=
 
-Read Hebb's original proposal [[1]](#hebb-ref-1) alongside the course lecture's pairing and threshold-rule illustrations [[8]](#hebb-ref-8). For further background on rate-based modeling, see Miller [[9]](#hebb-ref-9). Then compare the explicit stabilization in Oja [[4]](#hebb-ref-4), the experimental timing dependence in Bi and Poo [[5]](#hebb-ref-5), and the delayed modulation discussed in Gerstner et al. [[6]](#hebb-ref-6). Read the robot chapter [[7]](#hebb-ref-7) alongside our course variant and list the differences in cues, learning rule, and deployment.
+[9] W. Gerstner, M. Lehmann, V. Liakoni, D. Corneil, and J. Brea, “Eligibility traces and plasticity on behavioral time scales: Experimental support of neoHebbian three-factor learning rules,” *Front. Neural Circuits*, vol. 12, Art. no. 53, 2018, doi: [10.3389/fncir.2018.00053](https://pubmed.ncbi.nlm.nih.gov/30108488/).
+
+(hebb-ref-7)=
+
+[10] N. Zins, Y. Zhang, and H. An, “Implementation of Associative Memory Learning in Mobile Robots Using Neuromorphic Computing,” in *Neuromorphic Computing*, 2023, doi: [10.5772/intechopen.110364](https://www.intechopen.com/chapters/86265).

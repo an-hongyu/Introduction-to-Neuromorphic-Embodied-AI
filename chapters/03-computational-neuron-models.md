@@ -19,6 +19,8 @@ By the end of this chapter, you should be able to:
 
 ## 2.2 Three models, three levels of detail
 
+**Chapter organization.** The body of the chapter is structured into three main parts: **Part I — LIF**, **Part II — Hodgkin–Huxley**, and **Part III — Izhikevich**. Read the existing LIF examples first to understand the membrane as an RC circuit; use the HH section to discover where an action-potential waveform comes from; finish with Izhikevich to explore an economical alternative.
+
 The main sequence is **LIF -> HH -> Izhikevich**. LIF introduces membrane integration and event-based spiking; HH explains action potentials through ionic conductances; Izhikevich offers a compact description of varied firing patterns [[1]](#models-ref-1), [[2]](#models-ref-2), [[3]](#models-ref-4).
 
 | Main model | Description | What to learn |
@@ -28,6 +30,10 @@ The main sequence is **LIF -> HH -> Izhikevich**. LIF introduces membrane integr
 | **Izhikevich** | Nonlinear voltage and recovery dynamics with an after-spike reset | How a two-variable model produces different spiking and bursting patterns |
 
 The [Gaussian place field in Chapter 4](02-spatial-cells.md) is a tuning model: it prescribes an expected firing rate from position. The Poisson example below provides supporting background on converting such a rate into stochastic events; it is not a fourth core neuron-dynamics model. Adaptive exponential and FitzHugh-Nagumo models are retained only as optional comparisons.
+
+## Part I — Leaky Integrate-and-Fire (LIF) Model
+
+This first part builds an event-generating neuron from an equivalent RC membrane. We begin with firing rates and spike counts, then derive membrane leakage, integration, threshold crossing, reset, and controlled temporal and spatial summation. A LIF spike is an **event**, not a simulated sodium-channel action-potential waveform.
 
 ## 2.3 A rate model with Poisson spike counts
 
@@ -358,6 +364,10 @@ plt.legend(); plt.show()
 
 **Scope of the example.** A single-compartment LIF model has no dendritic coordinates: it cannot predict the difference between a distal and proximal synapse or branch-specific nonlinear integration. Those questions need cable or multicompartment models [[1]](#models-ref-1), secs. 1.4.4, 3.2, and 3.4. Also, a negative prescribed current is an inhibitory *approximation*: it does not implement conductance-dependent shunting, changing input resistance, or a reversal potential. The [conductance example in Chapter 1](01-neuroscience-background.md#fig-conductance-balance) explains that distinction. Passive voltage shifts superpose before threshold/reset; full spike-output responses need not superpose.
 
+## Part II — Hodgkin–Huxley (HH) Model
+
+The second part asks a deeper question: **what physical processes generate the shape of an action potential?** Following the author's 58-slide lecture, we move from biological ion gradients to reversal potentials, model channels as variable conductances, build an equivalent electrical circuit, and derive the coupled voltage and gating equations. The original slides contain staged visual reveals; the accompanying annotated lecture walkthrough preserves the order of those instructional steps.
+
 ## 2.6 Conductance-based models and Hodgkin–Huxley
 
 The Hodgkin–Huxley framework describes voltage through ionic conductances and gating variables [[2]](#models-ref-2). In a modern inward-positive input convention, a representative equation is
@@ -376,6 +386,102 @@ $$
 $$
 
 Here $m$ and $h$ describe sodium activation and inactivation, while $n$ describes potassium activation in the classical model. If conductances are specified per membrane area, capacitance and current must also be specified per area. Do not mix a current density with the total capacitance used in the LIF example.
+
+### 2.6.0 Reading the original HH lecture as an engineering derivation
+
+The companion lecture *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* contains **58 slides** (including a cover, a dated announcement, an ending, and backup slides). The slide-by-slide notes linked below follow the lecturer's progression rather than treating the final set of equations as an unexplained formula. They retain the **purpose of each slide** and identify where an illustration is a modeling analogy rather than a biological mechanism.
+
+**Input and output.** The modeled input is an applied membrane-current density $I_{\mathrm{ext}}(t)$ (or total current if the model is consistently parameterized with total conductance and capacitance). The main output is the continuous membrane voltage $V_m(t)$; ionic currents and the gates $m(t),h(t),n(t)$ are internal model variables that can also be inspected. There is **no imposed reset** at a spike in the classical HH equations.
+
+**Follow the three questions in the lecture:** (1) Where does a membrane voltage come from? (2) How does each membrane component become an electrical element? (3) How does current conservation, together with voltage-dependent gates, generate a spike?
+
+#### From ion concentrations to equilibrium potentials (slides 14–25)
+
+Cell membranes separate unequal intracellular and extracellular ion concentrations. **Ion pumps** use metabolic energy to help maintain these gradients; **ion channels** allow ions to move down their electrochemical gradients, with voltage- and time-dependent gating controlling permeability. These processes are distinct. In the standard single-ion idealization, the electrical and concentration drives cancel at the Nernst potential:
+
+$
+\boxed{
+E_x=\frac{k_BT}{z_x e}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
+=\frac{RT}{z_xF}\ln\!\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
+}
+$
+
+Here $k_B$ is the Boltzmann constant, $T$ is absolute temperature in kelvin, $z_x$ is ion valence, $e$ is the elementary charge, and the $R/F$ form uses the molar gas and Faraday constants. The voltage is **inside relative to outside**. For a positively charged ion, increasing the outside-to-inside concentration ratio raises $E_x$; for an anion, its negative charge reverses the sign. Concentration differences do not *by themselves* fix the actual resting voltage, because several permeant species contribute and pumps maintain nonequilibrium gradients.
+
+**Worked Nernst example from the lecture's concentration table (slide 22).** At $37\,^\circ$C, take $[K^+]_{\mathrm{in}}=150$ mM and $[K^+]_{\mathrm{out}}=6$ mM. With $RT/F\approx26.7$ mV,
+
+$
+E_K=(26.7\ \mathrm{mV})\ln(6/150)
+\approx\boxed{-86.0\ \mathrm{mV}}.
+$
+
+The slide's approximately $-86.1$ mV is consistent with rounding. The same table illustrates sodium ($15$ mM inside, $120$ mM outside, approximately $+61.6$ mV), calcium (charge $+2$ and mixed nM/mM concentrations), and chloride (charge $-1$). **Do not substitute these mammalian examples directly for the classical squid-axon HH parameters** below: they come from different reference conditions.
+
+#### Turn the membrane into a circuit (slides 26–40)
+
+The lecture deliberately introduces resistors, nonlinear current–voltage relationships, and effective voltage sources before presenting the HH circuit. The circuit analogy is:
+
+| Biological property | Electrical representation | What the student should notice |
+|---|---|---|
+| Lipid membrane separates charge | Membrane capacitance $C_m$ | The voltage changes when net charge accumulates |
+| Passive leak pathways | Conductance $g_L$ with reversal potential $E_L$ | Leak current is proportional to the **driving force** $(V-E_L)$ |
+| Voltage-gated sodium channels | Variable conductance $g_{\mathrm{Na}}(V,t)$ with source $E_{\mathrm{Na}}$ | Na$^+$ availability changes quickly as $m$ activates and $h$ inactivates |
+| Voltage-gated potassium channels | Variable conductance $g_{\mathrm K}(V,t)$ with source $E_{\mathrm K}$ | Delayed K$^+$ activation assists repolarization |
+| Experimenter's current injection | Applied stimulus $I_{\mathrm{ext}}(t)$ | This is the **input**; it is not a biological channel |
+| Voltage recorded across membrane | $V_m(t)$ | This is the primary **output** |
+
+The battery symbols denote **effective ion reversal potentials**, not ideal electric circuits physically installed by ion pumps. Pumps help maintain ion gradients; a simple HH experiment usually treats their resulting reversal potentials as fixed over the brief simulated interval. Slide 33's title, “From Ion Pumps to Equivalent Voltage Sources,” is therefore an engineering shorthand, not a literal mapping of each pump protein to one battery.
+
+#### Current conservation: derive the HH voltage equation (slides 41–46)
+
+At the common membrane node, a positive inward **applied** current must be accounted for by capacitive charging and **outward-positive** ionic currents:
+
+$
+I_{\mathrm{ext}}=I_C+I_{\mathrm{Na}}+I_{\mathrm K}+I_L,\qquad
+I_C=C_m\frac{dV}{dt}.
+$
+
+Ohm's-law driving forces for each branch are
+
+$
+I_{\mathrm{Na}}=g_{\mathrm{Na}}(V,t)(V-E_{\mathrm{Na}}),\quad
+I_{\mathrm K}=g_{\mathrm K}(V,t)(V-E_{\mathrm K}),\quad
+I_L=g_L(V-E_L).
+$
+
+These definitions give the membrane equation below. Crucially, the positive sign of $I_{\mathrm{ext}}$ uses a depolarizing inward stimulus, whereas positive **ionic** current is outward. A negative $I_{\mathrm{Na}}$ under this convention represents sodium influx, not a negative concentration or negative conductance.
+
+#### What do the three gates mean? (slides 47–50)
+
+The gates are **dimensionless population-level probabilities/fractions in the classical kinetic approximation**, each lying between zero and one. They are not three separate measured ionic currents:
+
+- **$m$ — Na activation:** increasing $m$ increases sodium conductance through the $m^3$ term, producing fast regenerative depolarization.
+- **$h$ — Na inactivation:** decreasing $h$ removes sodium availability after depolarization and contributes to recovery.
+- **$n$ — K activation:** increasing $n$ raises potassium conductance through the $n^4$ term and promotes repolarization and afterhyperpolarization.
+
+For each $q\in\{m,h,n\}$, voltage-dependent transition rates give
+
+$
+\frac{dq}{dt}=\alpha_q(V)(1-q)-\beta_q(V)q.
+$
+
+When voltage is held constant, the steady-state gate and time constant can also be written as
+
+$
+q_\infty(V)=\frac{\alpha_q(V)}{\alpha_q(V)+\beta_q(V)},
+\qquad
+\tau_q(V)=\frac{1}{\alpha_q(V)+\beta_q(V)},
+\qquad
+\frac{dq}{dt}=\frac{q_\infty(V)-q}{\tau_q(V)}.
+$
+
+This alternative form makes two figures easier to read: the **steady-state curve** says where a gate tends to move, while the **time constant** says how rapidly it responds at a given voltage.
+
+#### Why this extra detail matters (slides 51–53)
+
+The lecture closes by connecting conductance-based neurons to a larger computational network used in Parkinson's-disease DBS research. A published cortical–basal ganglia model illustrates a **possible application of modified HH-type neurons**, not proof that the single-cell example in this textbook reproduces that network. The cited study is J. E. Fleming, E. Dunn, and M. M. Lowery, “Simulation of closed-loop deep brain stimulation control schemes for suppression of pathological beta oscillations in Parkinson’s disease,” *Front. Neurosci.*, vol. 14, Art. no. 166, 2020, doi: [10.3389/fnins.2020.00166](https://doi.org/10.3389/fnins.2020.00166).
+
+The main tradeoff is **biophysical interpretability versus model complexity**: HH explicitly represents the sodium/potassium mechanisms behind the waveform, while LIF and Izhikevich use more abstract event or recovery representations. A classical Na/K/leak HH model also omits many channel species and anatomical compartments; it is not a complete model of every neuron.
 
 ### 2.6.1 A circuit with voltage-dependent conductances
 
@@ -440,6 +546,10 @@ Original controlled comparison with identical applied current. Events are detect
 
 [Open the complete HH experiment in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/hodgkin_huxley.ipynb), or {download}`download it <../notebooks/hodgkin_huxley.ipynb>`.
 
+
+## Part III — Izhikevich Model
+
+The third part shows how nonlinear voltage and a recovery variable can produce several firing patterns with fewer state variables than the classical HH model. Unlike the fully biophysical HH formulation, the Izhikevich model uses a phenomenological spike cutoff and reset, making it useful when reproducing spiking dynamics matters more than explicitly identifying individual ionic conductances.
 
 ## 2.7 The Izhikevich model
 

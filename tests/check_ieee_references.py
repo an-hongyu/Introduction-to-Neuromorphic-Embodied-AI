@@ -12,7 +12,7 @@ EXPECTED = {
     "01-neuroscience-background.md": 7,
     "02-spatial-cells.md": 22,
     "03-computational-neuron-models.md": 8,
-    "04-hebbian-learning.md": 9,
+    "04-hebbian-learning.md": 10,
     "06-visual-perception.md": 3,
     "07-inertial-sensing.md": 1,
     "08-lidar-encoding.md": 5,
@@ -53,5 +53,5 @@ for filename, expected in EXPECTED.items():
         assert len(labels) == expected, (filename, "citation anchors changed", len(labels))
     total += expected
 
-assert total == 71
+assert total == 72
 print(f"IEEE reference consistency passed: {total} numbered entries across {len(EXPECTED)} book sections.")

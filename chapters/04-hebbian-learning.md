@@ -353,7 +353,7 @@ Later SFN material will build on these ideas as a proposed research framework. I
 
 (hebb-ref-10)=
 
-[10] J. Sjöström and W. Gerstner, “Spike-timing dependent plasticity,” *Scholarpedia*, vol. 5, no. 2, Art. no. 1362, 2010, doi: [10.4249/scholarpedia.1362](https://doi.org/10.4249/scholarpedia.1362).
+[10] J. Sjöström and W. Gerstner, “Spike-timing dependent plasticity,” *Scholarpedia*, vol. 5, no. 2, Art. no. 1362, 2010, doi: [10.4249/scholarpedia.1362](https://www.scholarpedia.org/article/Spike-timing_dependent_plasticity).
 
 ## Additional Reading Materials
 

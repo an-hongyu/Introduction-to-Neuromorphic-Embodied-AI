@@ -359,6 +359,8 @@ $\theta$ and preferred angle $\theta_i$ are in radians, $A_i$ is the peak increm
 
 For a robot, define body yaw, camera/LiDAR mounting angle, and velocity direction separately. A ring-attractor implementation adds recurrent dynamics that maintain and update an angular population state; the tuning curve alone does not create that memory.
 
+Estimate a preferred yaw from unevenly sampled headings in [Lab 8 — Head-Direction Cells](../notebooks/head_direction_cells.ipynb).
+
 (border-cell-models)=
 
 ## 4.6 Border cells: biological signatures
@@ -382,6 +384,8 @@ Related **boundary-vector cells** were reported in the subiculum [[17]](#spatial
 A boundary-associated firing pattern is a **measured spatial response**, not simply the output of a short-range obstacle detector. The original entorhinal border-cell observations describe firing associated with specific environmental limits [[16]](#spatial-ref-12). The related subicular boundary-vector cells can reflect the distance and allocentric direction of a boundary [[17]](#spatial-ref-13). These labels describe experimentally observed tuning; they do not establish that one Gaussian equation or a particular sensor explains the neural circuit.
 
 When interpreting a border-cell rate map, examine **occupancy-normalized activity**, track which boundary is associated with the firing field, and control for the animal's heading, locomotor speed, and visual access. Compare the same cell when boundaries or enclosure geometry change, and ask whether an apparent wall response can be explained by where and how the animal sampled the arena. The light/dark recordings illustrated above provide a biological comparison [[11]](#spatial-ref-8), not a robot simulation.
+
+Compare a room-fixed wall response and a forward-range response at matched positions in [Lab 9 — Border Cells](../notebooks/border_cells.ipynb).
 
 (interactive-border-maze)=
 
@@ -418,6 +422,8 @@ $$
 $$
 
 where $\psi$ is **travel direction**, not necessarily head direction. For a nonholonomic robot moving forward, body yaw may approximate it; that relationship must be stated rather than silently assumed.
+
+Test whether heading-speed correlations can create apparent speed tuning in [Lab 10 — Speed Cells](../notebooks/speed_cells.ipynb).
 
 (time-cell-models)=
 

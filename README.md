@@ -19,7 +19,7 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 
 Original figures, defined units, worked examples, and exercises accompany the chapters. Spatial-cell biology and model derivations share Chapter 4; runnable notebooks and execution guides remain under computational laboratories.
 
-The seven labs cover LIF, visual perception, LiDAR, vibration, Hebbian and associative learning, place cells, and grid-to-place mapping in that order. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook and its companion resources.
+Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, border cells, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook and its companion resources.
 
 ## Run the notebook
 
@@ -89,7 +89,7 @@ python tests/check_build.py
 python tests/check_spatial_merge.py
 ```
 
-The `.github/workflows/deploy.yml` workflow executes all eleven notebooks, builds Jupyter Book,
+The `.github/workflows/deploy.yml` workflow executes the notebooks, builds Jupyter Book,
 checks generated pages and local links, and deploys to GitHub Pages on `main`.
 Repository Settings → Pages must use **GitHub Actions** as the source.
 Pull requests run the build and checks without deploying. The former grid-to-place chapter URL redirects to the corresponding model or experiment within Chapter 4.

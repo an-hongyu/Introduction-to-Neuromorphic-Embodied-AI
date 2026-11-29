@@ -44,6 +44,9 @@ project:
     - file: notebooks/hebbian_learning.ipynb
     - file: notebooks/place_cells.ipynb
     - file: notebooks/grid_to_place.ipynb
+    - file: notebooks/head_direction_cells.ipynb
+    - file: notebooks/border_cells.ipynb
+    - file: notebooks/speed_cells.ipynb
   - title: Lab Guides and Companion Notebooks
     children:
     - file: chapters/computational-neuron-models-lab.md

@@ -972,6 +972,8 @@ giving an ideal steady-state border-LIF prediction of approximately **46.8 Hz** 
 
 [Open the border-cell maze laboratory in a full-width page](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-cell-maze.html).
 
+Compare a selected-wall model and a forward-range control at matched positions before and after a turn in [Lab 9 — Border Cells](../notebooks/border_cells.ipynb).
+
 **Interpretation and limits.** The demonstration uses **idealized robot pose**, an **externally chosen all-border or single-world-boundary mode**, noise-free geometric ray casting, finite 10-degree angular sampling, and a **seeded random-goal policy with geometric collision guarding** (not a learned control policy). Circular-arc distances are approximated from discrete projected hits. The 36 channels are egocentric sensor neurons; the additional *single* border-response LIF readout is allocentric by construction, but **All borders pools across the enclosure** and should not be presented as the tuning of an experimentally identified single-wall-selective cell. **Accumulating spikes into a spatial map is not synaptic learning.** A research extension should estimate pose and boundary identity under uncertainty, specify a neural learning rule, and compare learned field stability with frozen and shuffled controls. A biological border-cell claim would require independent neural recordings [[16]](02-spatial-cells.md#spatial-ref-12).
 
 

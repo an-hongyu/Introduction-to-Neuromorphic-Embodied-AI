@@ -4,7 +4,7 @@ title: Curriculum and Development Roadmap
 
 # Curriculum and Development Roadmap
 
-The book has nine numbered chapters and seven numbered labs. Chapter 4 covers spatial-cell models. The [course-to-book map](course-reading-map.md) identifies the corresponding lecture topics. Available text and executed synthetic models are distinguished from simulator and hardware validation.
+The book has nine numbered chapters and ten numbered labs. Chapter 4 covers spatial-cell models. The [course-to-book map](course-reading-map.md) identifies the corresponding lecture topics. Available text and executed synthetic models are distinguished from simulator and hardware validation.
 
 ## Part I — Foundations: available
 
@@ -25,12 +25,12 @@ The HH, conditioning, sensory, and single-neuron Nengo examples execute in Pytho
 
 ## Computational laboratories: available
 
-See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence and companion notebooks. The publishing workflow runs all eleven notebooks.
+See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence and companion notebooks. The publishing workflow runs each notebook.
 
 ## Advanced spatial representations and networks: planned
 
 - Learned place-cell models, remapping, and grid-to-place connectivity (the [fixed readout and interactive grid example](02-spatial-cells.md#grid-place-live-example) are now available)
-- Grid, head-direction, border/boundary, speed, and time-cell implementations
+- Time-cell laboratory
 - Path integration and multimodal spatial representations
 - Learning spatial representations and population decoding
 - Associative memory capacity, interference, and consolidation

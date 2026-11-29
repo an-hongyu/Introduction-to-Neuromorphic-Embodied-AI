@@ -135,8 +135,12 @@ if args.html or (html / "index.html").is_file():
         candidates = [html / route / "index.html", html / f"{route}.html"]
         rendered = next((file for file in candidates if file.is_file()), None)
         assert rendered, (path.name, "published page missing")
+        contents = rendered.read_text(encoding="utf-8")
+        # Standalone source archives can retain their original citations.
+        if '<meta name="book-route-alias" content="true">' in contents:
+            continue
         page = RenderedReferences()
-        page.feed(rendered.read_text(encoding="utf-8"))
+        page.feed(contents)
         assert not page.automatic_bibliography, (path.name, "duplicate MyST bibliography")
         assert page.numbers == [n for _, n, _ in entries], (path.name, page.numbers)
         assert page.anchors == [(label, n) for label, n, _ in entries if label], (path.name, page.anchors)

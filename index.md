@@ -58,14 +58,12 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 - [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
 - [Lab 3 · LiDAR Encoding](notebooks/lidar_encoding.ipynb) maps scan ranges to 36 sensory channels with validity masks.
 - [Lab 4 · Vibration Encoding](notebooks/vibration_encoding.ipynb) detects vibration using a trailing RMS window.
-- [Lab 5 · Hebbian Learning and Associative Learning](notebooks/hebbian_learning.ipynb) compares partial-cue recall and follows it with [paired-cue conditioning](notebooks/conditioning.ipynb).
+- [Lab 5 · Hebbian Learning and Associative Learning](notebooks/hebbian_learning.ipynb) compares partial-cue recall and paired-cue conditioning with a LIF readout.
 - [Lab 6 · Spatial Cell Models — Place Cells](notebooks/place_cells.ipynb) estimates a firing field from simulated trajectories and spikes.
 - [Lab 7 · Spatial Cell Models — Grid-to-Place Mapping](notebooks/grid_to_place.ipynb) explores grid geometry and a weighted place-like readout.
 - [Lab 8 · Spatial Cell Models — Head-Direction Cells](notebooks/head_direction_cells.ipynb) recovers preferred yaw under uneven heading exposure.
 - [Lab 9 · Spatial Cell Models — Border Cells](notebooks/border_cells.ipynb) tests a world-fixed wall response against a forward-range control.
 - [Lab 10 · Spatial Cell Models — Speed Cells](notebooks/speed_cells.ipynb) uses heading-balanced trials to test apparent speed tuning.
-
-Find lab guides and companion notebooks in the [course-to-book reading map](chapters/course-reading-map.md#eight-executable-laboratories).
 
 Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
 

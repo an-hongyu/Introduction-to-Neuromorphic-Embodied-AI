@@ -25,7 +25,7 @@ The HH, conditioning, sensory, and single-neuron Nengo examples execute in Pytho
 
 ## Computational laboratories: available
 
-See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence and companion notebooks. The publishing workflow runs each notebook.
+See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence. The publishing workflow runs each published notebook.
 
 ## Advanced spatial representations and networks: planned
 

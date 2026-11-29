@@ -312,7 +312,7 @@ def write_sensor_labs():
     )
     notebook(
         'vibration_encoding', 'Lab 4 — Vibration Encoding',
-        'Estimate vibration from synthetic accelerometer data using a stationary calibration and a trailing RMS window. Use the result as a cue for the [paired learning experiment in Lab 5](conditioning.ipynb).',
+        'Estimate vibration from synthetic accelerometer data using a stationary calibration and a trailing RMS window. Use the result as a cue for the [paired learning experiment in Lab 5](hebbian_learning.ipynb#paired-cue-conditioning).',
         [('## 1. Define trailing RMS', imports + CAUSAL_RMS),
          ('## 2. Detect a vibration interval', VIBRATION_DEMO)],
         None,

@@ -17,9 +17,9 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 8. Nengo, ROS 2, and Gazebo Integration (single-cell notebook plus integration guide).
 9. Capstone: An Associative Learning Robot (synthetic learning experiment plus robot validation protocol).
 
-Original figures, defined units, worked examples, and exercises accompany the chapters. Spatial-cell biology and model derivations share Chapter 4; runnable notebooks and execution guides remain under computational laboratories.
+Original figures, defined units, worked examples, and exercises accompany the chapters. Chapter 4 integrates spatial-cell biology and model derivations. The computational labs provide runnable notebooks and instructions.
 
-Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, border cells, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook and its companion resources.
+Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, border cells, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook.
 
 ## Run the notebook
 
@@ -92,7 +92,7 @@ python tests/check_spatial_merge.py
 The `.github/workflows/deploy.yml` workflow executes the notebooks, builds Jupyter Book,
 checks generated pages and local links, and deploys to GitHub Pages on `main`.
 Repository Settings → Pages must use **GitHub Actions** as the source.
-Pull requests run the build and checks without deploying. The former grid-to-place chapter URL redirects to the corresponding model or experiment within Chapter 4.
+Pull requests run the build and checks without deploying. The former grid-to-place URL and the retired lab guide URLs redirect to the current material.
 
 ## Future updates with ChatGPT
 
@@ -117,11 +117,11 @@ Text: Creative Commons Attribution 4.0 International (CC BY 4.0). Code: MIT. See
 python tools/build_teaching_assets.py
 ```
 
-This regenerates the original neuron/synapse schematic, synthetic spatial tuning figure, LIF figure, Hebbian-learning figure, and the two new laboratory source notebooks. It does not copy images or pages from the neuroscience reference textbook. The reference PDF is not distributed with this repository.
+This regenerates the original neuron and synapse schematic, the synthetic spatial tuning figure, and the LIF and Hebbian-learning illustrations. Lab 1 and Lab 5 use checked-in notebooks as their teaching text.
 
 ## Course-aligned experiments
 
-Run `python tools/build_course_assets.py` to regenerate the four course notebooks and eight original figures. The generator checks HH rest/gates/ablation/time-step refinement, association controls, sensory masks, and the Nengo analytical firing rate. It supplements existing generators. Python 3.12 with Nengo 4.0.0 and NumPy 1.26.4 is the tested publishing environment.
+Run `python tools/build_course_assets.py` to regenerate the course-aligned examples and eight original figures. The generator checks HH rest/gates/ablation/time-step refinement, association controls, sensory masks, and the Nengo analytical firing rate. It supplements existing generators. Python 3.12 with Nengo 4.0.0 and NumPy 1.26.4 is the tested publishing environment.
 
 The ROS 2 Jazzy / Gazebo Harmonic integration chapter is a guide. A complete Gazebo world, controller package, physical robot, or neuromorphic hardware experiment is not supplied or validated by these notebooks.
 

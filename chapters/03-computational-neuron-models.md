@@ -871,7 +871,7 @@ Here $v$ is an excitation variable, $w$ is a recovery variable, $s$ is scaled ti
 
 This example adds a useful comparison: Hodgkin–Huxley describes explicit channel-gating variables; a two-variable reduction emphasizes excitation and recovery; LIF uses a passive voltage equation with discrete threshold/reset events. A reduced model can clarify qualitative behavior while leaving channel-specific questions unanswered. The present executable laboratory implements the four LIF/RC worked examples; no FitzHugh–Nagumo implementation is claimed here.
 
-Begin the practical sequence with the [Computational Models of Neurons laboratory guide](computational-neuron-models-lab.md), then run [Lab 1 on LIF dynamics](../notebooks/lif_neuron.ipynb).
+Use the model guide, worked examples, and exercises in [Lab 1 on LIF dynamics](../notebooks/lif_neuron.ipynb).
 
 ## 2.9 Exercises
 

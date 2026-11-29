@@ -26,6 +26,8 @@ project:
     children:
     - file: chapters/01-neuroscience-background.md
     - file: chapters/03-computational-neuron-models.md
+      children:
+      - file: notebooks/hodgkin_huxley.ipynb
     - file: chapters/04-hebbian-learning.md
     - file: chapters/02-spatial-cells.md
   - title: Encoding, Sensing, and Embodied Learning
@@ -34,6 +36,8 @@ project:
     - file: chapters/07-inertial-sensing.md
     - file: chapters/08-lidar-encoding.md
     - file: chapters/09-nengo-ros-gazebo.md
+      children:
+      - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
   - title: Computational Laboratories
     children:
@@ -47,14 +51,6 @@ project:
     - file: notebooks/head_direction_cells.ipynb
     - file: notebooks/border_cells.ipynb
     - file: notebooks/speed_cells.ipynb
-  - title: Lab Guides and Companion Notebooks
-    children:
-    - file: chapters/computational-neuron-models-lab.md
-    - file: chapters/04-place-cells.md
-    - file: notebooks/conditioning.ipynb
-    - file: notebooks/hodgkin_huxley.ipynb
-    - file: notebooks/sensory_encoding.ipynb
-    - file: notebooks/nengo_single_neuron.ipynb
   - title: Context and Roadmap
     children:
     - file: chapters/course-reading-map.md

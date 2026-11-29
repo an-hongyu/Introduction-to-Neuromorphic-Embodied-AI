@@ -61,7 +61,7 @@ $$r(\mathbf{x})=r_{\min}+(r_{\max}-r_{\min})\exp\left(-\frac{\|\mathbf{x}-\bolds
 
 Here $r_{\min}$ is baseline firing, $r_{\max}$ is peak firing, and $\sigma$ is field width. This is an intentionally simplified phenomenological model; a biological field need not be circular or Gaussian.
 
-In the [Place Cell chapter](04-place-cells.md) we will generate trajectories, conditionally stochastic spikes, occupancy-normalized rate maps, and a basic decoding exercise.
+In [Lab 6](../notebooks/place_cells.ipynb) we generate trajectories, conditionally stochastic spikes, and occupancy-normalized rate maps. The notebook also describes a population-decoding extension.
 
 ## O.6 From spatial codes to memory and behavior
 

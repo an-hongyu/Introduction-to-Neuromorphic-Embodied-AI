@@ -33,25 +33,14 @@ The foundation sequence is Neurons and Synapses (Chapter 1), Computational Model
 | 2 | [Visual Perception](../notebooks/visual_perception.ipynb) | RGB cue features and the resulting LIF spike counts |
 | 3 | [LiDAR Encoding](../notebooks/lidar_encoding.ipynb) | 36 scan sectors, distance-to-rate mapping, and an explicit validity mask |
 | 4 | [Vibration Encoding](../notebooks/vibration_encoding.ipynb) | Stationary bias calibration and causal trailing RMS |
-| 5 | [Hebbian Learning and Associative Learning](../notebooks/hebbian_learning.ipynb) | Partial-cue recall, an illustrative STDP window, and [paired-cue conditioning](../notebooks/conditioning.ipynb) |
+| 5 | [Hebbian Learning and Associative Learning](../notebooks/hebbian_learning.ipynb) | Partial-cue recall, an illustrative STDP window, and paired-cue conditioning with a LIF readout |
 | 6 | [Spatial Cell Models — Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, and an occupancy-normalized rate map |
 | 7 | [Spatial Cell Models — Grid-to-Place Mapping](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, weighted readout, and periodic-alias controls |
 | 8 | [Spatial Cell Models — Head-Direction Cells](../notebooks/head_direction_cells.ipynb) | Circular tuning, uneven heading exposure, and spikes per second |
 | 9 | [Spatial Cell Models — Border Cells](../notebooks/border_cells.ipynb) | Matched positions before and after a turn, with selected-wall and forward-range maps |
 | 10 | [Spatial Cell Models — Speed Cells](../notebooks/speed_cells.ipynb) | Speed from displacement, firing-rate gain, and a heading-balanced control |
 
-Download the notebooks for local editing or use their Colab links. The publishing workflow runs the lab notebooks and companions.
-
-### Lab guides and companion notebooks
-
-| Resource | What to use it for |
-|---|---|
-| [Computational Models of Neurons guide](computational-neuron-models-lab.md) | Lab 1 model selection, units, and exercises |
-| [Place Cell Experiment Guide](04-place-cells.md) | Lab 6 experimental procedure and exercises |
-| [Paired Cues and LIF Readout](../notebooks/conditioning.ipynb) | Lab 5 controls for paired, unpaired, and frozen learning |
-| [Hodgkin–Huxley Mechanisms](../notebooks/hodgkin_huxley.ipynb) | Gates, signed ionic currents, sodium ablation, and time-step refinement |
-| [Integrated Sensory Encoding](../notebooks/sensory_encoding.ipynb) | RGB, vibration, and LiDAR examples together |
-| [One LIF Neuron in Nengo](../notebooks/nengo_single_neuron.ipynb) | Nengo's normalized-current convention and analytical firing-rate check |
+Each lab notebook brings its instructions, runnable examples, and exercises together. Download a notebook from its page to edit and run it.
 
 ## What has and has not been demonstrated
 

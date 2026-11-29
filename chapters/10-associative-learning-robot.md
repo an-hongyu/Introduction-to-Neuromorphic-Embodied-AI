@@ -26,7 +26,7 @@ The course final project motivates a red visual CS, a vibration US, and a learne
 | Pairing | CS and US together | Enabled | CS weight increases under the declared rule |
 | Recall test | CS alone | Disabled | Learned drive may cross the fixed response criterion |
 
-These are operational labels for the experiment, not claims about an animal's experience. Choose the response criterion before training. [The paired-cue companion to Lab 5](../notebooks/conditioning.ipynb) uses at least three LIF events during a 500 ms observation window, followed by a hypothetical 0.1 m/s command lasting 2 s. It reports the ideal 0.2 m consequence of that command, not measured robot displacement.
+These are operational labels for the experiment, not claims about an animal's experience. Choose the response criterion before training. [The paired-cue experiment in Lab 5](../notebooks/hebbian_learning.ipynb#paired-cue-conditioning) uses at least three LIF events during a 500 ms observation window, followed by a hypothetical 0.1 m/s command lasting 2 s. It reports the ideal 0.2 m consequence of that command, not measured robot displacement.
 
 (id-10-3-connect-the-modules)=
 ## 9.3 Connect the modules
@@ -51,16 +51,16 @@ The US connection remains fixed. Chapter 3 derives the closed-form paired weight
 (id-10-4-worked-experiment-and-parameter-changes)=
 ## 9.4 Worked experiment and parameter changes
 
-Run the [notebook in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/conditioning.ipynb), or {download}`download the Lab 5 companion notebook <../notebooks/conditioning.ipynb>`. It includes the complete physical-unit LIF implementation, training schedules, frozen probes, and two figures.
+Run the [notebook in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/hebbian_learning.ipynb), or {download}`download the Lab 5 notebook <../notebooks/hebbian_learning.ipynb>`. The paired-cue section includes the physical-unit LIF implementation, training schedules, frozen probes, and two figures.
 
 ```python
-# Run the paired-cue notebook definitions first.
-paired = train_association('paired', trials=12, eta=.1)
-unpaired = train_association('unpaired', trials=12, eta=.1)
-frozen = train_association('frozen', trials=12, eta=.1)
-for label, weights in [('paired', paired), ('unpaired', unpaired), ('frozen', frozen)]:
-    t, v, events, drive, ideal_distance = probe_association(weights[-1], cs=1, us=0)
-    print(label, weights[-1], len(events), ideal_distance)
+# Run the paired-cue definitions in Lab 5 first.
+paired = train_conditioning('paired', trials=12, eta=.1)
+unpaired = train_conditioning('unpaired', trials=12, eta=.1)
+frozen = train_conditioning('frozen', trials=12, eta=.1)
+for label, history in [('paired', paired), ('unpaired', unpaired), ('frozen', frozen)]:
+    t, v, events, drive, ideal_distance = probe_association(history[-1], cs=1, us=0)
+    print(label, history[-1], len(events), ideal_distance)
 ```
 
 The paired weight reaches approximately 0.73169; the two controls remain 0.05. The paired CS-alone current is approximately 196.34 pA, compared with 60 pA before learning. At the fixed response criterion, the default paired model responds to CS after learning, while the controls do not.

@@ -1,8 +1,7 @@
-"""Preserve the former spatial-model URLs after merging their content into Chapter 4.
+"""Publish book redirects for consolidated chapters and labs.
 
-Run after the HTML build and before local-link validation. The source stub is
-kept for old Markdown links, but the published legacy route redirects to the
-matching section of the merged chapter. No external redirect targets are used.
+Run after the HTML build and before local-link validation. Check every
+destination and preserve existing fragments for links into the old pages.
 """
 from html import escape
 import json
@@ -12,7 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_build" / "html"
 BASE = os.environ.get("BASE_URL", "/Introduction-to-Neuromorphic-Embodied-AI").rstrip("/")
-DEST = BASE + "/chapters/spatial-cells/"
+SPATIAL = "chapters/spatial-cells/"
+LIF = "notebooks/lif-neuron/"
+PLACE = "notebooks/place-cells/"
+HEBBIAN = "notebooks/hebbian-learning/"
+LAB_MAP = "chapters/course-reading-map/#eight-executable-laboratories"
 ANCHORS = {
     "learning-objectives": "place-cell-models",
     "id-1-read-the-source-models-before-choosing-parameters": "grid-model-sources",
@@ -37,41 +40,88 @@ ANCHORS = {
 }
 
 
-def publish() -> None:
-    chapter = SITE / "chapters" / "spatial-cells" / "index.html"
-    if not chapter.is_file():
-        raise FileNotFoundError("Build Chapter 4 before generating its legacy route")
-    html = chapter.read_text(encoding="utf-8")
-    for target in ANCHORS.values():
-        if f'id="{target}"' not in html and f"id='{target}'" not in html:
-            raise ValueError(f"Missing redirect target in Chapter 4: {target}")
-    fallback = DEST + "#grid-place-readout"
-    old_ids = "\n".join(f'<span id="{escape(key)}"></span>' for key in ANCHORS)
+def publish_redirect(source: str, title: str, landing: str, destinations: dict[str, str]) -> None:
+    rendered = {}
+    for target in (landing, *destinations.values()):
+        route, _, fragment = target.partition("#")
+        if route not in rendered:
+            rendered[route] = (SITE / route / "index.html").read_text(encoding="utf-8")
+        html = rendered[route]
+        if fragment and f'id="{fragment}"' not in html and f"id='{fragment}'" not in html:
+            raise ValueError(f"Missing redirect target for {source}: {target}")
+
+    fallback = f"{BASE}/{landing}"
+    url_by_fragment = {anchor: f"{BASE}/{target}" for anchor, target in destinations.items()}
+    old_ids = "\n".join(f'<span id="{escape(anchor)}"></span>' for anchor in destinations)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Grid Cells and Grid-to-Place Mapping - Chapter 4</title>
+<meta name="book-route-alias" content="true">
+<title>{escape(title)}</title>
 <link rel="canonical" href="{escape(fallback)}">
 <script>
 (() => {{
-  const targets = {json.dumps(ANCHORS, ensure_ascii=True)};
+  const targets = {json.dumps(url_by_fragment, ensure_ascii=True)};
   let old = window.location.hash.slice(1);
   try {{ old = decodeURIComponent(old); }} catch (error) {{ old = ""; }}
   const next = Object.prototype.hasOwnProperty.call(targets, old)
-    ? targets[old] : "grid-place-readout";
-  window.location.replace({json.dumps(DEST)} + "#" + next);
+    ? targets[old] : {json.dumps(fallback)};
+  window.location.replace(next);
 }})();
 </script>
 <meta http-equiv="refresh" content="1;url={escape(fallback)}">
 </head><body>
-<h1>Spatial Cells and Their Models</h1>
-<p>The former Grid Cells and Grid-to-Place Mapping section is now in
-<a href="{escape(fallback)}">Chapter 4</a>.</p>
+<h1>{escape(title)}</h1>
+<p>Continue to <a href="{escape(fallback)}">{escape(title)}</a>.</p>
 {old_ids}
 </body></html>'''
-    route = SITE / "chapters" / "grid-to-place" / "index.html"
+    route = SITE / source / "index.html"
     route.parent.mkdir(parents=True, exist_ok=True)
     route.write_text(page, encoding="utf-8")
-    print(f"Published legacy grid-to-place redirect with {len(ANCHORS)} checked targets.")
+    print(f"Published {source} redirect with {len(destinations)} checked anchors.")
+
+
+def publish() -> None:
+    publish_redirect("chapters/grid-to-place", "Spatial Cells and Their Models",
+                     SPATIAL + "#grid-place-readout",
+                     {anchor: SPATIAL + "#" + target for anchor, target in ANCHORS.items()})
+    lif_anchors = (
+        "l1-1-what-will-we-model", "l1-2-define-the-lif-experiment",
+        "l1-4-check-the-result-before-interpreting-it", "l1-5-exercises-and-next-laboratory",
+        "l1-6-read-from-mechanism-to-computation", "references",
+        "neuron-lab-ref-1", "neuron-lab-ref-2", "neuron-lab-ref-3",
+    )
+    publish_redirect("chapters/computational-neuron-models-lab", "Lab 1 — Leaky Integrate-and-Fire Neuron",
+                     LIF, {
+                         **{anchor: LIF + "#" + anchor for anchor in lif_anchors},
+                         "l1-3-run-the-notebook": LIF + "#id-1-model-and-plotting-helpers",
+                         "l15-exercises-and-next-laboratory": LIF + "#l1-5-exercises-and-next-laboratory",
+                     })
+    place_anchors = (
+        "l2-1-prepare-the-experiment", "l2-3-reconstruct-and-compare",
+        "l2-4-extend-the-model", "exercises",
+    )
+    publish_redirect("chapters/place-cells", "Lab 6 — Spatial Cell Models: Place Cells", PLACE, {
+        **{anchor: PLACE + "#" + anchor for anchor in place_anchors},
+        "place-cell-laboratory-guide": PLACE,
+        "objectives": PLACE + "#l2-1-prepare-the-experiment",
+        "l2-2-run-and-inspect": PLACE + "#id-2-generate-one-fixed-underlying-exploration-trajectory",
+    })
+    conditioning_anchors = (
+        "id-1-lif-readout-pa-mv-pf-ns-ms", "id-2-bounded-coactivity-learning-and-frozen-probes",
+        "id-3-paired-unpaired-and-frozen-learning-controls", "id-4-separate-voltage-event-and-motor-panels",
+        "references",
+    )
+    publish_redirect("notebooks/conditioning", "Lab 5 — Paired-Cue Conditioning",
+                     HEBBIAN + "#paired-cue-conditioning",
+                     {anchor: HEBBIAN + "#" + anchor for anchor in conditioning_anchors})
+    publish_redirect("notebooks/sensory-encoding", "Visual, LiDAR, and Vibration Labs", LAB_MAP, {
+        "id-1-physical-unit-lif-helper": "notebooks/visual-perception/#id-1-lif-model",
+        "id-2-feature-definitions-and-validity-masks": LAB_MAP,
+        "id-3-synthetic-color-patches": "notebooks/visual-perception/#id-3-compare-feature-values-and-spikes",
+        "id-4-causal-vibration-detection": "notebooks/vibration-encoding/#id-2-detect-a-vibration-interval",
+        "id-5-thirty-six-lidar-sectors": "notebooks/lidar-encoding/#id-2-encode-a-scan-with-a-missing-sector",
+        "references": "chapters/course-reading-map/#topic-crosswalk",
+    })
 
 
 if __name__ == "__main__":

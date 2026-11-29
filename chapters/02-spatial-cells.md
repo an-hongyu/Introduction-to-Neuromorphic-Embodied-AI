@@ -203,7 +203,7 @@ At the default settings and resolution, the diverse preset has one half-peak pat
 
 ### 4.3.7 Editable Python experiments
 
-[Lab 6](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The [laboratory guide](04-place-cells.md) supplies the execution sequence and parameter-change tasks, rather than a second copy of the model derivation.
+[Lab 6](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The notebook includes the execution sequence and parameter-change exercises.
 
 [Lab 7](../notebooks/grid_to_place.ipynb) provides the full equations and parameter dictionaries, two executed figures, and geometry checks. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb), or {download}`download the notebook <../notebooks/grid_to_place.ipynb>`.
 
@@ -501,7 +501,7 @@ For a biologically inspired robot, keep three levels distinct: measured inputs s
 
 ### 4.9.2 Laboratories and a research bridge
 
-Continue with the [Place Cell laboratory guide](04-place-cells.md) and [Place Cell notebook](../notebooks/place_cells.ipynb), which use a one-meter-square arena, a 300 s synthetic trajectory, and Poisson spike counts. They measure occupancy coverage and error relative to an imposed field. Then use the [Grid-to-Place laboratory](../notebooks/grid_to_place.ipynb) to explore combinations of periodic inputs.
+Continue with the [Place Cell notebook](../notebooks/place_cells.ipynb), which uses a one-meter-square arena, a 300 s synthetic trajectory, and Poisson spike counts. It measures occupancy coverage and error relative to an imposed field. Then use the [Grid-to-Place laboratory](../notebooks/grid_to_place.ipynb) to explore combinations of periodic inputs.
 
 Liu, Bai, and An provide a published example linking spatial-cell-inspired modeling to associative learning in an open-field neuromorphic robot [[8]](#spatial-ref-20). It is an engineering case study rather than proof that its modeled units are biologically identical to the cell classes reviewed here. Keep learning, frozen post-learning evaluation, and sensory-control conditions separate.
 

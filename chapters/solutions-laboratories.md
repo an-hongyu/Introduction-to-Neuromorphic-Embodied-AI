@@ -13,7 +13,7 @@ The former separate model exercises are now **Chapter 4, Exercises 11-16**. Thei
 (laboratory-1-computational-neuron-models-l1-5-exercises)=
 ## Lab 1 — Computational Neuron Models, L1.5 Exercises
 
-[Original exercises](computational-neuron-models-lab.md#l15-exercises-and-next-laboratory)
+[Original exercises](../notebooks/lif_neuron.ipynb#l1-5-exercises-and-next-laboratory)
 
 1. **Time-step refinement.** Run exactly the same LIF stimulus at 0.1 and 0.05 ms resolution. The Chapter 2 reference 200 pA model predicts a first crossing after approximately 27.73 ms from reset, before any offset due to stimulus start. Endpoint threshold detection quantizes spike times; refining the time step generally decreases this error. Compare measured first spike and mean ISI with analytical values.
 2. **100 versus 200 pA.** $V_\infty=-65+100/10=-55$ mV is below the $-50$ mV threshold; $V_\infty=-65+200/10=-45$ mV is above it. Thus 100 pA remains subthreshold while sustained 200 pA can repeatedly cross and reset.
@@ -24,7 +24,7 @@ The former separate model exercises are now **Chapter 4, Exercises 11-16**. Thei
 (laboratory-2-place-cell-from-scratch-exercises)=
 ## Lab 6 — Place Cell from Scratch, Exercises
 
-[Original exercises](04-place-cells.md#exercises)
+[Original exercises](../notebooks/place_cells.ipynb#exercises)
 
 1. **Double $\sigma$.** For $r(d)=20e^{-d^2/(2\sigma^2)}$ Hz with zero baseline, $r>10$ corresponds to $d<\sigma\sqrt{2\ln2}$. Doubling $\sigma$ doubles the contour radius and *would* quadruple the area if the disk were entirely inside the arena. For the actual 1 m square, calculate the fraction of grid positions above 10 Hz before/after because walls may clip the disks. State center, $\sigma$, and grid resolution.
 2. **Halve $\Delta t$.** Expected total spike count is approximately $\sum_n r(\mathbf{x}_n)\Delta t$. With unchanged physical duration and trajectory, twice as many steps at half the step width preserve this time integral approximately. Realized counts still vary across runs.

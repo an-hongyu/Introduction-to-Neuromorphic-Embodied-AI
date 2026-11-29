@@ -18,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '/' + os.environ.get('BASE_URL', 'Introduction-to-Neuromorphic-Embodied-AI').strip('/')
-# Stable topic id, reader-facing title, chapter filename, solution file, solution heading prefix.
+# Stable topic id, reader-facing title, lesson stem, solution file, solution heading prefix.
 TOPICS = [
  ('ch1', 'Chapter 1 - Neurons and Synapses', '01-neuroscience-background', 'solutions-foundations', 'Chapter 1 '),
  ('ch2', 'Chapter 2 - Computational Models of Neurons', '03-computational-neuron-models', 'solutions-foundations', 'Chapter 2 '),
@@ -30,11 +30,11 @@ TOPICS = [
  ('ch9', 'Chapter 8 - Nengo, ROS 2, and Gazebo', '09-nengo-ros-gazebo', 'solutions-embodied', 'Chapter 8 '),
  ('ch10', 'Chapter 9 - Associative Learning Robot', '10-associative-learning-robot', 'solutions-embodied', 'Chapter 9 '),
  ('overview', 'Overview - Embodied AI', '01-introduction', 'solutions-foundations', 'Overview '),
- ('labs', 'Computational Laboratories', 'computational-neuron-models-lab', 'solutions-laboratories', 'Lab 1 '),
+ ('labs', 'Computational Laboratories', 'lif_neuron', 'solutions-laboratories', 'Lab 1 '),
 ]
 
 
-def text(path: str) -> str:
+def text(path: str | Path) -> str:
     return (ROOT / path).read_text(encoding='utf-8')
 
 
@@ -42,6 +42,22 @@ def write(path: str, content: str) -> None:
     dest = ROOT / path
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(content, encoding='utf-8')
+
+
+def source_file(stem: str) -> Path:
+    if stem in ('lif_neuron', 'place_cells'):
+        return Path('notebooks') / f'{stem}.ipynb'
+    return Path('chapters') / f'{stem}.md'
+
+
+def source_markdown(stem: str) -> str:
+    path = source_file(stem)
+    document = text(path)
+    if path.suffix == '.md':
+        return document
+    notebook = json.loads(document)
+    return '\n\n'.join(''.join(cell['source']) for cell in notebook['cells']
+                       if cell['cell_type'] == 'markdown')
 
 
 def section_body(document: str, prefix: str | None = None) -> tuple[str, str]:
@@ -70,8 +86,7 @@ def numbered_items(body: str) -> list[str]:
 
 
 def source_group(stem: str, sol: str, prefix: str) -> dict:
-    chapter = text(f'chapters/{stem}.md')
-    h, body = section_body(chapter)
+    h, body = section_body(source_markdown(stem))
     sh, sb = section_body(text(f'chapters/{sol}.md'), prefix)
     qs, answers = numbered_items(body), numbered_items(sb)
     assert len(qs) == len(answers), (stem, len(qs), len(answers))
@@ -82,28 +97,32 @@ def groups_for(topic: tuple) -> list[dict]:
     _, _, stem, sol, prefix = topic
     groups = [source_group(stem, sol, prefix)]
     if topic[0] == 'labs':
-        groups.append(source_group('04-place-cells', sol, 'Lab 6 '))
+        groups.append(source_group('place_cells', sol, 'Lab 6 '))
     return groups
 
 
 def source_for(topic: tuple, section: str) -> str:
     if topic[0] == 'labs' and section.startswith('L6.'):
-        return '04-place-cells'
+        return 'place_cells'
     return topic[2]
 
 
-def chapter_url(stem: str) -> str:
-    return BASE + '/chapters/' + re.sub(r'^\d+-', '', stem) + '/'
+def source_url(stem: str) -> str:
+    path = source_file(stem)
+    slug = re.sub(r'^\d+-', '', path.stem.replace('_', '-'))
+    return f'{BASE}/{path.parent.as_posix()}/{slug}/'
 
 
 def relocate(content: str, stem: str) -> str:
     # Relocate only relative Markdown links. Keep formulas and question wording.
+    path = source_file(stem)
+
     def move(match):
         label, url = match.group(1), match.group(2)
         if url.startswith('#'):
-            url = '../chapters/' + stem + '.md' + url
+            url = f'../{path.as_posix()}{url}'
         elif not re.match(r'(?:[a-z]+:|/|\.\./)', url):
-            url = '../chapters/' + url
+            url = f'../{path.parent.as_posix()}/{url}'
         return '[' + label + '](' + url + ')'
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', move, content)
 
@@ -160,7 +179,7 @@ def make_question(row: tuple, topic: tuple, question_id: str, offset: int, secti
     assert all(part.strip() for part in (prompt, explanation, *options)), question_id
     stem = source_for(topic, section)
     if stem not in sections:
-        source = text(f'chapters/{stem}.md')
+        source = source_markdown(stem)
         sections[stem] = set(re.findall(r'^#{2,4} (\S+)', source, re.M))
     assert section in sections[stem], (question_id, section)
     displayed = list(options[-offset:]) + list(options[:-offset]) if offset else list(options)
@@ -172,13 +191,13 @@ def make_question(row: tuple, topic: tuple, question_id: str, offset: int, secti
         label = f'CH{chapter}{question_id[len(topic_id):].upper()}'
         # Use the original chapter number in saved answer signatures.
         signature_row = (f'{topic_id[2:]}.{subsection}', *row[1:])
-    elif stem == '04-place-cells':
+    elif stem == 'place_cells':
         # Keep saved answers for the former Lab 2 place-cell questions.
         signature_row = (section.replace('L6.', 'L2.', 1), *row[1:])
     sig = hashlib.sha256(json.dumps(signature_row, ensure_ascii=True).encode()).hexdigest()[:16]
     return dict(id=question_id, label=label, topic=topic_id, kind=kind, prompt=prompt, options=displayed,
                 answer=offset, explanation=explanation, sourceStem=stem, sourceSection=section,
-                sourceHref=chapter_url(stem), sourceLabel=f'Review section {section}', sig=sig)
+                sourceHref=source_url(stem), sourceLabel=f'Review section {section}', sig=sig)
 
 
 def adaptive_objectives(topic: tuple, base_questions: list[dict], rows: list[tuple], sections: dict) -> list[dict]:
@@ -283,10 +302,12 @@ This topic has **{t['choiceCount']} multiple-choice questions**. Choose one opti
 '''+iframe(tid)+'\n\n'+practice_links(tid)+'\n\n## Original written exercises and worked answers\n\nThese questions and answers are drawn from the existing book. Calculations use the original model conventions. Open-ended experiment questions provide a suggested method rather than invented measurements.\n'
         for gi, group in enumerate(groups[tid], 1):
             stem, sol = group['stem'], group['solution']
-            doc += f"\n### {group['heading']}\n\n[Read the original context](../chapters/{stem}.md) | [Book-end solutions](../chapters/{sol}.md)\n"
+            source = source_file(stem)
+            doc += f"\n### {group['heading']}\n\n[Read the original context](../{source.as_posix()}) | [Book-end solutions](../chapters/{sol}.md)\n"
             for i, (question, answer) in enumerate(zip(group['questions'], group['answers']), 1):
                 doc += f'\n(practice-{tid}-{gi}-written-{i})=\n#### Exercise {i}\n\n'+relocate(question,stem)+'\n\n:::{admonition} Show answer and reasoning\n:class: dropdown\n\n'+relocate(answer,sol)+'\n:::\n'
-            add_portal(stem, tid, adaptive=adaptive)
+            if source.suffix == '.md':
+                add_portal(stem, tid, adaptive=adaptive)
         write(f'exercises/{tid}.md',doc)
         review += f"\n(practice-bank-{tid})=\n## {t['title']}\n\n[Interactive practice]({tid}.md)\n"
         for q in (q for q in data['questions'] if q['topic']==tid):
@@ -294,7 +315,8 @@ This topic has **{t['choiceCount']} multiple-choice questions**. Choose one opti
             for letter, option in zip('ABCD',q['options']):
                 review += f'- **{letter}.** {option}\n'
             review += '\n:::{admonition} Show answer and explanation\n:class: dropdown\n\n'
-            review += f"**Correct answer: {'ABCD'[q['answer']]}. {q['options'][q['answer']]}**\n\n{q['explanation']}\n\n[Review section {q['sourceSection']}](../chapters/{q['sourceStem']}.md)\n:::\n"
+            source = source_file(q['sourceStem']).as_posix()
+            review += f"**Correct answer: {'ABCD'[q['answer']]}. {q['options'][q['answer']]}**\n\n{q['explanation']}\n\n[Review section {q['sourceSection']}](../{source})\n:::\n"
     write('exercises/question-bank.md', review)
     manifest = dict(interactive_count=120, original_count=count, topics=data['topics'])
     write('exercises/generated-manifest.json',json.dumps(manifest,indent=2)+'\n')
@@ -353,12 +375,16 @@ def post_build() -> None:
     p,s,data=get_built_data()
     cache={}
     for q in [*data['questions'], *adaptive_questions(data)]:
-        stem=q['sourceStem'];slug=re.sub(r'^\d+-','',stem)
+        stem = q['sourceStem']
+        url = source_url(stem)
         if stem not in cache:
-            parser=Headings();parser.feed((root/'chapters'/slug/'index.html').read_text());cache[stem]=parser
+            route = url.removeprefix(BASE).lstrip('/')
+            parser = Headings()
+            parser.feed((root / route / 'index.html').read_text())
+            cache[stem] = parser
         match=[hid for hid,label in cache[stem].heads if re.match(re.escape(q['sourceSection'])+r'\s',label)]
         assert len(match)==1 and match[0], (q['id'],q['sourceSection'],match)
-        q['sourceHref']=chapter_url(stem)+'#'+match[0]
+        q['sourceHref'] = url + '#' + match[0]
     payload=json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')
     s=re.sub(r'(<script id="question-data" type="application/json">).*?(</script>)',lambda m:m.group(1)+payload+m.group(2),s,flags=re.S)
     p.write_text(s)

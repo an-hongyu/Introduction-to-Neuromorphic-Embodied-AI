@@ -315,14 +315,24 @@ def check_fear_conditioning(book, base):
 
 
 def check_head_direction_maze(book, base):
+    book.set_viewport_size({'width': 1348, 'height': 926})
     response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
     assert response and response.ok
     selector = 'iframe[src$="/head-direction-interactive.html"]'
+    heading = book.locator('#lab-8-round-maze')
+    assert 'Interactive three-ring head-direction model' in heading.inner_text()
+    direct_link = book.get_by_role('link', name='Open the full-width three-ring demo')
+    assert direct_link.get_attribute('href').endswith('/head-direction-interactive.html')
+    assert direct_link.bounding_box()['y'] < book.locator(selector).bounding_box()['y']
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
     lab.locator('#yaw-control').wait_for()
     child = next(frame for frame in book.frames if frame.url.endswith('/head-direction-interactive.html'))
     assert lab.locator('#architecture-title').inner_text() == 'Three-ring network'
+    maze_box = lab.locator('#maze-heading').bounding_box()
+    architecture_box = lab.locator('#architecture-title').bounding_box()
+    assert abs(maze_box['y'] - architecture_box['y']) < 2
+    assert architecture_box['x'] > maze_box['x']
     for group in ('hd', 'ccw', 'cw'):
         assert lab.locator(f'.{group}-cell').count() == 36
 

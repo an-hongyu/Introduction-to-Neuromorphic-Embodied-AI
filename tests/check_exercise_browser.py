@@ -112,6 +112,41 @@ def check_adaptive_practice(browser, base, data):
     return sum(map(len, chapters.values()))
 
 
+def check_one_beam_lidar(book, base):
+    response = book.goto(base + '/notebooks/lidar-encoding/#lab-3-one-beam')
+    assert response and response.ok
+    selector = 'iframe[src$="/lidar-wall-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#robot-position')
+    slider.wait_for()
+    back = lab.get_by_role('button', name='Back 1 m')
+    forward = lab.get_by_role('button', name='Forward 1 m')
+    assert back.is_disabled()
+    for x, rate in enumerate((14, 23, 32, 41)):
+        if x:
+            forward.click()
+        assert slider.input_value() == str(x)
+        assert lab.locator('#distance-math').inner_text() == f'4 − {x} = {4-x} m'
+        assert lab.locator('#rate-value').inner_text() == f'{rate} Hz'
+        assert lab.locator('#spikes line').count() == rate
+    assert forward.is_disabled()
+    back.click()
+    assert lab.locator('#rate-value').inner_text() == '32 Hz'
+    slider.press('ArrowLeft')
+    assert lab.locator('#rate-value').inner_text() == '23 Hz'
+
+    child = next(frame for frame in book.frames if frame.url.endswith('/lidar-wall-interactive.html'))
+    lab.locator('main').screenshot(path=str(OUT / 'lidar-wall-desktop.png'))
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'lidar-wall-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def run_checks(base: str) -> dict:
     with sync_playwright() as pw:
         launch = dict(headless=True, args=['--no-sandbox'])
@@ -198,6 +233,7 @@ def run_checks(base: str) -> dict:
             # Verify the actual book page and its responsive same-origin iframe.
             display = browser.new_context(viewport={'width': 1500, 'height': 1000})
             book = display.new_page()
+            check_one_beam_lidar(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

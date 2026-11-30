@@ -120,23 +120,33 @@ def check_one_beam_lidar(book, base):
     lab = book.frame_locator(selector)
     slider = lab.locator('#robot-position')
     slider.wait_for()
-    back = lab.get_by_role('button', name='Back 1 m')
-    forward = lab.get_by_role('button', name='Forward 1 m')
-    assert back.is_disabled()
-    for x, rate in enumerate((14, 23, 32, 41)):
-        if x:
-            forward.click()
-        assert slider.input_value() == str(x)
-        assert lab.locator('#distance-math').inner_text() == f'4 − {x} = {4-x} m'
-        assert lab.locator('#rate-value').inner_text() == f'{rate} Hz'
-        assert lab.locator('#spikes line').count() == rate
-    assert forward.is_disabled()
-    back.click()
-    assert lab.locator('#rate-value').inner_text() == '32 Hz'
-    slider.press('ArrowLeft')
-    assert lab.locator('#rate-value').inner_text() == '23 Hz'
-
     child = next(frame for frame in book.frames if frame.url.endswith('/lidar-wall-interactive.html'))
+    for x, rate, count in ((0, 14, 14), (1, 23, 23), (2, 32, 32), (2.5, 36.5, 36), (3, 41, 41)):
+        slider.evaluate("(input, x) => {input.value = x; input.dispatchEvent(new Event('input'));}", x)
+        assert lab.locator('#distance-math').inner_text() == f'4.00 − {x:.2f} = {4-x:.2f} m'
+        assert lab.locator('#rate-value').inner_text() == f'{rate:.2f} Hz'
+        assert lab.locator('#spikes line').count() == count
+        if x == 2:
+            assert lab.locator('#current-value').inner_text() == '195.23 pA'
+            assert lab.locator('#period-math').inner_text() == '29.25 + 2.00 = 31.25 ms per cycle'
+            assert ' 28.00 L' in lab.locator('#voltage-trace').get_attribute('d')
+
+    slider.press('ArrowLeft')
+    assert slider.input_value() == '2.999'
+    lab.locator('#reset').click()
+    lab.locator('#play').click()
+    child.wait_for_function('document.querySelector("#robot-position").valueAsNumber > 0.2')
+    lab.get_by_role('button', name='Pause').click()
+    paused = float(slider.input_value())
+    assert 0.2 < paused < 3 and not paused.is_integer()
+    book.wait_for_timeout(180)
+    assert float(slider.input_value()) == paused
+    lab.locator('#play').click()
+    lab.get_by_role('button', name='Replay approach').wait_for(timeout=10000)
+    assert slider.input_value() == '3'
+    assert lab.locator('#rate-value').inner_text() == '41.00 Hz'
+
+    slider.evaluate("input => {input.value = 2; input.dispatchEvent(new Event('input'));}")
     lab.locator('main').screenshot(path=str(OUT / 'lidar-wall-desktop.png'))
     for width in (390, 320):
         book.set_viewport_size({'width': width, 'height': 844})

@@ -47,9 +47,9 @@ h2#references ~ h3 ~ p {
 @media(max-width:480px){.lidar-video-player > div{height:360px}}
 
 .lidar-wall-playground {container-type:inline-size}
-.lidar-wall-playground > div {width:100% !important;padding-bottom:0 !important;height:565px}
+.lidar-wall-playground > div {width:100% !important;padding-bottom:0 !important;height:730px}
 .lidar-wall-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
-@container (max-width:512px){.lidar-wall-playground > div{height:760px}}
+@container (max-width:512px){.lidar-wall-playground > div{height:985px}}
 
 /* The theme's translated zero-width heading permalink can exceed a narrow viewport. */
 @media(max-width:480px){

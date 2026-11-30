@@ -40,14 +40,44 @@
   #play { min-width: 95px; color: white; background: var(--blue); border-color: var(--blue); }
   .pair-count { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(0, 1.2fr); gap: 12px; align-items: center; margin-bottom: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; }
   .pair-count[hidden] { display: none; }
-  .readings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: #edf5fb; }
+  .model-panels { display: grid; gap: 14px; align-items: start; }
+  .circuit { margin-top: 4px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: #fbfdff; text-align: center; }
+  .input-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .circuit-lane { display: grid; grid-template-rows: 1fr auto; --path-color: var(--blue); --path-fill: #e9f3fb; }
+  .vibration-lane { --path-color: var(--amber); --path-fill: #fff1df; }
+  .network-node { padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .network-node > strong { display: block; font-size: .88rem; }
+  .sensor-source, .cue-value, .synapse, .motor-link, .motor-readout { font-size: .79rem; }
+  .sensor-source { display: block; color: var(--muted); }
+  .cue-value { color: var(--path-color); font-variant-numeric: tabular-nums; }
+  .circuit-lane[data-active="true"] .network-node { border-color: var(--path-color); background: var(--path-fill); }
+  .synapse { position: relative; margin: 8px 0 0; padding: 3px; color: var(--path-color); }
+  .synapse::before { position: absolute; top: -8px; left: 50%; width: 2px; height: 8px; background: var(--path-color); content: ""; transform: translateX(-50%); opacity: .4; }
+  .circuit-lane[data-active="true"] .synapse::before { opacity: 1; }
+  .synapse > strong { display: block; }
+  .synapse span { font-variant-numeric: tabular-nums; }
+  .circuit-edges { display: block; width: 100%; height: 27px; }
+  .circuit-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .4; }
+  .circuit-edge[data-active="true"] { opacity: 1; }
+  .conditional-edge { stroke: var(--blue); }
+  .unconditional-edge { stroke: var(--amber); }
+  .response-node { width: 82%; margin-inline: auto; border-color: #d1c7e8; background: #f8f5ff; }
+  .response-node > strong { color: var(--violet); }
+  .response-readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 3px 0 0; }
   dt { color: var(--muted); font-size: .82rem; }
   dd { margin: 2px 0 0; font-weight: 680; font-size: .95rem; font-variant-numeric: tabular-nums; }
-  .status { min-height: 3em; margin: 0 0 9px; color: var(--muted); font-size: .86rem; }
+  .motor-link { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; color: var(--muted); }
+  .motor-link svg { width: 14px; height: 26px; }
+  .motor-link[data-active="true"] { color: #065f5b; font-weight: 650; }
+  .motor-node { width: 82%; margin-inline: auto; }
+  .motor-node[data-active="true"] { border-color: #44847e; background: #e9f6f4; }
+  .motor-readout { display: flex; justify-content: center; gap: 6px 12px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+  .motor-readout .sensor-source { display: inline; }
+  .status { margin: 0 0 9px; color: var(--muted); font-size: .86rem; }
   figure { margin: 0; }
   figcaption { font-weight: 650; font-size: .94rem; }
   figcaption span { margin-left: 5px; color: var(--muted); font-size: .82rem; font-weight: 500; }
-  #probe-plot { display: block; width: 100%; height: 162px; background: #fbfdff; border-radius: 6px; }
+  #probe-plot { display: block; width: 100%; height: 162px; margin-top: 4px; background: #fbfdff; border-radius: 6px; }
   #probe-plot text { fill: var(--muted); font-size: 12px; }
   .axis { fill: none; stroke: #8fa5b8; }
   .grid { stroke: #dce7ef; }
@@ -55,13 +85,16 @@
   .voltage { fill: none; stroke: var(--violet); stroke-width: 1.6; stroke-linejoin: round; }
   .spike { stroke: var(--violet); stroke-width: 1.2; }
   .cursor { stroke: #3f556a; }
+  @media (min-width: 690px) {
+    .model-panels { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); }
+    figcaption span { display: block; margin: 0; }
+  }
   @media (max-width: 500px) {
     main { padding: 10px; }
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .scene text { font-size: 22px; }
     .controls { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .buttons button { flex: 1; }
-    .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     figcaption span { display: block; margin: 0; }
   }
 </style>
@@ -116,22 +149,70 @@
     <div class="control-label"><label for="pairings">Training pairs</label><output id="pair-count" for="pairings" aria-live="off">12</output></div>
     <input id="pairings" type="range" min="1" max="12" step="1" value="12">
   </div>
-  <dl class="readings">
-    <div><dt>Light connection</dt><dd id="weight-value">0.050</dd></div>
-    <div><dt>Probe current</dt><dd id="current-value">60.00 pA</dd></div>
-    <div><dt>Response spikes</dt><dd id="spike-count">0</dd></div>
-    <div><dt>Position change</dt><dd id="position-value">0.00 m</dd></div>
-  </dl>
-  <p class="status"><span id="trial-description"></span> <strong id="motion-state" role="status"></strong></p>
-  <figure>
-    <figcaption>Response neuron <span>500 ms probe · dashed line at −50 mV · purple ticks mark spikes</span></figcaption>
-    <svg id="probe-plot" role="img" aria-label="LIF voltage in millivolts with a separate spike raster over 500 milliseconds"></svg>
-  </figure>
+  <p class="status" id="trial-description"></p>
+  <div class="model-panels">
+    <figure aria-labelledby="circuit-title">
+      <figcaption id="circuit-title">Neural network architecture</figcaption>
+      <div class="circuit">
+        <div class="input-lanes">
+          <div id="visual-pathway" class="circuit-lane" data-active="true">
+            <div class="network-node">
+              <span class="sensor-source">Camera detects light</span>
+              <strong>Visual sensory neuron</strong>
+              <span id="visual-cue" class="cue-value">CS x = 1</span>
+            </div>
+            <div class="synapse">
+              <strong>Conditional pathway</strong>
+              <span>Plastic w<sub>CS</sub> = <b id="weight-value">0.050</b></span>
+            </div>
+          </div>
+          <div id="vibration-pathway" class="circuit-lane vibration-lane" data-active="false">
+            <div class="network-node">
+              <span class="sensor-source">IMU detects vibration</span>
+              <strong>Vibration sensory neuron</strong>
+              <span id="vibration-cue" class="cue-value">US u = 0</span>
+            </div>
+            <div class="synapse">
+              <strong>Unconditional pathway</strong>
+              <span>Fixed w<sub>US</sub> = <b id="unconditional-weight">1.000</b></span>
+            </div>
+          </div>
+        </div>
+        <svg class="circuit-edges" viewBox="0 0 1000 27" preserveAspectRatio="none" aria-hidden="true">
+          <path id="conditional-edge" class="circuit-edge conditional-edge" data-active="true" d="M245 1V5 Q245 10 280 10H410Q440 10 440 16V24 M428 19L440 24L452 19" vector-effect="non-scaling-stroke"/>
+          <path id="unconditional-edge" class="circuit-edge unconditional-edge" data-active="false" d="M755 1V5 Q755 10 720 10H590Q560 10 560 16V24 M548 19L560 24L572 19" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="network-node response-node">
+          <strong>LIF response neuron</strong>
+          <dl class="response-readings">
+            <div><dt>Probe current</dt><dd id="current-value">60.00 pA</dd></div>
+            <div><dt>Response spikes</dt><dd id="spike-count">0</dd></div>
+          </dl>
+        </div>
+        <div id="motor-link" class="motor-link" data-active="false">
+          <svg viewBox="0 0 14 26" aria-hidden="true"><path d="M7 1V23 M3 19l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+          <span>≥3 spikes in 500 ms</span>
+        </div>
+        <div class="network-node motor-node" id="motor-controller" data-active="false">
+          <strong>Motor controller</strong>
+          <div class="motor-readout">
+            <span id="motion-state" role="status">Measuring response</span>
+            <span><span class="sensor-source">Position change</span> <b id="position-value">0.00 m</b></span>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>LIF voltage and spikes <span>500 ms probe · dashed line at −50 mV</span></figcaption>
+      <svg id="probe-plot" role="img" aria-label="LIF voltage in millivolts with a separate purple spike raster over 500 milliseconds"></svg>
+    </figure>
+  </div>
 </main>
 <script src="border-cell-model.js"></script>
 <script>
   const lif = BorderCellModel;
   const initialWeight = 0.05;
+  const usWeight = 1;
   const learningRate = 0.1;
   const probeS = 0.5;
   const timestepS = 0.0001;
@@ -152,14 +233,14 @@
     for (let n = 0; n < pairings; n++) {
       weightBeforeLastPair = weight;
       const cs = 1, us = 1;
-      const post = Number(weight * cs + us > 0.5);
+      const post = Number(weight * cs + usWeight * us > 0.5);
       weight += learningRate * cs * post * (1 - weight);
     }
     return {weightBeforeLastPair, trainedWeight: weight};
   }
 
   function simulateProbe(weight, cs, us) {
-    const currentPa = 50 + 200 * (weight * cs + us);
+    const currentPa = 50 + 200 * (weight * cs + usWeight * us);
     const neuron = lif.newLIF();
     const voltage = [lif.RESET * 1000];
     const spikes = [];
@@ -178,7 +259,11 @@
   const plot = byId("probe-plot");
   const main = document.querySelector("main");
   const motion = byId("motion-state");
+  const conditionalEdge = byId("conditional-edge");
+  const unconditionalEdge = byId("unconditional-edge");
   const thresholdMv = lif.THRESHOLD * 1000;
+  byId("unconditional-weight").textContent = usWeight.toFixed(3);
+  unconditionalEdge.style.strokeWidth = 1.2 + 2.6 * usWeight;
   let selectedStep = 0;
   let timeS = 0;
   let frame = null;
@@ -238,14 +323,26 @@
     timeS = seconds;
     const duringProbe = timeS < probeS;
     const probeTime = Math.min(timeS, probeS);
+    const csActive = duringProbe && trial.cs === 1;
+    const usActive = duringProbe && trial.us === 1;
     const moving = trial.reverses && timeS >= probeS && timeS < trialDurationS;
+    const csWeight = duringProbe ? trial.startWeight : trial.endWeight;
     const position = trial.reverses ? reverseSpeedMps * Math.min(reverseS, Math.max(0, timeS - probeS)) : 0;
     byId("robot").setAttribute("transform", `translate(${457 + 690 * position} 0)`);
-    byId("light-cone").dataset.on = duringProbe && trial.cs === 1;
-    byId("light-face").dataset.on = duringProbe && trial.cs === 1;
-    byId("vibration-waves").dataset.on = duringProbe && trial.us === 1;
+    byId("light-cone").dataset.on = csActive;
+    byId("light-face").dataset.on = csActive;
+    byId("vibration-waves").dataset.on = usActive;
     byId("reverse-arrow").dataset.on = moving;
-    byId("weight-value").textContent = (duringProbe ? trial.startWeight : trial.endWeight).toFixed(3);
+    byId("visual-pathway").dataset.active = csActive;
+    conditionalEdge.dataset.active = csActive;
+    byId("vibration-pathway").dataset.active = usActive;
+    unconditionalEdge.dataset.active = usActive;
+    byId("visual-cue").textContent = "CS x = " + Number(csActive);
+    byId("vibration-cue").textContent = "US u = " + Number(usActive);
+    byId("weight-value").textContent = csWeight.toFixed(3);
+    conditionalEdge.style.strokeWidth = 1.2 + 2.6 * csWeight;
+    byId("motor-link").dataset.active = moving;
+    byId("motor-controller").dataset.active = moving;
     byId("current-value").textContent = trial.currentPa.toFixed(2) + " pA";
     byId("spike-count").textContent = trial.spikes.filter(t => t <= probeTime + 1e-9).length;
     const roundedPosition = position.toFixed(2);

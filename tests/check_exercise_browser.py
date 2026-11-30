@@ -238,6 +238,7 @@ def check_fear_conditioning(book, base):
     slider = lab.locator('#trial-time')
     slider.wait_for()
     child = next(frame for frame in book.frames if frame.url.endswith('/fear-conditioning-interactive.html'))
+    assert lab.locator('#circuit-title').inner_text() == 'Neural network architecture'
 
     def seek(t):
         slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
@@ -252,11 +253,19 @@ def check_fear_conditioning(book, base):
         (2, 'true', 'true', '390.38 pA', '42', '−0.20 m', '0.732'),
         (3, 'true', 'false', '196.34 pA', '16', '−0.20 m', '0.732'),
     )
+    initial_edge_width = lab.locator('#conditional-edge').evaluate('edge => parseFloat(getComputedStyle(edge).strokeWidth)')
     for step, light, vibration, current, spikes, position, weight in cases:
         lab.locator(f'button[data-step="{step}"]').click()
         start_x = robot_x()
         assert lab.locator('#light-face').get_attribute('data-on') == light
         assert lab.locator('#vibration-waves').get_attribute('data-on') == vibration
+        assert lab.locator('#visual-pathway').get_attribute('data-active') == light
+        assert lab.locator('#vibration-pathway').get_attribute('data-active') == vibration
+        assert lab.locator('#conditional-edge').get_attribute('data-active') == light
+        assert lab.locator('#unconditional-edge').get_attribute('data-active') == vibration
+        assert lab.locator('#visual-cue').inner_text() == f'CS x = {int(light == "true")}'
+        assert lab.locator('#vibration-cue').inner_text() == f'US u = {int(vibration == "true")}'
+        assert lab.locator('#unconditional-weight').inner_text() == '1.000'
         assert lab.locator('#current-value').inner_text() == current
         if step == 2:
             assert lab.locator('#weight-value').inner_text() == '0.702'
@@ -267,7 +276,9 @@ def check_fear_conditioning(book, base):
         assert lab.locator('#probe-plot line.spike').count() == int(spikes)
         assert lab.locator('#position-value').inner_text() == position
         assert lab.locator('#weight-value').inner_text() == weight
+        assert lab.locator('#motor-controller').get_attribute('data-active') == 'false'
         assert robot_x() == start_x if step == 0 else robot_x() < start_x
+    assert lab.locator('#conditional-edge').evaluate('edge => parseFloat(getComputedStyle(edge).strokeWidth)') > initial_edge_width
 
     lab.locator('button[data-step="2"]').click()
     pairs = lab.locator('#pairings')
@@ -285,6 +296,7 @@ def check_fear_conditioning(book, base):
 
     seek(1.1)
     assert lab.locator('#reverse-arrow').get_attribute('data-on') == 'true'
+    assert lab.locator('#motor-controller').get_attribute('data-active') == 'true'
     lab.locator('main').screenshot(path=str(OUT / 'fear-conditioning-desktop.png'))
     for width in (390, 320):
         book.set_viewport_size({'width': width, 'height': 844})

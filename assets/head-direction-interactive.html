@@ -30,6 +30,10 @@
   .circuit { max-width: 380px; }
   .circuit text { font-size: 14px; fill: var(--ink); }
   .circuit .wire-label { font-size: 12px; paint-order: stroke; stroke: white; stroke-width: 4px; }
+  .ring-key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0; padding: 0; list-style: none; font-size: .88rem; }
+  .ring-key li { font-weight: 650; }
+  .ring-key li::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: currentColor; vertical-align: .1em; }
+  .ring-key .hd { color: var(--blue); }
   .robot-data, .ring-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
   .readout { background: #eff5fa; padding: 5px 7px; font-size: .84rem; border-radius: 5px; }
   output { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -79,7 +83,6 @@
         </defs>
         <circle id="outer-wall" cx="150" cy="150" r="116" fill="#edf5fb" stroke="#597991" stroke-width="2.3"/>
         <path d="M34 150H266M150 34V266" stroke="#c9dbe9"/>
-        <circle id="loop-guide" cx="150" cy="150" r="66.7" fill="none" stroke="#b6cbdc" stroke-dasharray="3 4"/>
         <circle id="center-wall" cx="150" cy="150" r="29" fill="#d9e4eb" stroke="#668399" stroke-width="1.6"/>
         <text x="150" y="154">Wall</text>
         <text x="150" y="22">N · 90°</text>
@@ -112,7 +115,7 @@
         <button type="button" id="right">Turn right 90°</button>
         <button type="button" id="forward">Forward 0.25 m</button>
         <button type="button" id="reverse">Backward 0.25 m</button>
-        <button type="button" id="play">Play loop</button>
+        <button type="button" id="play">Explore maze</button>
         <button type="button" id="reset">Reset trial</button>
       </div>
       <p class="status" id="motion-status" role="status"></p>
@@ -131,8 +134,9 @@
         <div class="readout">Gyroscope <output id="gyro-rate">0.0°/s</output></div>
         <div class="readout">Heading error <output id="heading-error">0.0°</output></div>
       </div>
-      <svg id="population" class="circuit" viewBox="0 0 360 310" role="img" aria-labelledby="ring-title">
-        <title id="ring-title">Recurrent head-direction ring coupled to counterclockwise and clockwise rotation rings. Each rotation ring combines the head-direction activity with its signed angular-speed input and sends shifted activity back.</title>
+      <svg id="population" class="circuit" viewBox="0 0 360 283" role="img" aria-labelledby="ring-title ring-description">
+        <title id="ring-title">Three concentric head-direction rings</title>
+        <desc id="ring-description">The outer ring represents head direction. The middle ring shifts its activity counterclockwise, and the inner ring shifts it clockwise. All three share the same preferred headings. The drawn arrows show feedback from the 180 degree sites.</desc>
         <defs>
           <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1L8 4L0 7Z" fill="#185f9d"/>
@@ -143,34 +147,35 @@
           <marker id="arrow-cw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1L8 4L0 7Z" fill="#9b4e16"/>
           </marker>
+          <marker id="arrow-cue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#743ea6"/>
+          </marker>
         </defs>
-        <g fill="none" stroke-width="1.8">
-          <path d="M144 132Q128 149 113 182" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
-          <path d="M98 177Q99 133 128 115" stroke="#13746b" marker-end="url(#arrow-ccw)"/>
-          <path d="M216 132Q232 149 247 182" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
-          <path d="M262 177Q261 133 232 115" stroke="#9b4e16" marker-end="url(#arrow-cw)"/>
-          <path id="cue-input" d="M299 76H242" stroke="#743ea6" stroke-dasharray="4 3" opacity=".3"/>
-          <path d="M197 22Q223 4 237 36Q245 53 232 61" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+        <circle id="hd-ring" cx="180" cy="153" r="101" fill="#f1f7fc" stroke="#7fa4c3" stroke-width="1.4"/>
+        <circle id="ccw-ring" cx="180" cy="153" r="73" fill="#f2fbfa" stroke="#78b6ab" stroke-width="1.4"/>
+        <circle id="cw-ring" cx="180" cy="153" r="45" fill="#fcf5ef" stroke="#c7966e" stroke-width="1.4"/>
+        <path d="M80 153H280M180 53V253" fill="none" stroke="#a6b8c7" stroke-width=".8" stroke-dasharray="3 4"/>
+        <g fill="none" stroke-width="2">
+          <path d="M83 154H104M82 149H131" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path d="M108 158C112 199 137 240 176 252" stroke="#13746b" marker-end="url(#arrow-ccw)"/>
+          <path d="M136 149C139 110 149 72 176 54" stroke="#9b4e16" marker-end="url(#arrow-cw)"/>
+          <path d="M215 59Q244 31 264 91" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path id="cue-input" d="M315 85L274 105" stroke="#743ea6" stroke-dasharray="4 3" marker-end="url(#arrow-cue)" opacity=".45"/>
         </g>
-        <text class="wire-label" x="69" y="145">CCW shift</text>
-        <text class="wire-label" x="291" y="145">CW shift</text>
-        <text class="wire-label" x="148" y="165">HD</text>
-        <text class="wire-label" x="212" y="165">HD</text>
-        <text class="wire-label" x="306" y="68">Landmark</text>
-        <text class="wire-label" x="257" y="24">Recurrence</text>
-        <circle cx="180" cy="80" r="57" fill="#f1f7fc" stroke="#b7cddd"/>
-        <circle cx="91" cy="223" r="44" fill="#f2fbfa" stroke="#a7d0c7"/>
-        <circle cx="269" cy="223" r="44" fill="#fcf5ef" stroke="#e3c6af"/>
         <g id="hd-cells"></g><g id="ccw-cells"></g><g id="cw-cells"></g>
-        <text x="180" y="76">Head direction</text>
-        <text x="91" y="219">CCW</text><text x="91" y="237">rotation</text>
-        <text x="269" y="219">CW</text><text x="269" y="237">rotation</text>
-        <path d="M91 296V272" stroke="#13746b" stroke-width="1.8" marker-end="url(#arrow-ccw)"/>
-        <path d="M269 296V272" stroke="#9b4e16" stroke-width="1.8" marker-end="url(#arrow-cw)"/>
-        <text class="wire-label" x="91" y="307">Positive gyro</text>
-        <text class="wire-label" x="269" y="307">Negative gyro</text>
+        <text x="180" y="37">90°</text>
+        <text x="300" y="158">0°</text>
+        <text x="55" y="158">180°</text>
+        <text x="180" y="275">−90°</text>
+        <text class="wire-label" x="111" y="87">CW −90°</text>
+        <text class="wire-label" x="107" y="225">CCW +90°</text>
+        <text class="wire-label" x="249" y="35">Recurrence</text>
+        <text class="wire-label" x="314" y="76">Landmark</text>
       </svg>
-      <p class="note">Each ring has 36 preferred headings. Larger, darker dots show higher current activity.</p>
+      <ul class="ring-key" aria-label="Ring labels">
+        <li class="hd">Outer HD</li><li class="ccw">Middle CCW</li><li class="cw">Inner CW</li>
+      </ul>
+      <p class="note">Larger, darker dots show higher activity. Positive gyro drives CCW and negative gyro drives CW. Rotation arrows show feedback for the 180° sites.</p>
       <div class="sensors">
         <label class="control"><input id="cue-enabled" type="checkbox"> Visual landmark</label>
         <label class="control" for="gyro-bias">Gyro bias <output id="bias-value" for="gyro-bias">0°/s</output></label>
@@ -196,7 +201,7 @@
   const deg = Math.PI / 180;
   const centerWallRadius = 0.5;
   const robotRadius = 0.20;
-  const loopRadius = 1.15;
+  const startingY = -1.15;
   const stepDistance = 0.25;
   const pixelsPerMeter = 58;
   const landmarkX = 119 / pixelsPerMeter;
@@ -210,8 +215,12 @@
   const spikePanel = byId("spike-panel");
   const raster = byId("raster");
   const ink = ["#185f9d", "#13746b", "#9b4e16"];
-  const dots = [[180, 80, 57, "hd"], [91, 223, 44, "ccw"], [269, 223, 44, "cw"]].map(
-    ([x, y, radius, group], index) => headings.map((angle, i) => {
+  const dots = ["hd", "ccw", "cw"].map((group, index) => {
+    const outline = byId(group + "-ring");
+    const x = outline.cx.baseVal.value;
+    const y = outline.cy.baseVal.value;
+    const radius = outline.r.baseVal.value;
+    return headings.map((angle, i) => {
       const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       node.setAttribute("class", group + "-cell");
       node.setAttribute("cx", x + radius * Math.cos(angle));
@@ -220,8 +229,8 @@
       node.setAttribute("data-preferred", i * 10);
       byId(group + "-cells").append(node);
       return node;
-    })
-  );
+    });
+  });
 
   const network = {rate: createRing("rate"), lif: createRing("lif")};
   const trail = [];
@@ -229,8 +238,7 @@
   let mode = "rate";
   let motion = null;
   let pose;
-  let loopAngle = 0;
-  let onLoop = true;
+  let pausedExploration = null;
   let lastGyro = 0;
 
   function signedFixed(value, precision) {
@@ -259,31 +267,25 @@
 
   function updateRobot() {
     if (!motion) return 0;
-    if (motion.type === "loop") {
-      const speed = 2 * Math.PI / 11;
-      loopAngle = wrap(loopAngle + speed * dt);
-      pose = {x: loopRadius * Math.sin(loopAngle), y: -loopRadius * Math.cos(loopAngle), yaw: loopAngle};
-      return speed;
-    }
     if (motion.type === "turn") {
-      const change = Math.sign(motion.remaining) * Math.min(Math.abs(motion.remaining), 30 * deg * dt);
+      const change = Math.sign(motion.remaining) * Math.min(Math.abs(motion.remaining), motion.speed * dt);
       pose.yaw = wrap(pose.yaw + change);
       motion.remaining -= change;
-      if (Math.abs(motion.remaining) <= 1e-10) finishMotion("Turn complete.");
+      if (Math.abs(motion.remaining) <= 1e-10) completeMotion();
       return change / dt;
     }
-    const distance = Math.min(motion.remaining, dt);
+    const distance = Math.min(motion.remaining, motion.speed * dt);
     pose.x += distance * motion.dx;
     pose.y += distance * motion.dy;
     motion.remaining -= distance;
-    if (motion.remaining <= 1e-10) finishMotion(motion.wall ? "Wall reached." : "Step complete.");
+    if (motion.remaining <= 1e-10) completeMotion();
     return 0;
   }
 
-  function finishMotion(message) {
+  function completeMotion() {
+    const onComplete = motion.onComplete;
     motion = null;
-    status.textContent = message;
-    play.textContent = onLoop ? "Resume loop" : "Play loop";
+    onComplete();
   }
 
   function recordSpike(time, group, heading, copy) {
@@ -360,7 +362,7 @@
       const rates = network[mode].rates[group];
       for (const [i, cell] of cells.entries()) {
         const activity = Math.min(1, rates[i] / 35);
-        cell.setAttribute("r", 1.7 + 3.5 * activity);
+        cell.setAttribute("r", 1.6 + 2.15 * activity);
         cell.setAttribute("fill-opacity", .2 + .8 * activity);
         cell.dataset.rate = rates[i].toFixed(3);
       }
@@ -370,46 +372,89 @@
 
   function resetTrial() {
     motion = null;
-    pose = {x: 0, y: -loopRadius, yaw: 0};
-    loopAngle = 0;
-    onLoop = true;
+    pose = {x: 0, y: startingY, yaw: 0};
     lastGyro = 0;
     trail.length = 0;
     spikes.length = 0;
     network.rate.reset();
     network.lif.reset();
-    play.textContent = "Play loop";
+    clearExploration();
     status.textContent = "";
     draw();
   }
 
+  function clearExploration() {
+    pausedExploration = null;
+    play.textContent = "Explore maze";
+  }
+
+  function startTurn(delta, speed, onComplete, autonomous = false) {
+    motion = {type: "turn", remaining: delta, speed, onComplete, autonomous};
+    slider.value = Math.round(wrap(pose.yaw + delta) / deg);
+  }
+
   function requestTurn(delta) {
-    onLoop = false;
-    play.textContent = "Play loop";
+    clearExploration();
     if (Math.abs(delta) <= 1e-10) {
-      finishMotion("");
+      motion = null;
+      status.textContent = "";
       return;
     }
-    motion = {type: "turn", remaining: delta};
-    slider.value = Math.round(wrap(pose.yaw + delta) / deg);
+    startTurn(delta, 30 * deg, () => { status.textContent = "Turn complete."; });
     status.textContent = delta > 0 ? "Turning counterclockwise." : "Turning clockwise.";
   }
 
-  function moveStep(direction) {
-    onLoop = false;
-    play.textContent = "Play loop";
-    const dx = direction * Math.cos(pose.yaw);
-    const dy = direction * Math.sin(pose.yaw);
-    const along = pose.x * dx + pose.y * dy;
-    const radiusSquared = pose.x ** 2 + pose.y ** 2;
+  function wallClearance(x, y, dx, dy) {
+    const along = x * dx + y * dy;
+    const radiusSquared = x ** 2 + y ** 2;
     const outerLimit = outerRadius - robotRadius;
     const innerLimit = centerWallRadius + robotRadius;
     const toOuter = -along + Math.sqrt(Math.max(0, along ** 2 + outerLimit ** 2 - radiusSquared));
     const innerDiscriminant = along ** 2 + innerLimit ** 2 - radiusSquared;
     const toInner = along < 0 && innerDiscriminant > 0 ? -along - Math.sqrt(innerDiscriminant) : Infinity;
-    const distance = Math.max(0, Math.min(stepDistance, toOuter, toInner));
-    motion = {type: "translation", dx, dy, remaining: distance, wall: distance < stepDistance - 1e-6};
+    return Math.max(0, Math.min(toOuter, toInner));
+  }
+
+  function startTranslation(dx, dy, distance, speed, onComplete, autonomous = false) {
+    motion = {type: "translation", dx, dy, remaining: distance, speed, onComplete, autonomous};
+  }
+
+  function moveStep(direction) {
+    clearExploration();
+    const dx = direction * Math.cos(pose.yaw);
+    const dy = direction * Math.sin(pose.yaw);
+    const distance = Math.min(stepDistance, wallClearance(pose.x, pose.y, dx, dy));
+    startTranslation(dx, dy, distance, 1, () => {
+      status.textContent = distance < stepDistance - 1e-6 ? "Wall reached." : "Step complete.";
+    });
     status.textContent = direction > 0 ? "Driving forward." : "Reversing.";
+  }
+
+  function planExplorationLeg({x, y, yaw}, random = Math.random) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const heading = wrap(yaw + (2 * random() - 1) * 105 * deg);
+      const distance = 0.36 + 0.50 * random();
+      if (wallClearance(x, y, Math.cos(heading), Math.sin(heading)) >= distance + 0.06) {
+        return {heading, distance};
+      }
+    }
+    // A radial move away from the closer wall always has room in this arena.
+    const radial = Math.atan2(y, x);
+    const middleRadius = (outerRadius + centerWallRadius) / 2;
+    const heading = Math.hypot(x, y) > middleRadius ? wrap(radial + Math.PI) : radial;
+    return {heading, distance: 0.45};
+  }
+
+  function startExplorationLeg() {
+    const {heading, distance} = planExplorationLeg(pose);
+    const turnSpeed = (40 + 12 * Math.random()) * deg;
+    const travelSpeed = 0.45 + 0.17 * Math.random();
+    startTurn(wrap(heading - pose.yaw), turnSpeed, () => {
+      const dx = Math.cos(pose.yaw);
+      const dy = Math.sin(pose.yaw);
+      const clearance = wallClearance(pose.x, pose.y, dx, dy);
+      startTranslation(dx, dy, Math.min(distance, clearance), travelSpeed, startExplorationLeg, true);
+    }, true);
   }
 
   document.querySelectorAll('input[name="model"]').forEach(input => input.addEventListener("change", () => {
@@ -428,14 +473,22 @@
     resetTrial();
   });
   play.addEventListener("click", () => {
-    if (motion?.type === "loop") {
-      finishMotion("Loop paused.");
+    if (motion?.autonomous) {
+      pausedExploration = motion;
+      motion = null;
+      play.textContent = "Resume exploration";
+      status.textContent = "Exploration paused.";
       return;
     }
-    if (!onLoop) resetTrial();
-    motion = {type: "loop"};
-    status.textContent = "Driving counterclockwise around the center wall.";
-    play.textContent = "Pause loop";
+    if (pausedExploration) {
+      motion = pausedExploration;
+      pausedExploration = null;
+      if (motion.type === "turn") slider.value = Math.round(wrap(pose.yaw + motion.remaining) / deg);
+    } else {
+      startExplorationLeg();
+    }
+    status.textContent = "Exploring the maze.";
+    play.textContent = "Pause exploration";
   });
 
   resetTrial();

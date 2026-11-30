@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head-direction cells in a round maze</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #18334a;
+    --muted: #456176;
+    --line: #cedde8;
+    --blue: #185f9d;
+    --teal: #13746b;
+    color: var(--ink);
+    font: 16px/1.45 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; }
+  main { max-width: 860px; margin: auto; padding: 14px; }
+  .panels { display: grid; gap: 16px; }
+  figure { margin: 0; }
+  figcaption, h2 { margin: 0 0 6px; font-size: 1rem; font-weight: 680; }
+  .panel { min-width: 0; }
+  .map, .ring { display: block; width: 100%; max-width: 390px; margin: auto; height: auto; }
+  .map { border: 1px solid var(--line); border-radius: 9px; background: #f6fafd; }
+  svg text { font-family: system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+  .directions { font-size: 12px; font-weight: 600; }
+  .map .island-label { font-size: 10px; }
+  .pose { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 6px 0; color: var(--muted); font-size: .88rem; }
+  .pose output, .signal output { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .heading-control { font-weight: 650; font-size: .9rem; }
+  input[type="range"] { display: block; width: 100%; min-height: 32px; margin: 2px 0 6px; accent-color: var(--blue); }
+  .buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  button { min-height: 44px; padding: 7px 8px; border: 1px solid #abc1d4; border-radius: 7px; color: var(--ink); background: #fff; font: 650 .89rem/1.2 system-ui, sans-serif; cursor: pointer; }
+  button:hover { background: #edf5fb; }
+  #play { color: #fff; background: var(--blue); border-color: var(--blue); }
+  :focus-visible { outline: 3px solid #9b4e16; outline-offset: 2px; }
+  .position-note { min-height: 1.35em; margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
+  .architecture { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fbfdff; }
+  .signal { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; padding: 6px 8px; border: 1px solid #dae6ef; border-radius: 6px; background: #eef5fb; font-size: .88rem; }
+  .flow-arrow { display: block; width: 14px; height: 17px; margin: 2px auto; color: #6e8aa1; }
+  .ring-caption, .rate-legend { margin: 0; text-align: center; }
+  .ring-caption { font-size: .89rem; font-weight: 650; }
+  .rate-legend { color: var(--muted); font-size: .81rem; }
+  .ring text { font-size: 11px; }
+  .ring .spoke { stroke: #9db4c8; stroke-width: .9; }
+  .ring .hd-cell { stroke: #185f9d; stroke-width: 1.2; }
+  .ring .hd-cell[data-peak="true"] { stroke: #173f5f; stroke-width: 2.4; }
+  #peak-rate { display: block; color: var(--teal); font-weight: 680; }
+  @media (min-width: 590px) {
+    .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main aria-label="Round maze and head-direction cells">
+  <div class="panels">
+    <section class="panel">
+      <figure>
+        <figcaption>Round maze</figcaption>
+        <svg class="map" viewBox="0 0 300 300" role="img" aria-labelledby="maze-title">
+          <title id="maze-title">Top view of a robot in a circular maze with a central wall. East is right and north is up.</title>
+          <circle id="outer-wall" cx="150" cy="150" r="116" fill="#edf5fb" stroke="#597991" stroke-width="2.3"/>
+          <path d="M34 150H266M150 34V266" stroke="#c9dbe9" stroke-width="1"/>
+          <circle id="loop-guide" cx="150" cy="150" r="66.7" fill="none" stroke="#b6cbdc" stroke-width="1.1" stroke-dasharray="3 4"/>
+          <circle id="center-wall" cx="150" cy="150" r="29" fill="#d9e4eb" stroke="#668399" stroke-width="1.6"/>
+          <text class="island-label" x="150" y="147">Center</text>
+          <text class="island-label" x="150" y="160">wall</text>
+          <g class="directions">
+            <text x="150" y="22">N · 90°</text>
+            <text x="282" y="147">E</text><text x="282" y="162">0°</text>
+            <text x="17" y="147">W</text><text x="17" y="162">180°</text>
+            <text x="150" y="287">S · −90°</text>
+          </g>
+          <polyline id="trail" fill="none" stroke="#168279" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="robot" transform="translate(150 216.7)">
+            <rect x="-8" y="-8" width="13" height="3" rx="1.4" fill="#243d54"/>
+            <rect x="-8" y="5" width="13" height="3" rx="1.4" fill="#243d54"/>
+            <path d="M-9 -5H4L10 0L4 5H-9Z" fill="#267aaf" stroke="#163f60" stroke-width="1.1"/>
+            <path d="M10 0H25M20 -4l5 4l-5 4" fill="none" stroke="#185f9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="pose">
+        <label class="heading-control" for="yaw-control">Turn in place <output id="pose-yaw" for="yaw-control" aria-live="off">0.0°</output></label>
+        <span id="position">x 0.00 m, y −1.15 m</span>
+      </div>
+      <input id="yaw-control" type="range" min="-180" max="180" step="1" value="0">
+      <div class="buttons">
+        <button type="button" id="forward">Forward 0.25 m</button>
+        <button type="button" id="reverse">Backward 0.25 m</button>
+        <button type="button" id="play">Play loop</button>
+        <button type="button" id="reset">Reset pose</button>
+      </div>
+      <p class="position-note" id="motion-status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">Head-direction architecture</h2>
+      <div class="architecture">
+        <div class="signal"><span>Robot yaw θ</span><output id="input-yaw" aria-live="off">0.0°</output></div>
+        <svg class="flow-arrow" viewBox="0 0 14 17" aria-hidden="true"><path d="M7 1V15M3 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <figure>
+          <figcaption class="ring-caption">12 head-direction neurons</figcaption>
+          <svg id="population" class="ring" viewBox="0 0 300 268" role="img" aria-labelledby="ring-title">
+            <title id="ring-title">Yaw feeds 12 neurons drawn by their preferred headings. Larger, darker circles have higher firing rates.</title>
+            <circle cx="150" cy="134" r="95" fill="#f2f7fc" stroke="#b7cddd" stroke-dasharray="3 4"/>
+            <g id="spokes"></g>
+            <g id="hd-cells"></g>
+            <g id="heading-arrow">
+              <path d="M150 134H216M210 130l6 4l-6 4" fill="none" stroke="#185f9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <circle cx="150" cy="134" r="4.2" fill="#185f9d"/>
+          </svg>
+          <p class="rate-legend">Circle size and color show firing rate. <output id="peak-rate" aria-live="off">0° cell · 21.00 Hz</output></p>
+        </figure>
+        <svg class="flow-arrow" viewBox="0 0 14 17" aria-hidden="true"><path d="M7 1V15M3 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="signal"><span>Population-vector estimate</span><output id="decoded-yaw" aria-live="off">0.0°</output></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="border-cell-model.js"></script>
+<script>
+  const {R: outerRadius, wrap} = BorderCellModel;
+  const centerWallRadius = 0.5;
+  const robotRadius = 0.20;
+  const loopRadius = 1.15;
+  const stepDistance = 0.25;
+  const pixelsPerMeter = 58;
+  const degreesPerRadian = 180 / Math.PI;
+  const baselineHz = 2;
+  const peakIncrementHz = 19;
+  const concentration = 5;
+  const byId = id => document.getElementById(id);
+  const slider = byId("yaw-control");
+  const play = byId("play");
+  const status = byId("motion-status");
+  const main = document.querySelector("main");
+  const trail = [];
+  let pose = {x: 0, y: -loopRadius, yaw: 0};
+  let frameId = null;
+  let onLoop = true;
+  let loopPlaying = false;
+  let loopAngle = 0;
+
+  function svgNode(tag, attributes) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  function degreesLabel(angle, precision = 0) {
+    const value = Number((angle * degreesPerRadian).toFixed(precision));
+    return value.toFixed(precision).replace("-", "−") + "°";
+  }
+
+  const cells = Array.from({length: 12}, (_, index) => {
+    const preferred = wrap(index * Math.PI / 6);
+    const cx = Math.cos(preferred);
+    const cy = Math.sin(preferred);
+    const x = 150 + 95 * cx;
+    const y = 134 - 95 * cy;
+    const spoke = svgNode("line", {class: "spoke", x1: 150, y1: 134, x2: x, y2: y});
+    byId("spokes").append(spoke);
+    const dot = svgNode("circle", {class: "hd-cell", cx: x, cy: y, fill: "#267eb9", "data-preferred": Math.round(preferred * degreesPerRadian)});
+    const title = svgNode("title", {});
+    dot.append(title);
+    const label = svgNode("text", {x: 150 + 118 * cx, y: 138 - 118 * cy});
+    label.textContent = degreesLabel(preferred);
+    byId("hd-cells").append(dot, label);
+    return {preferred, cx, cy, dot, title, rate: 0};
+  });
+
+  function updatePopulation(yaw) {
+    let decodedX = 0, decodedY = 0;
+    let peak = cells[0];
+    for (const cell of cells) {
+      const activity = Math.exp(concentration * (Math.cos(yaw - cell.preferred) - 1));
+      const excess = peakIncrementHz * activity;
+      cell.rate = baselineHz + excess;
+      decodedX += excess * cell.cx;
+      decodedY += excess * cell.cy;
+      cell.dot.setAttribute("r", 5.5 + 5.5 * activity);
+      cell.dot.setAttribute("fill-opacity", 0.15 + 0.85 * activity);
+      cell.dot.dataset.rate = cell.rate.toFixed(6);
+      cell.title.textContent = degreesLabel(cell.preferred) + " preference · " + cell.rate.toFixed(2) + " Hz";
+      if (cell.rate > peak.rate) peak = cell;
+    }
+    for (const cell of cells) cell.dot.dataset.peak = cell === peak;
+    byId("heading-arrow").setAttribute("transform", `rotate(${-yaw * degreesPerRadian} 150 134)`);
+    byId("input-yaw").textContent = degreesLabel(yaw, 1);
+    byId("peak-rate").textContent = degreesLabel(peak.preferred) + " cell · " + peak.rate.toFixed(2) + " Hz";
+    byId("decoded-yaw").textContent = degreesLabel(Math.atan2(decodedY, decodedX), 1);
+  }
+
+  function drawPose() {
+    const screenX = 150 + pixelsPerMeter * pose.x;
+    const screenY = 150 - pixelsPerMeter * pose.y;
+    const last = trail.at(-1);
+    if (!last || Math.hypot(screenX - last[0], screenY - last[1]) >= 2) {
+      trail.push([screenX, screenY]);
+      if (trail.length > 250) trail.shift();
+      byId("trail").setAttribute("points", trail.map(point => point.join(",")).join(" "));
+    }
+    byId("robot").setAttribute("transform", `translate(${screenX} ${screenY}) rotate(${-pose.yaw * degreesPerRadian})`);
+    slider.value = Math.round(pose.yaw * degreesPerRadian);
+    byId("pose-yaw").textContent = degreesLabel(pose.yaw, 1);
+    byId("position").textContent = `x ${pose.x.toFixed(2)} m, y ${pose.y.toFixed(2)} m`.replaceAll("-", "−");
+    updatePopulation(pose.yaw);
+  }
+
+  function stopAnimation() {
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+  }
+
+  function animate(update) {
+    stopAnimation();
+    let start;
+    function frame(now) {
+      start ??= now;
+      frameId = update((now - start) / 1000) ? requestAnimationFrame(frame) : null;
+    }
+    frameId = requestAnimationFrame(frame);
+  }
+
+  function drawLoop() {
+    pose = {x: loopRadius * Math.sin(loopAngle), y: -loopRadius * Math.cos(loopAngle), yaw: wrap(loopAngle)};
+    drawPose();
+  }
+
+  function resetPose() {
+    stopAnimation();
+    loopPlaying = false;
+    onLoop = true;
+    loopAngle = 0;
+    trail.length = 0;
+    play.textContent = "Play loop";
+    status.textContent = "";
+    drawLoop();
+  }
+
+  function beginManually() {
+    stopAnimation();
+    onLoop = false;
+    loopPlaying = false;
+    play.textContent = "Play loop";
+    status.textContent = "";
+  }
+
+  function moveStep(direction) {
+    beginManually();
+    const start = pose;
+    const dx = direction * Math.cos(start.yaw);
+    const dy = direction * Math.sin(start.yaw);
+    const along = start.x * dx + start.y * dy;
+    const radiusSquared = start.x ** 2 + start.y ** 2;
+    const outerLimit = outerRadius - robotRadius;
+    const innerLimit = centerWallRadius + robotRadius;
+    const toOuter = -along + Math.sqrt(Math.max(0, along ** 2 + outerLimit ** 2 - radiusSquared));
+    const innerDiscriminant = along ** 2 + innerLimit ** 2 - radiusSquared;
+    const toInner = along < 0 && innerDiscriminant > 0 ? -along - Math.sqrt(innerDiscriminant) : Infinity;
+    const distance = Math.max(0, Math.min(stepDistance, toOuter, toInner));
+    animate(elapsed => {
+      const fraction = Math.min(1, elapsed / 0.24);
+      pose = {x: start.x + dx * distance * fraction, y: start.y + dy * distance * fraction, yaw: start.yaw};
+      drawPose();
+      if (fraction === 1 && distance < stepDistance - 1e-6) status.textContent = "Wall reached.";
+      return fraction < 1;
+    });
+  }
+
+  play.addEventListener("click", () => {
+    if (loopPlaying) {
+      stopAnimation();
+      loopPlaying = false;
+      play.textContent = "Resume loop";
+      return;
+    }
+    if (!onLoop) resetPose();
+    loopPlaying = true;
+    play.textContent = "Pause loop";
+    const startAngle = loopAngle;
+    animate(elapsed => {
+      loopAngle = (startAngle + elapsed * 2 * Math.PI / 11) % (2 * Math.PI);
+      drawLoop();
+      return true;
+    });
+  });
+  slider.addEventListener("input", () => {
+    beginManually();
+    pose = {...pose, yaw: slider.valueAsNumber / degreesPerRadian};
+    drawPose();
+  });
+  byId("forward").addEventListener("click", () => moveStep(1));
+  byId("reverse").addEventListener("click", () => moveStep(-1));
+  byId("reset").addEventListener("click", resetPose);
+
+  byId("outer-wall").setAttribute("r", outerRadius * pixelsPerMeter);
+  byId("center-wall").setAttribute("r", centerWallRadius * pixelsPerMeter);
+  byId("loop-guide").setAttribute("r", loopRadius * pixelsPerMeter);
+  resetPose();
+  new ResizeObserver(() => {
+    const embed = window.frameElement?.closest(".head-direction-playground");
+    if (embed) window.frameElement.parentElement.style.height = Math.ceil(main.getBoundingClientRect().height + 2) + "px";
+  }).observe(main);
+</script>
+</body>
+</html>

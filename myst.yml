@@ -15,6 +15,7 @@ project:
   - assets/lidar-wall-interactive.html
   - assets/vibration-bumps-interactive.html
   - assets/fear-conditioning-interactive.html
+  - assets/head-direction-interactive.html
   - assets/lif-interactive.html
   - assets/grid-place-interactive.html
   - assets/visual-ensemble-model.js

@@ -359,7 +359,7 @@ $\theta$ and preferred angle $\theta_i$ are in radians, $A_i$ is the peak increm
 
 For a robot, define body yaw, camera/LiDAR mounting angle, and velocity direction separately. A ring-attractor implementation adds recurrent dynamics that maintain and update an angular population state; the tuning curve alone does not create that memory.
 
-Estimate a preferred yaw from unevenly sampled headings in [Lab 8 — Head-Direction Cells](../notebooks/head_direction_cells.ipynb).
+Drive a robot in a circular maze and inspect its directional population in [Lab 8 — Head-Direction Cells](../notebooks/head_direction_cells.ipynb#lab-8-round-maze). The notebook also estimates preferred yaw from unevenly sampled headings.
 
 (border-cell-models)=
 

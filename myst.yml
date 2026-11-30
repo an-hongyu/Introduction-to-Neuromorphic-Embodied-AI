@@ -13,6 +13,7 @@ project:
   static_files:
   - assets/lidar-lecture-media.html
   - assets/lidar-wall-interactive.html
+  - assets/vibration-bumps-interactive.html
   - assets/lif-interactive.html
   - assets/grid-place-interactive.html
   - assets/visual-ensemble-model.js

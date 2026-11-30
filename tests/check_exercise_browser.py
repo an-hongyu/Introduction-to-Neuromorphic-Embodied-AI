@@ -157,6 +157,59 @@ def check_one_beam_lidar(book, base):
     book.set_viewport_size({'width': 1500, 'height': 1000})
 
 
+def check_speed_bumps(book, base):
+    response = book.goto(base + '/notebooks/vibration-encoding/#lab-4-speed-bumps')
+    assert response and response.ok
+    selector = 'iframe[src$="/vibration-bumps-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#run-time')
+    slider.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/vibration-bumps-interactive.html'))
+    assert lab.locator('#cue-value').inner_text() == 'Calibrating'
+    assert lab.locator('#rms-value').inner_text() == '—'
+
+    def seek(t):
+        slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
+
+    for t, imu, rms in ((1.5, 8.31, 1.03), (2, 8.31, 1.04), (3, 7.56, 1.56), (3.5, 7.56, 1.55)):
+        seek(t)
+        assert lab.locator('#imu-value').inner_text() == f'{imu:.2f} m/s²', t
+        assert lab.locator('#rms-value').inner_text() == f'{rms:.2f} m/s²', t
+        assert lab.locator('#cue-value').inner_text() == 'Detected', t
+        imu_cursor = lab.locator('#imu-plot .playhead').get_attribute('x1')
+        assert imu_cursor == lab.locator('#rms-plot .playhead').get_attribute('x1'), t
+    assert lab.locator('#rms-plot rect.cue-band').count() == 4
+
+    seek(1.5)
+    first_crest = lab.locator('#front-wheel').get_attribute('transform')
+    seek(2)
+    assert first_crest == lab.locator('#rear-wheel').get_attribute('transform')
+    seek(4)
+    assert lab.locator('#cue-value').inner_text() == 'Below threshold'
+    lab.get_by_role('button', name='Play run').click()
+    child.wait_for_function('document.querySelector("#run-time").valueAsNumber > 4.05')
+    lab.get_by_role('button', name='Pause').click()
+    paused = slider.input_value()
+    book.wait_for_timeout(120)
+    assert slider.input_value() == paused
+    lab.get_by_role('button', name='Play run').click()
+    lab.get_by_role('button', name='Replay run').wait_for()
+    assert slider.input_value() == '4.5'
+    lab.locator('main').screenshot(path=str(OUT / 'speed-bumps-desktop.png'))
+    lab.get_by_role('button', name='Reset').click()
+    assert slider.input_value() == '0'
+
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            seek(3.5)
+            lab.locator('main').screenshot(path=str(OUT / 'speed-bumps-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def run_checks(base: str) -> dict:
     with sync_playwright() as pw:
         launch = dict(headless=True, args=['--no-sandbox'])
@@ -244,6 +297,7 @@ def run_checks(base: str) -> dict:
             display = browser.new_context(viewport={'width': 1500, 'height': 1000})
             book = display.new_page()
             check_one_beam_lidar(book, base)
+            check_speed_bumps(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

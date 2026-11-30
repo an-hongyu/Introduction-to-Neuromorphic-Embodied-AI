@@ -168,20 +168,36 @@ def check_speed_bumps(book, base):
     child = next(frame for frame in book.frames if frame.url.endswith('/vibration-bumps-interactive.html'))
     assert lab.locator('#cue-value').inner_text() == 'Calibrating'
     assert lab.locator('#rms-value').inner_text() == '—'
+    assert lab.locator('#current-value').inner_text() == '0.00 pA'
+    assert lab.locator('#voltage-value').inner_text() == '−65.00 mV'
+    assert lab.locator('#spike-count').inner_text() == '0'
 
     def seek(t):
         slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
 
-    for t, imu, rms in ((1.5, 8.31, 1.03), (2, 8.31, 1.04), (3, 7.56, 1.56), (3.5, 7.56, 1.55)):
+    seek(1.33)
+    assert lab.locator('#cue-value').inner_text() == 'Detected'
+    assert lab.locator('#spike-count').inner_text() == '0'
+    seek(1.35)
+    assert lab.locator('#spike-count').inner_text() == '1'
+
+    crests = ((1.5, 8.31, 1.03, 386.76, 10), (2, 8.31, 1.04, 390.32, 40),
+              (3, 7.56, 1.56, 584.39, 76), (3.5, 7.56, 1.55, 580.83, 122))
+    for t, imu, rms, current, spikes in crests:
         seek(t)
         assert lab.locator('#imu-value').inner_text() == f'{imu:.2f} m/s²', t
         assert lab.locator('#rms-value').inner_text() == f'{rms:.2f} m/s²', t
+        assert lab.locator('#current-value').inner_text() == f'{current:.2f} pA', t
+        assert lab.locator('#spike-count').inner_text() == str(spikes), t
         assert lab.locator('#cue-value').inner_text() == 'Detected', t
         imu_cursor = lab.locator('#imu-plot .playhead').get_attribute('x1')
         assert imu_cursor == lab.locator('#rms-plot .playhead').get_attribute('x1'), t
+        assert imu_cursor == lab.locator('#spike-plot .playhead').get_attribute('x1'), t
     assert lab.locator('#rms-plot rect.cue-band').count() == 4
 
     seek(1.5)
+    assert lab.locator('#voltage-value').inner_text() == '−55.58 mV'
+    assert lab.locator('#voltage-plot .trace').get_attribute('d').count('L') > 300
     first_crest = lab.locator('#front-wheel').get_attribute('transform')
     seek(2)
     assert first_crest == lab.locator('#rear-wheel').get_attribute('transform')
@@ -196,9 +212,12 @@ def check_speed_bumps(book, base):
     lab.get_by_role('button', name='Play run').click()
     lab.get_by_role('button', name='Replay run').wait_for()
     assert slider.input_value() == '4.5'
+    assert lab.locator('#spike-count').inner_text() == '152'
+    assert lab.locator('#spike-plot .lif-spike').count() == 152
     lab.locator('main').screenshot(path=str(OUT / 'speed-bumps-desktop.png'))
     lab.get_by_role('button', name='Reset').click()
     assert slider.input_value() == '0'
+    assert lab.locator('#spike-count').inner_text() == '0'
 
     for width in (390, 320):
         book.set_viewport_size({'width': width, 'height': 844})

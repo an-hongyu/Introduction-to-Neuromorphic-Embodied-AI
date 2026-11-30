@@ -62,6 +62,8 @@ Original synthetic signal and causal feature. The baseline subtraction assumes f
 
 Choose either $u=\mathbf1[r>0.4]$ for the Chapter 3 trial-level example or a graded $z_U=\operatorname{clip}(r/r_{\mathrm{scale}},0,1)$ for a current encoder. State $r_{\mathrm{scale}}$ in m/s². Adding a US current is a model construction; it does not establish a biological mechanoreceptor response.
 
+The [speed bump exercise in Lab 4](../notebooks/vibration_encoding.ipynb#lab-4-lif-encoding) uses a linear RMS-to-current gain to drive a LIF neuron through a whole robot run. At 0.40 m/s², the encoder supplies 150 pA, the boundary current for sustained spiking under the lab's LIF parameters.
+
 Changing sampling rate without changing $W$ changes the physical window duration. A 20 Hz input sampled at 30 Hz aliases; no neural encoder can recover the original waveform from those samples alone. For moving and tilting robots, transform acceleration using a validated orientation estimate or use an appropriate frequency-selective detector and test its failure conditions. Slow turns, bumps, and motor vibration are useful negative controls.
 
 (id-7-5-exercises)=

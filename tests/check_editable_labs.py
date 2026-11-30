@@ -1,7 +1,7 @@
 """Regression-check student-editable notebook experiments, not just default Run All.
 
-The reference checks must stay fixed, while changed learning pairings, STDP tau,
-and spike-bin DT must not produce stale-expected-value assertion failures.
+Check that changing a lab's input or parameter updates the result and preserves
+the reference examples.
 """
 from pathlib import Path
 import nbformat
@@ -34,6 +34,25 @@ def variant(notebook_name, edits, assertions, label):
     assert all(output.output_type != "error"
                for cell in nb.cells for output in cell.get("outputs", []))
     print(f"PASS {label}")
+
+
+variant(
+    "visual_perception.ipynb",
+    [("exercise_rgb8 = None", "exercise_rgb8 = (0, 255, 0)")],
+    """
+off_peak = 50.0 * np.exp(-2.0)
+far = 50.0 * np.exp(-8.0)
+rgb, hue, saturation, distances, rates = color_response(exercise_rgb8)
+assert np.allclose(rgb, [0, 1, 0]) and np.isclose(hue, 120) and saturation == 1.0
+assert np.allclose(distances, [120, 60, 0])
+assert np.allclose(rates, [far, off_peak, 50.0])
+assert np.allclose(color_response((255, 0, 0))[-1], [50.0, off_peak, far])
+assert np.allclose(color_response((255, 255, 0))[-1], [off_peak, 50.0, off_peak])
+assert np.allclose(hue_distances(359), [1, 61, 121])
+assert not np.any(color_response((128, 128, 128))[-1])
+""",
+    "Lab 2 RGB edit from the starter cell to green",
+)
 
 
 variant(

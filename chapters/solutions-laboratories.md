@@ -21,6 +21,21 @@ The former separate model exercises are now **Chapter 4, Exercises 11-16**. Thei
 4. **Spike events versus voltage peaks.** The LIF voltage trace is reset at threshold rather than showing an HH-like action-potential waveform. Search the separately returned event-time array for spikes; the reset trace alone cannot reconstruct the modeled sodium/potassium spike shape.
 5. **Transition to place cells.** The neuron notebook maps prescribed current to a membrane-voltage trajectory and threshold/reset spikes. The Place Cell notebook maps known position to a prescribed rate field and samples spikes stochastically under a Poisson assumption. It changes both the source of rate input (trajectory) and the spike-generation model; neither is a demonstration of robot self-localization.
 
+(lab-2-green-square-solution)=
+## Lab 2 — Green square
+
+[Return to the exercise](../notebooks/visual_perception.ipynb#lab-2-green-square-exercise).
+
+Pure green RGB `(0, 255, 0)` normalizes to $(0,1,0)$. Here $M=1$, $m=0$, and $C=1$. The green branch gives $H=60^\circ[(0-0)/1+2]=120^\circ$, and $S=1$.
+
+| Model neuron | Circular hue distance | Rate (Hz) |
+| --- | ---: | ---: |
+| Red | $120^\circ$ | $50e^{-8}\approx0.02$ |
+| Yellow | $60^\circ$ | $50e^{-2}\approx6.77$ |
+| Green | $0^\circ$ | $50e^0=50.00$ |
+
+The green-preferring neuron has the highest rate. Its 500 ms raster contains 25 events. The yellow row has three events and the red row has zero, following the notebook's integer count rule.
+
 (laboratory-2-place-cell-from-scratch-exercises)=
 ## Lab 6 — Place Cell from Scratch, Exercises
 

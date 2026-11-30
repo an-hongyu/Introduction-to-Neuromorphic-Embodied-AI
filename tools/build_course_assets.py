@@ -292,6 +292,7 @@ def notebook(name,title,intro,sources,figures,closing):
 
 
 def write_sensor_labs():
+    # Lab 4 is maintained in its notebook with the interactive speed bump experiment.
     imports = 'import numpy as np\nimport matplotlib.pyplot as plt\n'
     notebook(
         'visual_perception', 'Lab 2 — Visual Perception',
@@ -309,14 +310,6 @@ def write_sensor_labs():
          ('## 2. Encode a scan with a missing sector', LIDAR_DEMO)],
         None,
         '## Compare a new scan\n\nMake a copy of `ranges` and move the frontal obstacle farther away. Run `sector_encode` again and compare the rate and validity mask with the baseline. Then use the [interactive LiDAR maze in Chapter 7](../chapters/08-lidar-encoding.md#lidar-interactive-border-maze) to compare robot-relative scan responses with a world-fixed boundary response.',
-    )
-    notebook(
-        'vibration_encoding', 'Lab 4 — Vibration Encoding',
-        'Estimate vibration from synthetic accelerometer data using a stationary calibration and a trailing RMS window. Use the result as a cue for the [paired learning experiment in Lab 5](hebbian_learning.ipynb#paired-cue-conditioning).',
-        [('## 1. Define trailing RMS', imports + CAUSAL_RMS),
-         ('## 2. Detect a vibration interval', VIBRATION_DEMO)],
-        None,
-        '## Compare detection windows\n\nUse `causal_rms` to compare 10-, 20-, and 40-sample windows on the same baseline signal. Align each output with its window end and compare when it first crosses 0.4 m/s². The [inertial sensing chapter](../chapters/07-inertial-sensing.md) explains the bias and timing assumptions.',
     )
 
 
@@ -347,4 +340,4 @@ if __name__=='__main__':
       iter(['nengo-course-neuron.png']),
       '## References\n\n[1] Nengo developers, “Frontend API,” ver. 4.0.0. [Online]. Available: [LIF, Ensemble, Connection, and Probe](https://www.nengo.ai/nengo/v4.0.0/frontend-api.html).\n\n**Model scope.** This is a single-neuron API check, not a learned robot or a Nengo Oja implementation.')
     write_sensor_labs()
-    print('Generated seven course notebooks and eight original figures.')
+    print('Generated six course notebooks and eight original figures.')

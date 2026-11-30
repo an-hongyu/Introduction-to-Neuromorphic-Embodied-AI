@@ -47,7 +47,7 @@ def vibration_rms(z_acceleration):
     return time_s, rms
 ```
 
-[Lab 4](../notebooks/vibration_encoding.ipynb) generates a 20 Hz vibration from 0.8 to 1.6 s, amplitude 1 m/s², with a 9.81 m/s² stationary offset and seeded noise. In a full-cycle ideal window, sinusoidal RMS is $1/\sqrt2\approx0.707$ m/s². The quiet baseline remains well below the example threshold.
+The teaching signal in the figure below adds a 20 Hz vibration of amplitude 1 m/s² from 0.8 to 1.6 s to a 9.81 m/s² stationary offset and seeded noise. For an ideal window spanning full cycles, the sinusoidal RMS is $1/\sqrt2\approx0.707$ m/s². The quiet baseline remains well below the example threshold. Apply the same calculation to a robot crossing two speed bumps in [Lab 4](../notebooks/vibration_encoding.ipynb#lab-4-speed-bumps).
 
 ```{figure} ../assets/sensor-course-imu.png
 :label: fig-sensor-imu

@@ -16,6 +16,7 @@ project:
   - assets/vibration-bumps-interactive.html
   - assets/fear-conditioning-interactive.html
   - assets/head-direction-interactive.html
+  - assets/head-direction-model.js
   - assets/lif-interactive.html
   - assets/grid-place-interactive.html
   - assets/visual-ensemble-model.js

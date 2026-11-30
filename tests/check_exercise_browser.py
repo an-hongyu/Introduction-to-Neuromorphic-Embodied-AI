@@ -320,59 +320,104 @@ def check_head_direction_maze(book, base):
     selector = 'iframe[src$="/head-direction-interactive.html"]'
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
-    yaw = lab.locator('#yaw-control')
-    yaw.wait_for()
+    lab.locator('#yaw-control').wait_for()
     child = next(frame for frame in book.frames if frame.url.endswith('/head-direction-interactive.html'))
-    assert lab.locator('#architecture-title').inner_text() == 'Head-direction architecture'
-    assert lab.locator('.hd-cell').count() == 12
+    assert lab.locator('#architecture-title').inner_text() == 'Three-ring network'
+    for group in ('hd', 'ccw', 'cw'):
+        assert lab.locator(f'.{group}-cell').count() == 36
 
-    def set_yaw(angle):
-        yaw.evaluate("(input, angle) => {input.value = angle; input.dispatchEvent(new Event('input'));}", angle)
-
-    def rates():
-        return lab.locator('.hd-cell').evaluate_all("cells => cells.map(cell => cell.dataset.rate)")
+    def degrees(id):
+        return float(lab.locator(f'#{id}').get_attribute('data-degrees'))
 
     def wait_for_position(position):
         child.wait_for_function(
-            "position => frameId === null && document.getElementById('position').textContent === position",
-            arg=position,
+            "position => document.getElementById('position').textContent === position", arg=position,
         )
 
-    initial_rates = rates()
-    assert lab.locator('#peak-rate').inner_text() == '0° cell · 21.00 Hz'
-    lab.locator('#forward').click()
-    wait_for_position('x 0.25 m, y −1.15 m')
-    assert rates() == initial_rates
-    lab.locator('#reverse').click()
-    wait_for_position('x 0.00 m, y −1.15 m')
-    assert rates() == initial_rates
-    set_yaw(90)
-    assert lab.locator('#position').inner_text() == 'x 0.00 m, y −1.15 m'
-    assert lab.locator('#peak-rate').inner_text() == '90° cell · 21.00 Hz'
-    assert lab.locator('#decoded-yaw').inner_text() == '90.0°'
-    assert rates() != initial_rates
-    set_yaw(180)
-    wrapped = rates()
-    set_yaw(-180)
-    assert rates() == wrapped
+    def wait_for_note(note):
+        child.wait_for_function(
+            "note => document.getElementById('motion-status').textContent === note", arg=note,
+        )
 
-    set_yaw(90)
+    def max_rate(group):
+        return lab.locator(f'.{group}-cell').evaluate_all(
+            "cells => Math.max(...cells.map(cell => +cell.dataset.rate))",
+        )
+
     lab.locator('#forward').click()
+    wait_for_note('Step complete.')
+    wait_for_position('x 0.25 m, y −1.15 m')
+    assert abs(degrees('decoded-yaw')) < 0.2
+    lab.locator('#reverse').click()
+    wait_for_note('Step complete.')
+    wait_for_position('x 0.00 m, y −1.15 m')
+    assert abs(degrees('gyro-rate')) < 0.2
+
+    lab.locator('#left').click()
+    child.wait_for_function(
+        "() => [...document.querySelectorAll('.ccw-cell')].some(cell => +cell.dataset.rate > 5)",
+    )
+    assert abs(degrees('gyro-rate') - 30) < 0.1
+    assert max_rate('cw') < 0.1
+    wait_for_note('Turn complete.')
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 2")
+    assert abs(degrees('pose-yaw') - 90) < 0.1
+    assert abs(degrees('decoded-yaw') - 90) < 2
+
+    wrap_error = child.evaluate('''() => {
+        const ring = HeadDirectionModel.createRing("rate");
+        const omega = Math.PI / 6;
+        for (let step = 0; step < 6500; step++) ring.step(omega);
+        for (let step = 0; step < 750; step++) ring.step(0);
+        return Math.atan2(Math.sin(ring.decode() - omega * 6.5),
+                          Math.cos(ring.decode() - omega * 6.5)) * 180 / Math.PI;
+    }''')
+    assert abs(wrap_error) < 4
+
+    lab.locator('#forward').click()
+    wait_for_note('Step complete.')
     wait_for_position('x 0.00 m, y −0.90 m')
     lab.locator('#forward').click()
-    child.wait_for_function("document.getElementById('motion-status').textContent === 'Wall reached.'")
+    wait_for_note('Wall reached.')
     assert lab.locator('#position').inner_text() == 'x 0.00 m, y −0.70 m'
 
+    lab.locator('#reset').click()
+    lab.get_by_label('LIF spikes').check()
+    lab.locator('#right').click()
+    child.wait_for_function(
+        "document.getElementById('raster').dataset.spikeCounts.split(',').map(Number)[2] > 2",
+    )
+    hd, ccw, cw = map(int, lab.locator('#raster').get_attribute('data-spike-counts').split(','))
+    assert hd > 0 and cw > 2 and ccw == 0
+    lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-desktop.png'))
+    wait_for_note('Turn complete.')
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 15")
+    assert abs(degrees('pose-yaw') + 90) < 0.1
+
+    lab.locator('#reset').click()
+    lab.get_by_label('Firing rates').check()
+    lab.locator('#gyro-bias').evaluate("input => input.value = 8")
+    child.wait_for_function("+document.getElementById('heading-error').dataset.degrees > 22")
+    assert abs(degrees('pose-yaw')) < 0.1
+    lab.get_by_label('Visual landmark').check()
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 11")
+    assert lab.locator('#cue-ray').get_attribute('visibility') == 'visible'
+    lab.get_by_label('Visual landmark').uncheck()
+    lab.locator('#gyro-bias').evaluate("input => input.value = 0")
+
     lab.get_by_role('button', name='Play loop').click()
-    child.wait_for_function("parseFloat(document.getElementById('input-yaw').textContent) > 10")
+    child.wait_for_function("+document.getElementById('pose-yaw').dataset.degrees > 10")
     lab.get_by_role('button', name='Pause loop').click()
     stopped = lab.locator('#robot').get_attribute('transform')
     book.wait_for_timeout(120)
     assert lab.locator('#robot').get_attribute('transform') == stopped
-    set_yaw(74)
-    assert lab.locator('#decoded-yaw').inner_text() == '74.0°'
-    assert lab.locator('.hd-cell[data-peak="true"]').get_attribute('data-preferred') == '60'
-    lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-desktop.png'))
+    lab.locator('#yaw-control').evaluate(
+        "(input) => {input.value = 35; input.dispatchEvent(new Event('input'));}",
+    )
+    wait_for_note('Turn complete.')
+    assert abs(degrees('pose-yaw') - 35) < 0.1
+
+    lab.get_by_label('LIF spikes').check()
     for width in (390, 320):
         book.set_viewport_size({'width': width, 'height': 844})
         child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')

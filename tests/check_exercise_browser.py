@@ -315,16 +315,34 @@ def check_fear_conditioning(book, base):
 
 
 def check_head_direction_maze(book, base):
+    book.set_viewport_size({'width': 1348, 'height': 926})
     response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
     assert response and response.ok
     selector = 'iframe[src$="/head-direction-interactive.html"]'
+    heading = book.locator('#lab-8-round-maze')
+    assert 'Interactive three-ring head-direction model' in heading.inner_text()
+    direct_link = book.get_by_role('link', name='Open the full-width three-ring demo')
+    assert direct_link.get_attribute('href').endswith('/head-direction-interactive.html')
+    assert direct_link.bounding_box()['y'] < book.locator(selector).bounding_box()['y']
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
     lab.locator('#yaw-control').wait_for()
     child = next(frame for frame in book.frames if frame.url.endswith('/head-direction-interactive.html'))
     assert lab.locator('#architecture-title').inner_text() == 'Three-ring network'
-    for group in ('hd', 'ccw', 'cw'):
+    maze_box = lab.locator('#maze-heading').bounding_box()
+    architecture_box = lab.locator('#architecture-title').bounding_box()
+    assert abs(maze_box['y'] - architecture_box['y']) < 2
+    assert architecture_box['x'] > maze_box['x']
+    rings = lab.locator('#population > circle').evaluate_all(
+        "rings => rings.map(ring => [ring.cx.baseVal.value, ring.cy.baseVal.value, ring.r.baseVal.value])",
+    )
+    assert len(rings) == 3 and len({(x, y) for x, y, _ in rings}) == 1
+    assert rings[0][2] > rings[1][2] > rings[2][2]
+    for group, (cx, cy, radius) in zip(('hd', 'ccw', 'cw'), rings):
         assert lab.locator(f'.{group}-cell').count() == 36
+        east = lab.locator(f'.{group}-cell[data-preferred="0"]')
+        assert float(east.get_attribute('cx')) == cx + radius
+        assert float(east.get_attribute('cy')) == cy
 
     def degrees(id):
         return float(lab.locator(f'#{id}').get_attribute('data-degrees'))
@@ -374,12 +392,15 @@ def check_head_direction_maze(book, base):
     }''')
     assert abs(wrap_error) < 4
 
-    lab.locator('#forward').click()
-    wait_for_note('Step complete.')
-    wait_for_position('x 0.00 m, y −0.90 m')
+    # Drive through the center and stop with chassis clearance at the outer wall.
+    for step in range(1, 12):
+        expected_y = f'{-1.15 + step * 0.25:.2f}'.replace('-', '−')
+        lab.locator('#forward').click()
+        wait_for_note('Step complete.')
+        wait_for_position(f'x 0.00 m, y {expected_y} m')
     lab.locator('#forward').click()
     wait_for_note('Wall reached.')
-    assert lab.locator('#position').inner_text() == 'x 0.00 m, y −0.70 m'
+    assert lab.locator('#position').inner_text() == 'x 0.00 m, y 1.80 m'
 
     lab.locator('#reset').click()
     lab.get_by_label('LIF spikes').check()
@@ -405,17 +426,52 @@ def check_head_direction_maze(book, base):
     lab.get_by_label('Visual landmark').uncheck()
     lab.locator('#gyro-bias').evaluate("input => input.value = 0")
 
-    lab.get_by_role('button', name='Play loop').click()
-    child.wait_for_function("+document.getElementById('pose-yaw').dataset.degrees > 10")
-    lab.get_by_role('button', name='Pause loop').click()
+    exploration = child.evaluate('''() => {
+        let state = 173;
+        const random = () => {
+            state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+            return state / 4294967296;
+        };
+        let x = 0, y = -1.15, yaw = 0, left = 0, right = 0, nearCenter = 0;
+        for (let i = 0; i < 200; i++) {
+            const {heading, distance} = planExplorationLeg({x, y, yaw}, random);
+            const dx = Math.cos(heading), dy = Math.sin(heading);
+            const closest = Math.max(0, Math.min(distance, -x * dx - y * dy));
+            if (Math.hypot(x + closest * dx, y + closest * dy) < 0.3) nearCenter++;
+            x += distance * dx;
+            y += distance * dy;
+            if (Math.hypot(x, y) > 1.8 + 1e-8) return null;
+            const turn = wrap(heading - yaw);
+            if (turn > 0.1) left++;
+            if (turn < -0.1) right++;
+            yaw = heading;
+        }
+        return {left, right, nearCenter};
+    }''')
+    assert exploration and exploration['left'] > 20 and exploration['right'] > 20
+    assert exploration['nearCenter'] > 0
+
+    stopped_position = lab.locator('#position').inner_text()
+    lab.get_by_role('button', name='Explore maze').click()
+    child.wait_for_function(
+        'start => document.getElementById("position").textContent !== start', arg=stopped_position,
+    )
+    lab.get_by_role('button', name='Pause exploration').click()
     stopped = lab.locator('#robot').get_attribute('transform')
     book.wait_for_timeout(120)
     assert lab.locator('#robot').get_attribute('transform') == stopped
+    lab.get_by_role('button', name='Resume exploration').click()
+    child.wait_for_function(
+        'start => document.getElementById("robot").getAttribute("transform") !== start', arg=stopped,
+    )
+    lab.get_by_role('button', name='Pause exploration').click()
+    target = (round(degrees('pose-yaw')) + 42 + 180) % 360 - 180
     lab.locator('#yaw-control').evaluate(
-        "(input) => {input.value = 35; input.dispatchEvent(new Event('input'));}",
+        "(input, target) => {input.value = target; input.dispatchEvent(new Event('input'));}", target,
     )
     wait_for_note('Turn complete.')
-    assert abs(degrees('pose-yaw') - 35) < 0.1
+    assert abs(degrees('pose-yaw') - target) < 0.1
+    assert lab.get_by_role('button', name='Explore maze').is_visible()
 
     lab.get_by_label('LIF spikes').check()
     for width in (390, 320):

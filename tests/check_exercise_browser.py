@@ -314,6 +314,74 @@ def check_fear_conditioning(book, base):
     book.set_viewport_size({'width': 1500, 'height': 1000})
 
 
+def check_head_direction_maze(book, base):
+    response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
+    assert response and response.ok
+    selector = 'iframe[src$="/head-direction-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    yaw = lab.locator('#yaw-control')
+    yaw.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/head-direction-interactive.html'))
+    assert lab.locator('#architecture-title').inner_text() == 'Head-direction architecture'
+    assert lab.locator('.hd-cell').count() == 12
+
+    def set_yaw(angle):
+        yaw.evaluate("(input, angle) => {input.value = angle; input.dispatchEvent(new Event('input'));}", angle)
+
+    def rates():
+        return lab.locator('.hd-cell').evaluate_all("cells => cells.map(cell => cell.dataset.rate)")
+
+    def wait_for_position(position):
+        child.wait_for_function(
+            "position => frameId === null && document.getElementById('position').textContent === position",
+            arg=position,
+        )
+
+    initial_rates = rates()
+    assert lab.locator('#peak-rate').inner_text() == '0° cell · 21.00 Hz'
+    lab.locator('#forward').click()
+    wait_for_position('x 0.25 m, y −1.15 m')
+    assert rates() == initial_rates
+    lab.locator('#reverse').click()
+    wait_for_position('x 0.00 m, y −1.15 m')
+    assert rates() == initial_rates
+    set_yaw(90)
+    assert lab.locator('#position').inner_text() == 'x 0.00 m, y −1.15 m'
+    assert lab.locator('#peak-rate').inner_text() == '90° cell · 21.00 Hz'
+    assert lab.locator('#decoded-yaw').inner_text() == '90.0°'
+    assert rates() != initial_rates
+    set_yaw(180)
+    wrapped = rates()
+    set_yaw(-180)
+    assert rates() == wrapped
+
+    set_yaw(90)
+    lab.locator('#forward').click()
+    wait_for_position('x 0.00 m, y −0.90 m')
+    lab.locator('#forward').click()
+    child.wait_for_function("document.getElementById('motion-status').textContent === 'Wall reached.'")
+    assert lab.locator('#position').inner_text() == 'x 0.00 m, y −0.70 m'
+
+    lab.get_by_role('button', name='Play loop').click()
+    child.wait_for_function("parseFloat(document.getElementById('input-yaw').textContent) > 10")
+    lab.get_by_role('button', name='Pause loop').click()
+    stopped = lab.locator('#robot').get_attribute('transform')
+    book.wait_for_timeout(120)
+    assert lab.locator('#robot').get_attribute('transform') == stopped
+    set_yaw(74)
+    assert lab.locator('#decoded-yaw').inner_text() == '74.0°'
+    assert lab.locator('.hd-cell[data-peak="true"]').get_attribute('data-preferred') == '60'
+    lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-desktop.png'))
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def run_checks(base: str) -> dict:
     with sync_playwright() as pw:
         launch = dict(headless=True, args=['--no-sandbox'])
@@ -403,6 +471,7 @@ def run_checks(base: str) -> dict:
             check_one_beam_lidar(book, base)
             check_speed_bumps(book, base)
             check_fear_conditioning(book, base)
+            check_head_direction_maze(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

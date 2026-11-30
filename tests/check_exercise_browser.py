@@ -318,16 +318,17 @@ def check_head_direction_maze(book, base):
     book.set_viewport_size({'width': 1348, 'height': 926})
     response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
     assert response and response.ok
-    selector = 'iframe[src$="/head-direction-interactive.html"]'
+    simulator_url = '/head-direction-interactive.html?view=open-arena-concentric'
+    selector = f'iframe[src$="{simulator_url}"]'
     heading = book.locator('#lab-8-round-maze')
     assert 'Interactive three-ring head-direction model' in heading.inner_text()
     direct_link = book.get_by_role('link', name='Open the full-width three-ring demo')
-    assert direct_link.get_attribute('href').endswith('/head-direction-interactive.html')
+    assert direct_link.get_attribute('href').endswith(simulator_url)
     assert direct_link.bounding_box()['y'] < book.locator(selector).bounding_box()['y']
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
     lab.locator('#yaw-control').wait_for()
-    child = next(frame for frame in book.frames if frame.url.endswith('/head-direction-interactive.html'))
+    child = next(frame for frame in book.frames if frame.url.endswith(simulator_url))
     assert lab.locator('#architecture-title').inner_text() == 'Three-ring network'
     maze_box = lab.locator('#maze-heading').bounding_box()
     architecture_box = lab.locator('#architecture-title').bounding_box()

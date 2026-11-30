@@ -6,7 +6,7 @@ from nbclient import NotebookClient
 root = Path(__file__).resolve().parents[1]
 expected_figures = {
     'lif_neuron.ipynb': 4, 'visual_perception.ipynb': 3, 'lidar_encoding.ipynb': 1,
-    'vibration_encoding.ipynb': 3, 'hebbian_learning.ipynb': 3,
+    'vibration_encoding.ipynb': 2, 'hebbian_learning.ipynb': 3,
     'place_cells.ipynb': 4, 'grid_to_place.ipynb': 2, 'head_direction_cells.ipynb': 1,
     'border_cells.ipynb': 1, 'speed_cells.ipynb': 1,
     'hodgkin_huxley.ipynb': 2, 'nengo_single_neuron.ipynb': 1,

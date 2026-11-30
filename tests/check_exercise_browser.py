@@ -318,7 +318,7 @@ def check_head_direction_maze(book, base):
     book.set_viewport_size({'width': 1348, 'height': 926})
     response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
     assert response and response.ok
-    simulator_url = '/head-direction-interactive.html?view=open-arena-concentric'
+    simulator_url = '/head-direction-interactive.html?view=cell-ring-circuit'
     selector = f'iframe[src$="{simulator_url}"]'
     heading = book.locator('#lab-8-round-maze')
     assert 'Interactive three-ring head-direction model' in heading.inner_text()
@@ -334,16 +334,22 @@ def check_head_direction_maze(book, base):
     architecture_box = lab.locator('#architecture-title').bounding_box()
     assert abs(maze_box['y'] - architecture_box['y']) < 2
     assert architecture_box['x'] > maze_box['x']
-    rings = lab.locator('#population > circle').evaluate_all(
-        "rings => rings.map(ring => [ring.cx.baseVal.value, ring.cy.baseVal.value, ring.r.baseVal.value])",
-    )
+    rings = lab.locator('#population g[data-radius]').evaluate_all('''groups => groups.map(group => {
+        const east = group.querySelector('[data-preferred="0"]');
+        const west = group.querySelector('[data-preferred="180"]');
+        return [(east.cx.baseVal.value + west.cx.baseVal.value) / 2, east.cy.baseVal.value,
+                (east.cx.baseVal.value - west.cx.baseVal.value) / 2];
+    })''')
     assert len(rings) == 3 and len({(x, y) for x, y, _ in rings}) == 1
     assert rings[0][2] > rings[1][2] > rings[2][2]
+    assert rings[0][2] - rings[1][2] > rings[1][2] - rings[2][2]
+    assert lab.locator('#population .input-node').count() == 3
     for group, (cx, cy, radius) in zip(('hd', 'ccw', 'cw'), rings):
         assert lab.locator(f'.{group}-cell').count() == 36
         east = lab.locator(f'.{group}-cell[data-preferred="0"]')
         assert float(east.get_attribute('cx')) == cx + radius
         assert float(east.get_attribute('cy')) == cy
+        assert (east.get_attribute('fill') == 'white') == (group != 'hd')
 
     def degrees(id):
         return float(lab.locator(f'#{id}').get_attribute('data-degrees'))
@@ -377,6 +383,8 @@ def check_head_direction_maze(book, base):
         "() => [...document.querySelectorAll('.ccw-cell')].some(cell => +cell.dataset.rate > 5)",
     )
     assert abs(degrees('gyro-rate') - 30) < 0.1
+    assert lab.locator('#ahv-left').get_attribute('data-active') == 'true'
+    assert lab.locator('#ahv-right').get_attribute('data-active') == 'false'
     assert max_rate('cw') < 0.1
     wait_for_note('Turn complete.')
     child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 2")
@@ -424,6 +432,7 @@ def check_head_direction_maze(book, base):
     lab.get_by_label('Visual landmark').check()
     child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 11")
     assert lab.locator('#cue-ray').get_attribute('visibility') == 'visible'
+    assert lab.locator('#cue-input').get_attribute('data-active') == 'true'
     lab.get_by_label('Visual landmark').uncheck()
     lab.locator('#gyro-bias').evaluate("input => input.value = 0")
 

@@ -392,12 +392,15 @@ def check_head_direction_maze(book, base):
     }''')
     assert abs(wrap_error) < 4
 
-    lab.locator('#forward').click()
-    wait_for_note('Step complete.')
-    wait_for_position('x 0.00 m, y −0.90 m')
+    # Drive through the center and stop with chassis clearance at the outer wall.
+    for step in range(1, 12):
+        expected_y = f'{-1.15 + step * 0.25:.2f}'.replace('-', '−')
+        lab.locator('#forward').click()
+        wait_for_note('Step complete.')
+        wait_for_position(f'x 0.00 m, y {expected_y} m')
     lab.locator('#forward').click()
     wait_for_note('Wall reached.')
-    assert lab.locator('#position').inner_text() == 'x 0.00 m, y −0.70 m'
+    assert lab.locator('#position').inner_text() == 'x 0.00 m, y 1.80 m'
 
     lab.locator('#reset').click()
     lab.get_by_label('LIF spikes').check()
@@ -429,12 +432,12 @@ def check_head_direction_maze(book, base):
             state = (Math.imul(1664525, state) + 1013904223) >>> 0;
             return state / 4294967296;
         };
-        let x = 0, y = -1.15, yaw = 0, left = 0, right = 0;
+        let x = 0, y = -1.15, yaw = 0, left = 0, right = 0, nearCenter = 0;
         for (let i = 0; i < 200; i++) {
             const {heading, distance} = planExplorationLeg({x, y, yaw}, random);
             const dx = Math.cos(heading), dy = Math.sin(heading);
             const closest = Math.max(0, Math.min(distance, -x * dx - y * dy));
-            if (Math.hypot(x + closest * dx, y + closest * dy) < 0.7 - 1e-8) return null;
+            if (Math.hypot(x + closest * dx, y + closest * dy) < 0.3) nearCenter++;
             x += distance * dx;
             y += distance * dy;
             if (Math.hypot(x, y) > 1.8 + 1e-8) return null;
@@ -443,9 +446,10 @@ def check_head_direction_maze(book, base):
             if (turn < -0.1) right++;
             yaw = heading;
         }
-        return {left, right};
+        return {left, right, nearCenter};
     }''')
     assert exploration and exploration['left'] > 20 and exploration['right'] > 20
+    assert exploration['nearCenter'] > 0
 
     stopped_position = lab.locator('#position').inner_text()
     lab.get_by_role('button', name='Explore maze').click()

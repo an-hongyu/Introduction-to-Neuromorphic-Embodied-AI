@@ -58,7 +58,7 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 - [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
 - [Lab 3 · LiDAR Encoding](notebooks/lidar_encoding.ipynb) maps scan ranges to 36 sensory channels with validity masks.
 - [Lab 4 · Vibration Encoding](notebooks/vibration_encoding.ipynb) detects vibration using a trailing RMS window.
-- [Lab 5 · Hebbian Learning and Associative Learning](notebooks/hebbian_learning.ipynb) compares partial-cue recall and paired-cue conditioning with a LIF readout.
+- [Lab 5 · Fear Conditioning with a Mobile Robot](notebooks/hebbian_learning.ipynb) pairs light and vibration, then tests whether light alone triggers the robot to reverse.
 - [Lab 6 · Spatial Cell Models — Place Cells](notebooks/place_cells.ipynb) estimates a firing field from simulated trajectories and spikes.
 - [Lab 7 · Spatial Cell Models — Grid-to-Place Mapping](notebooks/grid_to_place.ipynb) explores grid geometry and a weighted place-like readout.
 - [Lab 8 · Spatial Cell Models — Head-Direction Cells](notebooks/head_direction_cells.ipynb) recovers preferred yaw under uneven heading exposure.

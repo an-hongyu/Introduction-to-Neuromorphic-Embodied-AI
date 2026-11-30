@@ -26,7 +26,7 @@ The course final project motivates a red visual CS, a vibration US, and a learne
 | Pairing | CS and US together | Enabled | CS weight increases under the declared rule |
 | Recall test | CS alone | Disabled | Learned drive may cross the fixed response criterion |
 
-These are operational labels for the experiment, not claims about an animal's experience. Choose the response criterion before training. [The paired-cue experiment in Lab 5](../notebooks/hebbian_learning.ipynb#paired-cue-conditioning) uses at least three LIF events during a 500 ms observation window, followed by a hypothetical 0.1 m/s command lasting 2 s. It reports the ideal 0.2 m consequence of that command, not measured robot displacement.
+Choose the response criterion before training. [The paired-cue experiment in Lab 5](../notebooks/hebbian_learning.ipynb#paired-cue-conditioning) uses light as its visual cue. At least three LIF events in a 500 ms observation window trigger a simulated reverse command of −0.10 m/s for 2 s. The browser shows the resulting position change of −0.20 m.
 
 (id-10-3-connect-the-modules)=
 ## 9.3 Connect the modules

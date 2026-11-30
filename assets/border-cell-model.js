@@ -260,7 +260,7 @@
     }
     return p;
   }
-  return {R, SECTORS, EL, THRESHOLD, scan, inside, rayDistance, trueWallDistance,
+  return {R, SECTORS, TAU, EL, THRESHOLD, RESET, G_LEAK, REFRACTORY, scan, inside, rayDistance, trueWallDistance,
     estimateWallDistance, estimateNearestBoundaryDistance, trueNearestBoundaryDistance,
     estimateBoundaryDistance, sensorCurrent, wallCurrent, lifRate, newLIF, stepLIF,
     probe, waypoints, createExplorer, exploreStep, wrap, clamp, WALL_ANGLES};

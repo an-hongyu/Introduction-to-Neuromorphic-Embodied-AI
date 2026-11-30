@@ -29,11 +29,15 @@
   svg text { font: 600 12px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
   .circuit { max-width: 380px; }
   .circuit text { font-size: 14px; fill: var(--ink); }
-  .circuit .wire-label { font-size: 12px; paint-order: stroke; stroke: white; stroke-width: 4px; }
-  .ring-key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0; padding: 0; list-style: none; font-size: .88rem; }
-  .ring-key li { font-weight: 650; }
-  .ring-key li::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; border-radius: 50%; background: currentColor; vertical-align: .1em; }
-  .ring-key .hd { color: var(--blue); }
+  .circuit .ahv-label { fill: var(--blue); text-anchor: start; }
+  .circuit .landmark-label { fill: #137054; text-anchor: end; }
+  .circuit .hd-label { fill: var(--cue); text-anchor: end; }
+  .circuit .left-label { fill: var(--teal); }
+  .circuit .right-label { fill: var(--amber); }
+  .circuit .input-wire { opacity: .52; }
+  .circuit .input-node { fill: #35434e; }
+  .circuit [data-active="true"] .input-wire { opacity: 1; stroke-width: 2.1; }
+  .circuit [data-active="true"] .input-node { fill: currentColor; }
   .robot-data, .ring-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
   .readout { background: #eff5fa; padding: 5px 7px; font-size: .84rem; border-radius: 5px; }
   output { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -132,12 +136,15 @@
         <div class="readout">Gyroscope <output id="gyro-rate">0.0°/s</output></div>
         <div class="readout">Heading error <output id="heading-error">0.0°</output></div>
       </div>
-      <svg id="population" class="circuit" viewBox="0 0 360 283" role="img" aria-labelledby="ring-title ring-description">
-        <title id="ring-title">Three concentric head-direction rings</title>
-        <desc id="ring-description">The outer ring represents head direction. The middle ring shifts its activity counterclockwise, and the inner ring shifts it clockwise. All three share the same preferred headings. The drawn arrows show feedback from the 180 degree sites.</desc>
+      <svg id="population" class="circuit" viewBox="0 0 380 344" role="img" aria-labelledby="ring-title ring-description">
+        <title id="ring-title">Three concentric rings of individual neurons</title>
+        <desc id="ring-description">Filled outer dots are head-direction cells. The two close rows of hollow dots are left and right rotation cells. The two vestibular input cells drive their respective rotation rings. The landmark input and neighboring recurrent connections drive the outer ring. Arrows show example connections.</desc>
         <defs>
           <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1L8 4L0 7Z" fill="#185f9d"/>
+          </marker>
+          <marker id="arrow-hd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#485761"/>
           </marker>
           <marker id="arrow-ccw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1L8 4L0 7Z" fill="#13746b"/>
@@ -146,34 +153,59 @@
             <path d="M0 1L8 4L0 7Z" fill="#9b4e16"/>
           </marker>
           <marker id="arrow-cue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#137054"/>
+          </marker>
+          <marker id="arrow-hd-label" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 1L8 4L0 7Z" fill="#743ea6"/>
           </marker>
         </defs>
-        <circle id="hd-ring" cx="180" cy="153" r="101" fill="#f1f7fc" stroke="#7fa4c3" stroke-width="1.4"/>
-        <circle id="ccw-ring" cx="180" cy="153" r="73" fill="#f2fbfa" stroke="#78b6ab" stroke-width="1.4"/>
-        <circle id="cw-ring" cx="180" cy="153" r="45" fill="#fcf5ef" stroke="#c7966e" stroke-width="1.4"/>
-        <path d="M80 153H280M180 53V253" fill="none" stroke="#a6b8c7" stroke-width=".8" stroke-dasharray="3 4"/>
-        <g fill="none" stroke-width="2">
-          <path d="M83 154H104M82 149H131" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
-          <path d="M108 158C112 199 137 240 176 252" stroke="#13746b" marker-end="url(#arrow-ccw)"/>
-          <path d="M136 149C139 110 149 72 176 54" stroke="#9b4e16" marker-end="url(#arrow-cw)"/>
-          <path d="M215 59Q244 31 264 91" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
-          <path id="cue-input" d="M315 85L274 105" stroke="#743ea6" stroke-dasharray="4 3" marker-end="url(#arrow-cue)" opacity=".45"/>
+        <g fill="none" stroke-width="1.35" stroke-linecap="round">
+          <g stroke="#485761" marker-end="url(#arrow-hd)">
+            <path d="M165 95C156 66 139 70 133 101"/>
+            <path d="M173 95C180 67 200 71 205 101"/>
+            <path d="M149 97Q151 83 166 95"/>
+            <path d="M189 97Q187 83 172 95"/>
+            <path d="M268 172L251 178"/>
+            <path d="M267 175L238 184"/>
+          </g>
+          <path d="M173 290C230 291 270 254 277 214" stroke="#13746b" marker-end="url(#arrow-ccw)" opacity=".7"/>
+          <path d="M165 279C117 294 68 257 61 214" stroke="#9b4e16" marker-end="url(#arrow-cw)" opacity=".7"/>
         </g>
-        <g id="hd-cells"></g><g id="ccw-cells"></g><g id="cw-cells"></g>
-        <text x="180" y="37">90°</text>
-        <text x="300" y="158">0°</text>
-        <text x="55" y="158">180°</text>
-        <text x="180" y="275">−90°</text>
-        <text class="wire-label" x="111" y="87">CW −90°</text>
-        <text class="wire-label" x="107" y="225">CCW +90°</text>
-        <text class="wire-label" x="249" y="35">Recurrence</text>
-        <text class="wire-label" x="314" y="76">Landmark</text>
+        <g id="ahv-right" color="#9b4e16" data-active="false">
+          <path class="input-wire" d="M56 55C45 102 65 145 99 192" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-cw)"/>
+          <circle class="input-node" cx="57" cy="51" r="4.7"/>
+        </g>
+        <g id="ahv-left" color="#13746b" data-active="false">
+          <path class="input-wire" d="M42 80C35 129 55 172 84 204" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-ccw)"/>
+          <circle class="input-node" cx="43" cy="76" r="4.7"/>
+        </g>
+        <g id="cue-input" color="#137054" data-active="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-cue)">
+            <path class="input-wire" d="M273 57C270 80 269 108 255 134"/>
+            <path class="input-wire" d="M280 56C289 86 281 115 266 149"/>
+          </g>
+          <circle class="input-node" cx="276" cy="52" r="4.7"/>
+        </g>
+        <g id="hd-cells" data-radius="109"></g>
+        <g id="ccw-cells" data-radius="82"></g>
+        <g id="cw-cells" data-radius="69"></g>
+        <g fill="none" stroke-width="1.3" stroke-linecap="round">
+          <path d="M82 45L63 50" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path d="M69 71L49 75" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path d="M314 39L282 50" stroke="#137054" marker-end="url(#arrow-cue)"/>
+          <path d="M111 183L97 180" stroke="#13746b" marker-end="url(#arrow-ccw)"/>
+          <path d="M111 223L110 238" stroke="#9b4e16" marker-end="url(#arrow-cw)"/>
+          <path d="M261 316L244 296" stroke="#743ea6" marker-end="url(#arrow-hd-label)"/>
+        </g>
+        <text class="ahv-label" x="15" y="22">Vestibular AHV cells</text>
+        <text class="ahv-label" x="89" y="49">Right</text>
+        <text class="ahv-label" x="76" y="75">Left</text>
+        <text class="landmark-label" x="371" y="35">Landmark cell</text>
+        <text class="left-label" x="169" y="187">Left rotation cells</text>
+        <text class="right-label" x="169" y="226">Right rotation cells</text>
+        <text class="hd-label" x="372" y="328">Head direction cells</text>
       </svg>
-      <ul class="ring-key" aria-label="Ring labels">
-        <li class="hd">Outer HD</li><li class="ccw">Middle CCW</li><li class="cw">Inner CW</li>
-      </ul>
-      <p class="note">Larger, darker dots show higher activity. Positive gyro drives CCW and negative gyro drives CW. Rotation arrows show feedback for the 180° sites.</p>
+      <p class="note">Larger, colored nodes show higher activity. Positive gyro drives left rotation (CCW), and negative gyro drives right rotation (CW).</p>
       <div class="sensors">
         <label class="control"><input id="cue-enabled" type="checkbox"> Visual landmark</label>
         <label class="control" for="gyro-bias">Gyro bias <output id="bias-value" for="gyro-bias">0°/s</output></label>
@@ -213,18 +245,16 @@
   const raster = byId("raster");
   const ink = ["#185f9d", "#13746b", "#9b4e16"];
   const dots = ["hd", "ccw", "cw"].map((group, index) => {
-    const outline = byId(group + "-ring");
-    const x = outline.cx.baseVal.value;
-    const y = outline.cy.baseVal.value;
-    const radius = outline.r.baseVal.value;
+    const layer = byId(group + "-cells");
+    const radius = Number(layer.dataset.radius);
     return headings.map((angle, i) => {
       const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       node.setAttribute("class", group + "-cell");
-      node.setAttribute("cx", x + radius * Math.cos(angle));
-      node.setAttribute("cy", y - radius * Math.sin(angle));
-      node.setAttribute("fill", ink[index]);
+      node.setAttribute("cx", 169 + radius * Math.cos(angle));
+      node.setAttribute("cy", 208 - radius * Math.sin(angle));
+      node.setAttribute("fill", index === 0 ? "#69747e" : "white");
       node.setAttribute("data-preferred", i * 10);
-      byId(group + "-cells").append(node);
+      layer.append(node);
       return node;
     });
   });
@@ -346,7 +376,9 @@
     byId("cue-ray").setAttribute("d", `M${x} ${y}L269 150`);
     byId("cue-ray").setAttribute("visibility", cueSwitch.checked ? "visible" : "hidden");
     byId("landmark").setAttribute("opacity", cueSwitch.checked ? "1" : ".35");
-    byId("cue-input").setAttribute("opacity", cueSwitch.checked ? "1" : ".3");
+    byId("cue-input").dataset.active = String(cueSwitch.checked);
+    byId("ahv-left").dataset.active = String(lastGyro > 0);
+    byId("ahv-right").dataset.active = String(lastGyro < 0);
     if (motion?.type !== "turn") slider.value = Math.round(pose.yaw / deg);
     byId("target-yaw").textContent = angleLabel(slider.valueAsNumber * deg, 0);
     byId("position").textContent = `x ${signedFixed(pose.x, 2)} m, y ${signedFixed(pose.y, 2)} m`;
@@ -359,8 +391,14 @@
       const rates = network[mode].rates[group];
       for (const [i, cell] of cells.entries()) {
         const activity = Math.min(1, rates[i] / 35);
-        cell.setAttribute("r", 1.6 + 2.15 * activity);
-        cell.setAttribute("fill-opacity", .2 + .8 * activity);
+        if (group === 0) {
+          cell.setAttribute("r", 3.2 + 1.55 * activity);
+          cell.setAttribute("fill", activity > .1 ? ink[group] : "#69747e");
+        } else {
+          cell.setAttribute("r", 2.25 + .8 * activity);
+          cell.setAttribute("stroke", activity > .1 ? ink[group] : "#73808a");
+          cell.setAttribute("stroke-width", .95 + .9 * activity);
+        }
         cell.dataset.rate = rates[i].toFixed(3);
       }
     }

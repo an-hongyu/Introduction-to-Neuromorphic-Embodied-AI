@@ -35,6 +35,7 @@
   :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
   .readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 12px; padding: 8px 5px; background: #edf5fb; border-radius: 8px; }
   .readings div { padding: 0 4px; }
+  .readings .lif-reading { border-top: 1px solid var(--line); padding-top: 5px; }
   dt { font-size: .83rem; color: var(--muted); }
   dd { margin: 2px 0 0; font-size: .94rem; font-weight: 680; font-variant-numeric: tabular-nums; }
   #cue-value[data-detected="true"] { color: var(--amber); }
@@ -42,6 +43,7 @@
   figcaption { margin: 0 0 3px; font-weight: 650; font-size: .92rem; }
   .plot { display: block; width: 100%; height: 116px; border-radius: 6px; background: #fbfdff; }
   #rms-plot { height: 137px; }
+  #spike-plot { height: 56px; }
   .plot text { fill: var(--muted); font-size: 12px; }
   .plot line, .plot path { fill: none; }
   .grid { stroke: #dfe9f1; }
@@ -54,7 +56,12 @@
   .playhead { stroke: #344e65; }
   .sample-dot { fill: var(--blue); stroke: white; stroke-width: 1.3; }
   #imu-plot .sample-dot { fill: var(--teal); }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--muted); font-size: .82rem; }
+  .lif-spike { stroke: #584094; stroke-width: 1.15; }
+  #voltage-plot .trace { stroke: #584094; }
+  #voltage-plot .sample-dot { fill: #584094; }
+  .voltage-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+  .voltage-caption span { color: var(--muted); font-size: .82rem; font-weight: 500; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; color: var(--muted); font-size: .82rem; }
   .legend span { display: flex; align-items: center; gap: 5px; }
   .key { display: inline-block; width: 16px; }
   .key.crest { border-top: 2px dotted #788a9b; }
@@ -115,6 +122,9 @@
     <div><dt>IMU z</dt><dd id="imu-value">9.81 m/s²</dd></div>
     <div><dt>100 ms RMS</dt><dd id="rms-value">—</dd></div>
     <div><dt>Vibration cue</dt><dd id="cue-value" role="status">Calibrating</dd></div>
+    <div class="lif-reading"><dt>LIF current</dt><dd id="current-value">0.00 pA</dd></div>
+    <div class="lif-reading"><dt>LIF voltage</dt><dd id="voltage-value">−65.00 mV</dd></div>
+    <div class="lif-reading"><dt>Spikes so far</dt><dd id="spike-count">0</dd></div>
   </dl>
 
   <figure>
@@ -130,7 +140,16 @@
     <span><i class="key threshold" aria-hidden="true"></i>0.40 m/s² threshold</span>
     <span><i class="key cue-band" aria-hidden="true"></i>Cue active</span>
   </div>
+  <figure>
+    <figcaption>LIF spike train</figcaption>
+    <svg id="spike-plot" class="plot" role="img" aria-label="Spikes from the vibration-driven LIF neuron on the run timeline"></svg>
+  </figure>
+  <figure>
+    <figcaption class="voltage-caption">LIF membrane voltage (mV) <span>Last 150 ms</span></figcaption>
+    <svg id="voltage-plot" class="plot" role="img" aria-label="Membrane voltage rising to −50 mV and resetting to −65 mV at each spike"></svg>
+  </figure>
 </main>
+<script src="border-cell-model.js"></script>
 <script>
   const byId = id => document.getElementById(id);
   const durationS = 4.5;
@@ -186,6 +205,24 @@
     if (!sample.detected && samples[k - 1].detected) activeSpans.at(-1)[1] = sample.tS;
   }
 
+  const lif = BorderCellModel;
+  const lifStepS = 0.0005;
+  const voltageThresholdMv = lif.THRESHOLD * 1000;
+  const restMv = lif.EL * 1000;
+  // Match the LIF rheobase to the nominal 0.40 m/s² RMS cue threshold.
+  const gainA = lif.G_LEAK * (lif.THRESHOLD - lif.EL) / threshold;
+  const neuron = lif.newLIF();
+  const spikeTimes = [];
+  const voltageSamples = [{mv: restMv, spikeCount: 0, fired: false}];
+  for (const sample of samples) sample.currentA = gainA * (sample.rms ?? 0);
+  for (const sample of samples.slice(0, -1)) {
+    // Hold the current from this IMU sample until the next sample arrives.
+    lif.stepLIF(neuron, sample.currentA, 1 / sampleHz, lifStepS, (volts, fired) => {
+      if (fired) spikeTimes.push(voltageSamples.length * lifStepS);
+      voltageSamples.push({mv: volts * 1000, spikeCount: neuron.spikes, fired});
+    });
+  }
+
   const trackX = xM => 94 + 132 * xM;
   const roadY = xM => 103 - 520 * terrainAt(xM).heightM;
   function roadCurve(startM, endM, segments) {
@@ -211,10 +248,14 @@
     }));
   }
 
+  const plotLeft = 34;
+  const plotRight = 14;
   function createPlot(id, field, domain, yTicks, withTimeAxis) {
     const svg = byId(id);
-    const left = 34;
+    const left = plotLeft;
     const top = 9;
+    const isRms = field === "rms";
+    const isSpikePlot = field === "spikes";
     let width = 0;
     let right, bottom, revealed, playhead, dot;
     const x = tS => left + (right - left) * tS / durationS;
@@ -222,7 +263,7 @@
     function resize() {
       if (!svg.clientWidth || width === svg.clientWidth) return;
       width = svg.clientWidth;
-      right = width - 14;
+      right = width - plotRight;
       bottom = svg.clientHeight - (withTimeAxis ? 25 : 10);
       svg.setAttribute("viewBox", `0 0 ${width} ${svg.clientHeight}`);
       svg.replaceChildren();
@@ -235,7 +276,7 @@
       const clip = add("clipPath", {id: id + "-past"});
       clip.append(revealed);
       const history = add("g", {"clip-path": `url(#${id}-past)`});
-      if (withTimeAxis) {
+      if (isRms) {
         for (const [start, end] of activeSpans) {
           history.append(svgElement("rect", {class: "cue-band", x: x(start), y: top, width: x(end) - x(start), height: bottom - top}));
         }
@@ -249,22 +290,29 @@
         if (withTimeAxis) add("text", {x: x(tS), y: bottom + 17, "text-anchor": "middle"}).textContent = tS + " s";
       }
       for (const tS of crestTimes) add("line", {class: "crest", x1: x(tS), x2: x(tS), y1: top, y2: bottom});
-      if (withTimeAxis) add("line", {class: "threshold", x1: left, x2: right, y1: y(threshold), y2: y(threshold)});
+      if (isRms) add("line", {class: "threshold", x1: left, x2: right, y1: y(threshold), y2: y(threshold)});
       add("path", {class: "axis", d: `M${left} ${top}V${bottom}H${right}`});
-      const trace = samples.filter(sample => sample[field] !== null).map(sample =>
-        `${x(sample.tS).toFixed(2)} ${y(sample[field]).toFixed(2)}`
-      );
-      add("path", {class: "trace", d: "M" + trace.join(" L"), "clip-path": `url(#${id}-past)`});
+      if (isSpikePlot) {
+        for (const tS of spikeTimes) {
+          history.append(svgElement("line", {class: "lif-spike", x1: x(tS), x2: x(tS), y1: top + 2, y2: bottom}));
+        }
+      } else {
+        const trace = samples.filter(sample => sample[field] !== null).map(sample =>
+          `${x(sample.tS).toFixed(2)} ${y(sample[field]).toFixed(2)}`
+        );
+        add("path", {class: "trace", d: "M" + trace.join(" L"), "clip-path": `url(#${id}-past)`});
+        dot = add("circle", {class: "sample-dot", r: 3.6});
+      }
       playhead = add("line", {class: "playhead", y1: top, y2: bottom});
-      dot = add("circle", {class: "sample-dot", r: 3.6});
     }
     function render(tS, sample) {
       if (!playhead) return;
       const cursor = x(tS);
       const sampleX = x(sample.tS);
-      revealed.setAttribute("width", sampleX - left + 1);
+      revealed.setAttribute("width", (isSpikePlot ? cursor : sampleX) - left + 1);
       playhead.setAttribute("x1", cursor);
       playhead.setAttribute("x2", cursor);
+      if (isSpikePlot) return;
       dot.style.display = sample[field] === null ? "none" : "";
       if (sample[field] !== null) {
         dot.setAttribute("cx", sampleX);
@@ -274,13 +322,63 @@
     return {resize, render};
   }
 
+  function createVoltageDetail() {
+    const svg = byId("voltage-plot");
+    const windowSteps = Math.round(0.150 / lifStepS);
+    const top = 9;
+    let width = 0;
+    let right, bottom, trace, dot;
+    const y = mv => bottom - (bottom - top) * (mv - restMv + 1) / (voltageThresholdMv - restMv + 3);
+    function resize() {
+      if (!svg.clientWidth || width === svg.clientWidth) return;
+      width = svg.clientWidth;
+      right = width - plotRight;
+      bottom = svg.clientHeight - 25;
+      svg.setAttribute("viewBox", `0 0 ${width} ${svg.clientHeight}`);
+      svg.replaceChildren();
+      for (const [mv, lineClass] of [[restMv, "grid"], [voltageThresholdMv, "threshold"]]) {
+        const yy = y(mv);
+        svg.append(svgElement("line", {class: lineClass, x1: plotLeft, x2: right, y1: yy, y2: yy}));
+        const label = svgElement("text", {x: plotLeft - 6, y: yy + 4, "text-anchor": "end"});
+        label.textContent = mv.toFixed(0).replace("-", "−");
+        svg.append(label);
+      }
+      svg.append(svgElement("path", {class: "axis", d: `M${plotLeft} ${top}V${bottom}H${right}`}));
+      for (const [fraction, text] of [[0, "−150 ms"], [0.5, "−75 ms"], [1, "Now"]]) {
+        const x = plotLeft + fraction * (right - plotLeft);
+        const label = svgElement("text", {x, y: bottom + 17, "text-anchor": fraction === 1 ? "end" : "middle"});
+        label.textContent = text;
+        svg.append(label);
+      }
+      trace = svgElement("path", {class: "trace"});
+      dot = svgElement("circle", {class: "sample-dot", r: 3.6, cx: right});
+      svg.append(trace, dot);
+    }
+    function render(index) {
+      if (!trace) return;
+      const start = index - windowSteps;
+      const points = [];
+      for (let k = Math.max(0, start); k <= index; k++) {
+        const x = (plotLeft + (right - plotLeft) * (k - start) / windowSteps).toFixed(2);
+        const sample = voltageSamples[k];
+        if (sample.fired) points.push(x + " " + y(voltageThresholdMv).toFixed(2));
+        points.push(x + " " + y(sample.mv).toFixed(2));
+      }
+      trace.setAttribute("d", "M" + points.join(" L"));
+      dot.setAttribute("cy", y(voltageSamples[index].mv));
+    }
+    return {resize, render};
+  }
+
   const slider = byId("run-time");
   const play = byId("play");
   const cue = byId("cue-value");
   const plots = [
     createPlot("imu-plot", "imu", [7, 12], [8, 10, 12], false),
-    createPlot("rms-plot", "rms", [0, 2.2], [0, 1, 2], true)
+    createPlot("rms-plot", "rms", [0, 2.2], [0, 1, 2], true),
+    createPlot("spike-plot", "spikes", [0, 1], [], true)
   ];
+  const voltageDetail = createVoltageDetail();
   let timeS = 0;
   let frameId = null;
 
@@ -298,6 +396,8 @@
     byId("time-value").textContent = tS.toFixed(2) + " s";
     slider.setAttribute("aria-valuetext", tS.toFixed(2) + " seconds");
     const sample = samples[Math.floor((tS + 1e-9) * sampleHz)];
+    const lifIndex = Math.floor((tS + 1e-9) / lifStepS);
+    const voltage = voltageSamples[lifIndex];
     byId("imu-value").textContent = sample.imu.toFixed(2) + " m/s²";
     byId("rms-value").textContent = sample.rms === null ? "—" : sample.rms.toFixed(2) + " m/s²";
     const state = sample.rms === null ? "Calibrating" : sample.detected ? "Detected" : "Below threshold";
@@ -305,7 +405,11 @@
       cue.textContent = state;
       cue.dataset.detected = sample.detected;
     }
+    byId("current-value").textContent = (sample.currentA * 1e12).toFixed(2) + " pA";
+    byId("voltage-value").textContent = voltage.mv.toFixed(2).replace("-", "−") + " mV";
+    byId("spike-count").textContent = voltage.spikeCount;
     for (const plot of plots) plot.render(tS, sample);
+    voltageDetail.render(lifIndex);
   }
 
   function stop() {
@@ -343,6 +447,7 @@
   const main = document.querySelector("main");
   function resize() {
     for (const plot of plots) plot.resize();
+    voltageDetail.resize();
     render(timeS);
     const embed = window.frameElement?.closest(".vibration-bumps-playground");
     if (embed) window.frameElement.parentElement.style.height = Math.ceil(main.getBoundingClientRect().height + 2) + "px";

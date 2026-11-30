@@ -345,9 +345,11 @@ def check_head_direction_maze(book, base):
         )
 
     lab.locator('#forward').click()
+    wait_for_note('Step complete.')
     wait_for_position('x 0.25 m, y −1.15 m')
     assert abs(degrees('decoded-yaw')) < 0.2
     lab.locator('#reverse').click()
+    wait_for_note('Step complete.')
     wait_for_position('x 0.00 m, y −1.15 m')
     assert abs(degrees('gyro-rate')) < 0.2
 
@@ -373,6 +375,7 @@ def check_head_direction_maze(book, base):
     assert abs(wrap_error) < 4
 
     lab.locator('#forward').click()
+    wait_for_note('Step complete.')
     wait_for_position('x 0.00 m, y −0.90 m')
     lab.locator('#forward').click()
     wait_for_note('Wall reached.')

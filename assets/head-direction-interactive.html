@@ -230,9 +230,12 @@
   let onLoop = true;
   let lastGyro = 0;
 
+  function signedFixed(value, precision) {
+    return Number(value.toFixed(precision)).toFixed(precision).replace("-", "−");
+  }
+
   function angleLabel(angle, precision = 1) {
-    const value = Number((angle / deg).toFixed(precision));
-    return value.toFixed(precision).replace("-", "−") + "°";
+    return signedFixed(angle / deg, precision) + "°";
   }
 
   function showAngle(id, angle, suffix = "") {
@@ -344,7 +347,7 @@
     byId("cue-input").setAttribute("opacity", cueSwitch.checked ? "1" : ".3");
     if (motion?.type !== "turn") slider.value = Math.round(pose.yaw / deg);
     byId("target-yaw").textContent = angleLabel(slider.valueAsNumber * deg, 0);
-    byId("position").textContent = `x ${pose.x.toFixed(2)} m, y ${pose.y.toFixed(2)} m`.replaceAll("-", "−");
+    byId("position").textContent = `x ${signedFixed(pose.x, 2)} m, y ${signedFixed(pose.y, 2)} m`;
     byId("bias-value").textContent = angleLabel(bias.valueAsNumber * deg, 0) + "/s";
     showAngle("pose-yaw", pose.yaw);
     showAngle("decoded-yaw", decoded);

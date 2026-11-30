@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot speed bump experiment</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #182f45;
+    --muted: #486074;
+    --line: #d5e1ec;
+    --blue: #185f9d;
+    --teal: #09776c;
+    --amber: #92470b;
+    --cue-fill: #ffe9ca;
+    color: var(--ink);
+    font: 16px/1.4 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: white; }
+  main { max-width: 820px; margin: auto; padding: 14px; }
+  .track { display: block; width: 100%; height: auto; background: #f6f9fc; border: 1px solid var(--line); border-radius: 9px; }
+  .track text { fill: var(--muted); font-size: 18px; text-anchor: middle; }
+  .track .bump-label { fill: var(--amber); font-weight: 650; }
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 10px 0; }
+  .time-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .9rem; }
+  .time-label label { font-weight: 650; }
+  .time-label output { color: var(--blue); font-variant-numeric: tabular-nums; }
+  input[type="range"] { display: block; margin: 3px 0 0; width: 100%; min-height: 32px; accent-color: var(--blue); }
+  .buttons { display: flex; gap: 7px; }
+  button { min-height: 44px; padding: 7px 11px; border: 1px solid #a9bdd0; border-radius: 7px; color: var(--ink); background: white; font: 650 .9rem/1.2 system-ui, sans-serif; cursor: pointer; }
+  #play { min-width: 86px; color: white; background: var(--blue); border-color: var(--blue); }
+  button:hover { box-shadow: 0 0 0 2px #c9def1; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 12px; padding: 8px 5px; background: #edf5fb; border-radius: 8px; }
+  .readings div { padding: 0 4px; }
+  dt { font-size: .83rem; color: var(--muted); }
+  dd { margin: 2px 0 0; font-size: .94rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+  #cue-value[data-detected="true"] { color: var(--amber); }
+  figure { margin: 0 0 7px; }
+  figcaption { margin: 0 0 3px; font-weight: 650; font-size: .92rem; }
+  .plot { display: block; width: 100%; height: 116px; border-radius: 6px; background: #fbfdff; }
+  #rms-plot { height: 137px; }
+  .plot text { fill: var(--muted); font-size: 12px; }
+  .plot line, .plot path { fill: none; }
+  .grid { stroke: #dfe9f1; }
+  .axis { stroke: #98aabd; }
+  .crest { stroke: #788a9b; stroke-dasharray: 2 4; }
+  .threshold { stroke: var(--amber); stroke-dasharray: 5 4; }
+  .cue-band { fill: var(--cue-fill); }
+  .trace { stroke: var(--blue); stroke-width: 1.8; stroke-linejoin: round; }
+  #imu-plot .trace { stroke: var(--teal); }
+  .playhead { stroke: #344e65; }
+  .sample-dot { fill: var(--blue); stroke: white; stroke-width: 1.3; }
+  #imu-plot .sample-dot { fill: var(--teal); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--muted); font-size: .82rem; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .key { display: inline-block; width: 16px; }
+  .key.crest { border-top: 2px dotted #788a9b; }
+  .key.threshold { border-top: 2px dashed var(--amber); }
+  .key.cue-band { height: 10px; background: var(--cue-fill); }
+  @media (max-width: 460px) {
+    main { padding: 10px; }
+    .track text { font-size: 23px; }
+    .controls { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .buttons button { flex: 1; }
+    .readings { gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<main aria-label="Speed bump vibration experiment">
+  <svg class="track" viewBox="0 0 660 143" role="img" aria-labelledby="track-title">
+    <title id="track-title">Side view of a mobile robot crossing two speed bumps from left to right</title>
+    <path id="road-fill" fill="#e1eaf2"/>
+    <g id="bump-fills" fill="#ffd68f"></g>
+    <path id="road-profile" fill="none" stroke="#607b92" stroke-width="2"/>
+    <g stroke="#7e91a2" stroke-width="1.3">
+      <path d="M94 104v8 M226 104v8 M358 104v8 M490 104v8 M622 104v8"/>
+    </g>
+    <text x="94" y="133">0 m</text>
+    <text x="226" y="133">1 m</text>
+    <text x="358" y="133">2 m</text>
+    <text x="490" y="133">3 m</text>
+    <text x="622" y="133">4 m</text>
+    <text class="bump-label" x="226" y="25">Bump 1</text>
+    <text class="bump-label" x="424" y="25">Bump 2</text>
+    <g id="robot-body">
+      <path d="M-43 -18H27L44 -9V-3H-43Z" fill="#185f9d" stroke="#153c5e" stroke-width="2"/>
+      <rect x="-21" y="-27" width="34" height="9" rx="3" fill="#b2d5ed" stroke="#153c5e" stroke-width="1.5"/>
+      <rect x="-4" y="-32" width="9" height="6" rx="2" fill="#09776c"/>
+      <path d="M33 -11h7" stroke="#f5cf78" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="rear-wheel">
+      <circle r="8" fill="#203b52"/><circle r="3.2" fill="#b5c8d8"/>
+    </g>
+    <g id="front-wheel">
+      <circle r="8" fill="#203b52"/><circle r="3.2" fill="#b5c8d8"/>
+    </g>
+  </svg>
+
+  <div class="controls">
+    <div>
+      <div class="time-label"><label for="run-time">Run time</label><output id="time-value" for="run-time" aria-live="off">0.00 s</output></div>
+      <input id="run-time" type="range" min="0" max="4.5" step="0.005" value="0">
+    </div>
+    <div class="buttons">
+      <button id="play" type="button">Play run</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <dl class="readings">
+    <div><dt>IMU z</dt><dd id="imu-value">9.81 m/s²</dd></div>
+    <div><dt>100 ms RMS</dt><dd id="rms-value">—</dd></div>
+    <div><dt>Vibration cue</dt><dd id="cue-value" role="status">Calibrating</dd></div>
+  </dl>
+
+  <figure>
+    <figcaption>Raw vertical acceleration (m/s²)</figcaption>
+    <svg id="imu-plot" class="plot" role="img" aria-label="Raw vertical accelerometer samples up to the selected time"></svg>
+  </figure>
+  <figure>
+    <figcaption>Trailing RMS (m/s²)</figcaption>
+    <svg id="rms-plot" class="plot" role="img" aria-label="Trailing RMS and threshold crossings on the same time axis"></svg>
+  </figure>
+  <div class="legend">
+    <span><i class="key crest" aria-hidden="true"></i>Wheel at crest</span>
+    <span><i class="key threshold" aria-hidden="true"></i>0.40 m/s² threshold</span>
+    <span><i class="key cue-band" aria-hidden="true"></i>Cue active</span>
+  </div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const durationS = 4.5;
+  const departureS = 0.5;
+  const speedMps = 1;
+  const wheelbaseM = 0.5;
+  const widthM = 0.4;
+  const bumps = [{centerM: 1, heightM: 0.02}, {centerM: 2.5, heightM: 0.03}];
+  const sampleHz = 200;
+  const calibrationSamples = 60;
+  const windowSamples = 20;
+  const threshold = 0.4;
+  const crestTimes = bumps.flatMap(({centerM}) => [
+    departureS + centerM / speedMps,
+    departureS + (centerM + wheelbaseM) / speedMps
+  ]);
+
+  function terrainAt(xM) {
+    for (const {centerM, heightM} of bumps) {
+      const q = 2 * (xM - centerM) / widthM;
+      if (Math.abs(q) < 1) {
+        const edge = 1 - q ** 2;
+        return {
+          heightM: heightM * edge ** 3,
+          curvature: 24 * heightM / widthM ** 2 * edge * (5 * q ** 2 - 1)
+        };
+      }
+    }
+    return {heightM: 0, curvature: 0};
+  }
+
+  function wheelPositions(tS) {
+    const frontM = speedMps * Math.max(0, tS - departureS);
+    return [frontM, frontM - wheelbaseM];
+  }
+
+  const samples = Array.from({length: durationS * sampleHz + 1}, (_, k) => {
+    const tS = k / sampleHz;
+    const [frontM, rearM] = wheelPositions(tS);
+    // Differentiate the midpoint height twice on the constant-speed segment.
+    const az = speedMps ** 2 * (terrainAt(frontM).curvature + terrainAt(rearM).curvature) / 2;
+    const ripple = 0.018 * Math.sin(2 * Math.PI * 11 * tS) + 0.009 * Math.sin(2 * Math.PI * 31 * tS);
+    return {tS, imu: 9.81 + az + ripple, rms: null, detected: false};
+  });
+  const bias = samples.slice(0, calibrationSamples).reduce((sum, sample) => sum + sample.imu, 0) / calibrationSamples;
+  const activeSpans = [];
+  for (let k = calibrationSamples; k < samples.length; k++) {
+    const sample = samples[k];
+    const window = samples.slice(k - windowSamples + 1, k + 1);
+    sample.rms = Math.sqrt(window.reduce((sum, point) => sum + (point.imu - bias) ** 2, 0) / windowSamples);
+    sample.detected = sample.rms >= threshold;
+    if (sample.detected && !samples[k - 1].detected) activeSpans.push([sample.tS, durationS]);
+    if (!sample.detected && samples[k - 1].detected) activeSpans.at(-1)[1] = sample.tS;
+  }
+
+  const trackX = xM => 94 + 132 * xM;
+  const roadY = xM => 103 - 520 * terrainAt(xM).heightM;
+  function roadCurve(startM, endM, segments) {
+    return Array.from({length: segments + 1}, (_, i) => {
+      const xM = startM + (endM - startM) * i / segments;
+      return `${trackX(xM).toFixed(2)} ${roadY(xM).toFixed(2)}`;
+    }).join(" L");
+  }
+
+  function svgElement(tag, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+
+  const roadStartM = -0.58;
+  const road = "M" + roadCurve(roadStartM, 4.18, 480);
+  byId("road-profile").setAttribute("d", road);
+  byId("road-fill").setAttribute("d", road + ` V117 H${trackX(roadStartM)} Z`);
+  for (const {centerM} of bumps) {
+    byId("bump-fills").append(svgElement("path", {
+      d: "M" + roadCurve(centerM - widthM / 2, centerM + widthM / 2, 50) + " Z"
+    }));
+  }
+
+  function createPlot(id, field, domain, yTicks, withTimeAxis) {
+    const svg = byId(id);
+    const left = 34;
+    const top = 9;
+    let width = 0;
+    let right, bottom, revealed, playhead, dot;
+    const x = tS => left + (right - left) * tS / durationS;
+    const y = value => bottom - (bottom - top) * (value - domain[0]) / (domain[1] - domain[0]);
+    function resize() {
+      if (!svg.clientWidth || width === svg.clientWidth) return;
+      width = svg.clientWidth;
+      right = width - 14;
+      bottom = svg.clientHeight - (withTimeAxis ? 25 : 10);
+      svg.setAttribute("viewBox", `0 0 ${width} ${svg.clientHeight}`);
+      svg.replaceChildren();
+      function add(tag, attributes) {
+        const node = svgElement(tag, attributes);
+        svg.append(node);
+        return node;
+      }
+      revealed = svgElement("rect", {x: left - 1, y: top, width: 0, height: bottom - top});
+      const clip = add("clipPath", {id: id + "-past"});
+      clip.append(revealed);
+      const history = add("g", {"clip-path": `url(#${id}-past)`});
+      if (withTimeAxis) {
+        for (const [start, end] of activeSpans) {
+          history.append(svgElement("rect", {class: "cue-band", x: x(start), y: top, width: x(end) - x(start), height: bottom - top}));
+        }
+      }
+      for (const value of yTicks) {
+        add("line", {class: "grid", x1: left, x2: right, y1: y(value), y2: y(value)});
+        add("text", {x: left - 6, y: y(value) + 4, "text-anchor": "end"}).textContent = value;
+      }
+      for (const tS of [0, 1, 2, 3, 4]) {
+        add("line", {class: "grid", x1: x(tS), x2: x(tS), y1: top, y2: bottom});
+        if (withTimeAxis) add("text", {x: x(tS), y: bottom + 17, "text-anchor": "middle"}).textContent = tS + " s";
+      }
+      for (const tS of crestTimes) add("line", {class: "crest", x1: x(tS), x2: x(tS), y1: top, y2: bottom});
+      if (withTimeAxis) add("line", {class: "threshold", x1: left, x2: right, y1: y(threshold), y2: y(threshold)});
+      add("path", {class: "axis", d: `M${left} ${top}V${bottom}H${right}`});
+      const trace = samples.filter(sample => sample[field] !== null).map(sample =>
+        `${x(sample.tS).toFixed(2)} ${y(sample[field]).toFixed(2)}`
+      );
+      add("path", {class: "trace", d: "M" + trace.join(" L"), "clip-path": `url(#${id}-past)`});
+      playhead = add("line", {class: "playhead", y1: top, y2: bottom});
+      dot = add("circle", {class: "sample-dot", r: 3.6});
+    }
+    function render(tS, sample) {
+      if (!playhead) return;
+      const cursor = x(tS);
+      const sampleX = x(sample.tS);
+      revealed.setAttribute("width", sampleX - left + 1);
+      playhead.setAttribute("x1", cursor);
+      playhead.setAttribute("x2", cursor);
+      dot.style.display = sample[field] === null ? "none" : "";
+      if (sample[field] !== null) {
+        dot.setAttribute("cx", sampleX);
+        dot.setAttribute("cy", y(sample[field]));
+      }
+    }
+    return {resize, render};
+  }
+
+  const slider = byId("run-time");
+  const play = byId("play");
+  const cue = byId("cue-value");
+  const plots = [
+    createPlot("imu-plot", "imu", [7, 12], [8, 10, 12], false),
+    createPlot("rms-plot", "rms", [0, 2.2], [0, 1, 2], true)
+  ];
+  let timeS = 0;
+  let frameId = null;
+
+  function render(tS) {
+    timeS = tS;
+    const [frontM, rearM] = wheelPositions(tS);
+    const frontX = trackX(frontM), rearX = trackX(rearM);
+    const frontY = roadY(frontM) - 8, rearY = roadY(rearM) - 8;
+    const pitch = Math.atan2(frontY - rearY, frontX - rearX) * 180 / Math.PI;
+    byId("front-wheel").setAttribute("transform", `translate(${frontX} ${frontY})`);
+    byId("rear-wheel").setAttribute("transform", `translate(${rearX} ${rearY})`);
+    byId("robot-body").setAttribute("transform", `translate(${(frontX + rearX) / 2} ${(frontY + rearY) / 2}) rotate(${pitch})`);
+
+    slider.value = tS;
+    byId("time-value").textContent = tS.toFixed(2) + " s";
+    slider.setAttribute("aria-valuetext", tS.toFixed(2) + " seconds");
+    const sample = samples[Math.floor((tS + 1e-9) * sampleHz)];
+    byId("imu-value").textContent = sample.imu.toFixed(2) + " m/s²";
+    byId("rms-value").textContent = sample.rms === null ? "—" : sample.rms.toFixed(2) + " m/s²";
+    const state = sample.rms === null ? "Calibrating" : sample.detected ? "Detected" : "Below threshold";
+    if (cue.textContent !== state) {
+      cue.textContent = state;
+      cue.dataset.detected = sample.detected;
+    }
+    for (const plot of plots) plot.render(tS, sample);
+  }
+
+  function stop() {
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    play.textContent = timeS === durationS ? "Replay run" : "Play run";
+  }
+
+  play.addEventListener("click", () => {
+    if (frameId !== null) {
+      stop();
+      return;
+    }
+    if (timeS === durationS) render(0);
+    const offsetS = timeS;
+    let startedMs;
+    function advance(nowMs) {
+      startedMs ??= nowMs;
+      render(Math.min(durationS, offsetS + (nowMs - startedMs) / 1000));
+      if (timeS < durationS) frameId = requestAnimationFrame(advance);
+      else stop();
+    }
+    play.textContent = "Pause";
+    frameId = requestAnimationFrame(advance);
+  });
+  slider.addEventListener("input", () => {
+    render(slider.valueAsNumber);
+    stop();
+  });
+  byId("reset").addEventListener("click", () => {
+    render(0);
+    stop();
+  });
+
+  const main = document.querySelector("main");
+  function resize() {
+    for (const plot of plots) plot.resize();
+    render(timeS);
+    const embed = window.frameElement?.closest(".vibration-bumps-playground");
+    if (embed) window.frameElement.parentElement.style.height = Math.ceil(main.getBoundingClientRect().height + 2) + "px";
+  }
+  new ResizeObserver(resize).observe(main);
+  resize();
+</script>
+</body>
+</html>

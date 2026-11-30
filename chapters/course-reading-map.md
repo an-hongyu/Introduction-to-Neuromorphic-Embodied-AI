@@ -33,7 +33,7 @@ The foundation sequence is Neurons and Synapses (Chapter 1), Computational Model
 | 2 | [Visual Perception](../notebooks/visual_perception.ipynb) | RGB cue features and the resulting LIF spike counts |
 | 3 | [LiDAR Encoding](../notebooks/lidar_encoding.ipynb) | 36 scan sectors, distance-to-rate mapping, and an explicit validity mask |
 | 4 | [Vibration Encoding](../notebooks/vibration_encoding.ipynb) | Stationary bias calibration and causal trailing RMS |
-| 5 | [Hebbian Learning and Associative Learning](../notebooks/hebbian_learning.ipynb) | Partial-cue recall, an illustrative STDP window, and paired-cue conditioning with a LIF readout |
+| 5 | [Fear Conditioning with a Mobile Robot](../notebooks/hebbian_learning.ipynb) | Light and vibration pairing, LIF readout, and a light-only test of the robot's reverse response |
 | 6 | [Spatial Cell Models — Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, and an occupancy-normalized rate map |
 | 7 | [Spatial Cell Models — Grid-to-Place Mapping](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, weighted readout, and periodic-alias controls |
 | 8 | [Spatial Cell Models — Head-Direction Cells](../notebooks/head_direction_cells.ipynb) | Circular tuning, uneven heading exposure, and spikes per second |

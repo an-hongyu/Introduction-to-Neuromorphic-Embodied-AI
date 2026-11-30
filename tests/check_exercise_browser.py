@@ -229,6 +229,79 @@ def check_speed_bumps(book, base):
     book.set_viewport_size({'width': 1500, 'height': 1000})
 
 
+def check_fear_conditioning(book, base):
+    response = book.goto(base + '/notebooks/hebbian-learning/#lab-5-fear-conditioning')
+    assert response and response.ok
+    selector = 'iframe[src$="/fear-conditioning-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#trial-time')
+    slider.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/fear-conditioning-interactive.html'))
+
+    def seek(t):
+        slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
+
+    def robot_x():
+        transform = lab.locator('#robot').get_attribute('transform')
+        return float(transform.removeprefix('translate(').split()[0])
+
+    cases = (
+        (0, 'true', 'false', '60.00 pA', '0', '0.00 m', '0.050'),
+        (1, 'false', 'true', '250.00 pA', '24', '−0.20 m', '0.050'),
+        (2, 'true', 'true', '390.38 pA', '42', '−0.20 m', '0.732'),
+        (3, 'true', 'false', '196.34 pA', '16', '−0.20 m', '0.732'),
+    )
+    for step, light, vibration, current, spikes, position, weight in cases:
+        lab.locator(f'button[data-step="{step}"]').click()
+        start_x = robot_x()
+        assert lab.locator('#light-face').get_attribute('data-on') == light
+        assert lab.locator('#vibration-waves').get_attribute('data-on') == vibration
+        assert lab.locator('#current-value').inner_text() == current
+        if step == 2:
+            assert lab.locator('#weight-value').inner_text() == '0.702'
+        seek(0.499)
+        assert robot_x() == start_x
+        seek(2.5)
+        assert lab.locator('#spike-count').inner_text() == spikes
+        assert lab.locator('#probe-plot line.spike').count() == int(spikes)
+        assert lab.locator('#position-value').inner_text() == position
+        assert lab.locator('#weight-value').inner_text() == weight
+        assert robot_x() == start_x if step == 0 else robot_x() < start_x
+
+    lab.locator('button[data-step="2"]').click()
+    pairs = lab.locator('#pairings')
+    pairs.evaluate("input => {input.value = 6; input.dispatchEvent(new Event('input'));}")
+    lab.locator('button[data-step="3"]').click()
+    seek(2.5)
+    assert lab.locator('#spike-count').inner_text() == '0'
+    assert lab.locator('#position-value').inner_text() == '0.00 m'
+    lab.locator('button[data-step="2"]').click()
+    pairs.press('ArrowRight')
+    lab.locator('button[data-step="3"]').click()
+    seek(2.5)
+    assert int(lab.locator('#spike-count').inner_text()) >= 3
+    assert lab.locator('#position-value').inner_text() == '−0.20 m'
+
+    seek(1.1)
+    assert lab.locator('#reverse-arrow').get_attribute('data-on') == 'true'
+    lab.locator('main').screenshot(path=str(OUT / 'fear-conditioning-desktop.png'))
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'fear-conditioning-mobile.png'))
+    lab.get_by_role('button', name='Restart trial').click()
+    lab.get_by_role('button', name='Play trial').click()
+    child.wait_for_function('document.querySelector("#trial-time").valueAsNumber > 0.55')
+    lab.get_by_role('button', name='Pause').click()
+    paused = slider.input_value()
+    book.wait_for_timeout(120)
+    assert slider.input_value() == paused
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def run_checks(base: str) -> dict:
     with sync_playwright() as pw:
         launch = dict(headless=True, args=['--no-sandbox'])
@@ -317,6 +390,7 @@ def run_checks(base: str) -> dict:
             book = display.new_page()
             check_one_beam_lidar(book, base)
             check_speed_bumps(book, base)
+            check_fear_conditioning(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

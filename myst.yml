@@ -48,8 +48,6 @@ project:
       children:
       - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
-    - file: chapters/11-lif-probability-multiplication.md
-      hidden: true
   - title: Computational Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb
@@ -67,6 +65,11 @@ project:
     - file: chapters/course-reading-map.md
     - file: chapters/01-introduction.md
     - file: chapters/roadmap.md
+  - title: Research
+    children:
+    - file: chapters/research.md
+    - file: chapters/11-lif-probability-multiplication.md
+      hidden: true
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

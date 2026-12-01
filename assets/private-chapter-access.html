@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Private Chapter 10 access</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #233f4f; background: #fff; font-size: 16px; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; overflow-x: hidden; }
+    main { padding: 18px 16px 4px; }
+    .access-header { padding: 0 5px 16px; }
+    .private-label { display: inline-block; margin: 0 0 10px; padding: 4px 9px; border: 1px solid #b8d5dd; border-radius: 5px; color: #185566; background: #eef7f9; font-size: 14px; font-weight: 650; }
+    p { margin: 0 0 9px; line-height: 1.65; }
+    .english { color: #526e7d; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 12px; }
+    a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border: 1px solid #b9cdd6; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; text-decoration: none; cursor: pointer; }
+    a { color: #fff; border-color: #167688; background: #167688; }
+    a:hover { background: #105d6c; }
+    button { color: #294b5b; background: #fff; }
+    button:hover { background: #f1f6f8; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #2b8fa5; outline-offset: 3px; }
+    #access-status { margin: 0; color: #55717f; font-size: 14px; }
+    #access-status.ready { color: #1b7063; }
+    iframe { display: block; width: 100%; height: 600px; margin: 0; border: 0; border-top: 1px solid #e0e9ee; background: #fff; }
+    noscript p { padding: 12px; border: 1px solid #c7d9e1; background: #f5f9fb; }
+    @media (max-width: 480px) {
+      main { padding: 14px 9px 4px; }
+      .actions { flex-direction: column; }
+      a, button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main id="chapter-access">
+    <header class="access-header">
+      <p class="private-label">仅作者访问 · Author only</p>
+      <p>首次访问请先在新标签页使用你的 ChatGPT 账户登录，然后回到这里点击“重新加载本章”。</p>
+      <p class="english" lang="en">First, sign in with your authorized ChatGPT account in a new tab. Then return here and reload the chapter. If your browser limits embedded sign-in, you can continue reading in that tab.</p>
+      <div class="actions">
+        <a id="open-chapter" href="https://neuromorphic-private-chapter.hongyu-an-8214.chatgpt.site/" target="_blank" rel="noopener noreferrer">登录 / 打开本章 · Sign in / open chapter</a>
+        <button id="reload-chapter" type="button">重新加载本章 · Reload chapter</button>
+      </div>
+      <p id="access-status" role="status" aria-live="polite">正文需要账户验证。此目录入口不会授予访问权限。<span lang="en"> The chapter requires account verification; this book entry does not grant access.</span></p>
+    </header>
+    <noscript><p>请使用上方链接打开私密章节。<span lang="en">Use the link above to open the private chapter.</span></p></noscript>
+    <iframe id="private-content" src="https://neuromorphic-private-chapter.hongyu-an-8214.chatgpt.site/?embed=1" title="Private Chapter 10 — account sign-in required" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      const PRIVATE_ORIGIN = 'https://neuromorphic-private-chapter.hongyu-an-8214.chatgpt.site';
+      const EMBED_URL = PRIVATE_ORIGIN + '/?embed=1';
+      const frame = document.getElementById('private-content');
+      const status = document.getElementById('access-status');
+      const main = document.getElementById('chapter-access');
+      let ready = false;
+      let contentHeight = 600;
+
+      function resizeBookFrame() {
+        try {
+          const outer = window.frameElement;
+          if (!outer || !outer.closest('.private-lif-chapter')) return;
+          const height = Math.ceil(main.getBoundingClientRect().height + 4);
+          outer.parentElement.style.height = height + 'px';
+        } catch (error) {
+          // A standalone access page keeps its normal document scrolling.
+        }
+      }
+
+      function scrollChapter(top) {
+        const withinChapter = Math.min(contentHeight, Math.max(0, top));
+        const localTop = frame.getBoundingClientRect().top + window.scrollY + withinChapter;
+        try {
+          const outer = window.frameElement;
+          if (outer && outer.closest('.private-lif-chapter')) {
+            const bookTop = outer.getBoundingClientRect().top + window.parent.scrollY + localTop;
+            window.parent.scrollTo({ top: Math.max(0, bookTop - 20), behavior: 'auto' });
+            return;
+          }
+        } catch (error) {
+          // A different embedding origin cannot control its parent's document.
+        }
+        window.scrollTo({ top: Math.max(0, localTop - 20), behavior: 'auto' });
+      }
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== PRIVATE_ORIGIN || event.source !== frame.contentWindow) return;
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'lif-private-chapter:ready') {
+          if (typeof data.height !== 'number' || !Number.isFinite(data.height)) return;
+          contentHeight = Math.min(50000, Math.max(600, Math.ceil(data.height)));
+          frame.style.height = contentHeight + 'px';
+          ready = true;
+          status.textContent = '本章已在下方加载。Chapter loaded below.';
+          status.classList.add('ready');
+          resizeBookFrame();
+        } else if (data.type === 'lif-private-chapter:scroll' && ready) {
+          if (typeof data.top !== 'number' || !Number.isFinite(data.top)) return;
+          scrollChapter(data.top);
+        }
+      });
+
+      document.getElementById('reload-chapter').addEventListener('click', function () {
+        ready = false;
+        contentHeight = 600;
+        frame.style.height = contentHeight + 'px';
+        status.classList.remove('ready');
+        status.textContent = '正在等待受保护的章节；如有登录提示，请先登录。Waiting for the protected chapter; sign in if prompted.';
+        frame.src = EMBED_URL;
+        resizeBookFrame();
+      });
+
+      // A frame load can be a sign-in screen. Only the protected chapter's
+      // validated ready message changes the content-ready status.
+      if ('ResizeObserver' in window) new ResizeObserver(resizeBookFrame).observe(main);
+      window.addEventListener('resize', resizeBookFrame);
+      resizeBookFrame();
+    })();
+  </script>
+</body>
+</html>

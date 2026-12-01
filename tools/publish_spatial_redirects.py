@@ -119,7 +119,7 @@ def publish() -> None:
         "id-2-feature-definitions-and-validity-masks": LAB_MAP,
         "id-3-synthetic-color-patches": "notebooks/visual-perception/#id-3-compare-feature-values-and-spikes",
         "id-4-causal-vibration-detection": "notebooks/vibration-encoding/#id-2-detect-a-vibration-interval",
-        "id-5-thirty-six-lidar-sectors": "notebooks/lidar-encoding/#id-2-encode-a-scan-with-a-missing-sector",
+        "id-5-thirty-six-lidar-sectors": "notebooks/lidar-encoding/#lab-3-one-beam",
         "references": "chapters/course-reading-map/#topic-crosswalk",
     })
 

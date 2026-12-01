@@ -72,7 +72,11 @@ assert not any(name in chapter or name in asset for name in private_names)
 if args.built:
     site = ROOT / "_build" / "html"
     built_access = site / "private-chapter-access.html"
-    assert built_access.read_text() == asset
+    # The existing exercise post-build pass adds this same-origin helper to
+    # every HTML file. Permit only that known addition to the access panel.
+    exercise_helper = '<script defer src="/Introduction-to-Neuromorphic-Embodied-AI/exercise-resize.js"></script>'
+    built_access_html = built_access.read_text()
+    assert built_access_html.replace(exercise_helper, "", 1) == asset
     published = site / "chapters" / "lif-probability-multiplication" / "index.html"
     html = published.read_text()
     assert "Private Chapter 10 access" in html

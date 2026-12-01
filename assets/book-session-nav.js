@@ -65,6 +65,12 @@
       }
       doc.querySelectorAll('.myst-primary-sidebar-toc').forEach(nav => {
         const toc = nav.querySelector('.myst-toc') || nav;
+        // The protected chapter may now appear in the static Research TOC.
+        // Do not inject a duplicate account-only entry in that case.
+        if (toc.querySelector('a[href="' + BASE + '/chapters/lif-probability-multiplication"], a[href="' + BASE + '/chapters/lif-probability-multiplication/"]')) {
+          nav.querySelectorAll('[' + ENTRY_ATTRIBUTE + ']').forEach(node => node.remove());
+          return;
+        }
         const previous = nav.querySelector('a[href="' + BASE + '/chapters/associative-learning-robot"], a[href="' + BASE + '/chapters/associative-learning-robot/"]');
         // The folder's children may be unmounted while collapsed. In that case
         // retain an accessible owner entry immediately before the lab group.

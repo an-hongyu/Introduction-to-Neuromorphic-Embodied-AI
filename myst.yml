@@ -69,7 +69,6 @@ project:
     children:
     - file: chapters/research.md
     - file: chapters/11-lif-probability-multiplication.md
-      hidden: true
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

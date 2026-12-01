@@ -44,7 +44,7 @@ assert not any(item.get("file") == CHAPTER for item in children)
 assert toc[group_index + 1]["title"] == "Computational Laboratories"
 research = next(item for item in toc if item.get("title") == "Research")
 assert research["children"][0]["file"] == "chapters/research.md"
-assert research["children"][1] == {"file": CHAPTER, "hidden": True}
+assert research["children"][1] == {"file": CHAPTER}
 assert (ROOT / "chapters/research.md").exists()
 assert config["project"]["static_files"].count("assets/book-session-nav.js") == 1
 home = (ROOT / "index.md").read_text()
@@ -97,40 +97,23 @@ if args.built:
     assert "private-chapter-access.html" in html
     assert '<meta name="robots" content="noindex, nofollow, noarchive">' in html
     assert not any(p.name in private_names for p in site.rglob("*")), "Protected files entered the public build."
-    navigation = re.findall(r'<a[^>]+title="(Chapter \d+[^\"]*)"', html)
-    numbers = [int(re.match(r"Chapter (\d+)", title)[1]) for title in navigation]
-    # A hidden page has no selected public folder, so the theme may render
-    # all public chapter groups collapsed. Only the private entry must be absent.
-    assert 10 not in numbers
+    # The protected chapter's title and access portal should be discoverable
+    # under Research, but its private payload must remain behind the login gate.
+    research_page = (site / "chapters" / "research" / "index.html").read_text()
+    assert "Chapter 10" in research_page and "lif-probability-multiplication" in research_page, "Chapter 10 missing from Research navigation"
     nav_script = '<script defer src="/Introduction-to-Neuromorphic-Embodied-AI/book-session-nav.js"></script>'
     assert nav_script in html and nav_script not in built_access_html
     assert (site / "book-session-nav.js").read_text() == (ROOT / "assets" / "book-session-nav.js").read_text()
     slug = "lif-probability-multiplication"
-    # MyST may serialize the source TOC, including hidden file names, in its
-    # hydration scripts. Check the rendered homepage rather than that config.
-    home_markup = re.sub(r'<(script|style)\b[^>]*>.*?</\1\s*>', "",
-                         (site / "index.html").read_text(), flags=re.I | re.S)
-    assert slug not in home_markup and "Chapter 10" not in home_markup, "Hidden chapter advertised on public homepage."
     for page_file in site.rglob("*.html"):
         text = page_file.read_text()
         if 'class="myst-primary-sidebar' not in text:
             continue
         assert text.count(nav_script) == 1, f"Missing/duplicate account navigation script: {page_file}"
-        links = re.findall(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>', text)
-        def is_chapter_link(href):
-            parts = urlsplit(href)
-            if parts.netloc and parts.netloc != "an-hongyu.github.io":
-                return False
-            path = parts.path.rstrip("/")
-            base = "/Introduction-to-Neuromorphic-Embodied-AI"
-            if path.startswith(base + "/"):
-                path = path[len(base):]
-            return path == "/chapters/" + slug
-        assert not any(is_chapter_link(href) for href in links), f"Hidden chapter advertised in static navigation: {page_file}"
     search = json.loads((site / "myst.search.json").read_text())
     assert search.get("version") == "1" and search["records"], "Search index missing or empty."
     assert not any(slug in record.get("url", "") for record in search["records"]), "Hidden chapter remains in public search."
     sitemap = site / "sitemap.xml"
     assert not sitemap.exists() or slug not in sitemap.read_text(), "Hidden chapter remains in sitemap."
 
-print("Private chapter passed: default-hidden navigation/search, account-gated owner entry, protected iframe, and no copied private assets.")
+print("Private chapter passed: visible Research navigation, excluded search/sitemap, account-gated content, and no copied private assets.")

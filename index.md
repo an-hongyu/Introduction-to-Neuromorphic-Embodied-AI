@@ -47,6 +47,7 @@ The [course-to-book reading map](chapters/course-reading-map.md) connects lectur
 | [7. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
 | [8. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One executable Nengo neuron and a staged simulator integration guide |
 | [9. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
+| [10. LIF Probability Multiplication — Private](chapters/11-lif-probability-multiplication.md) | Author-only research chapter; sign in to read within the book |
 
 ## Explore models within Chapter 4
 
@@ -79,7 +80,7 @@ Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for th
 
 The labs assume introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. They use NumPy and Matplotlib and run on a standard laptop or Google Colab. The [Nengo companion notebook](notebooks/nengo_single_neuron.ipynb) includes installation instructions.
 
-> **Project status.** The book has nine numbered chapters and ten numbered labs. Chapter 4 covers spatial-cell models. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
+> **Project status.** The book has nine public chapters, a private Chapter 10, and ten numbered labs. Chapter 4 covers spatial-cell models. Chapter 10 is available only to the author's authorized account. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
 
 ## Citation
 

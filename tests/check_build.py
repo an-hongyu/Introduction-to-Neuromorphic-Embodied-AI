@@ -133,3 +133,4 @@ for page in html_files:
 print(f'Verified {len(html_files)} HTML pages, equations, notebook, figures, and {len(checked)} local URLs.')
 
 subprocess.run([sys.executable, str(Path(__file__).with_name("check_lidar_chapter.py"))], check=True)
+subprocess.run([sys.executable, str(Path(__file__).with_name("check_private_chapter.py")), "--built"], check=True)

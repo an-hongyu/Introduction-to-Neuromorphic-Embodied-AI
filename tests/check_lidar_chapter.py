@@ -54,46 +54,17 @@ solutions=(root/'chapters/solutions-embodied.md').read_text()
 answers=solutions.split('## Chapter 7',1)[1].split('## Chapter 8',1)[0]
 assert len(re.findall(r'^\d+\. ',answers,re.M))==16
 assert '(lidar-solutions)=' in solutions
-ns={'__name__':'__chapter7_examples__'}
-blocks=re.findall(r'```python\n(.*?)\n```',s,re.S)
-assert len(blocks)==3
-for i,code in enumerate(blocks):exec(compile(code,f'Chapter7-example-{i+1}','exec'),ns)
-encode=ns['sector_encode'];sample=ns['poisson_bin_counts'];lif=ns['lidar_lif_spikes']
-# Independently verify the new distance -> current -> LIF spikes teaching example.
-test_d=np.array([0.5,1.5,3.0,4.5,np.nan])
-test_valid=np.isfinite(test_d)
-test_spikes,test_rates,test_pA=lif(test_d,test_valid)
-assert np.allclose(test_pA,[262,226,172,118,0])
-assert np.allclose(test_spikes,[52,42,23,0,0],atol=1)
-assert np.array_equal(test_rates,test_spikes)  # A one-second window
-assert test_rates[0]>test_rates[1]>test_rates[2]>test_rates[3]
-assert test_rates[3]==0 and test_rates[4]==0 and not test_valid[4]
-for bad in [lambda:lif([np.nan],[True]),lambda:lif([6.0],[True]),lambda:lif([1.0],[True],dt_s=-1)]:
-    try:bad()
-    except ValueError:pass
-    else:raise AssertionError('Invalid LIF distance encoding input was accepted')
-
-d,r,m=encode([.8,3,np.nan,5],np.deg2rad([0,90,0,179]))
-assert np.array_equal(np.flatnonzero(m),[18,27,35])
-assert np.allclose(d[m],[.8,3,5]) and np.allclose(r[m],[42.8,23,5])
-assert np.isnan(d[~m]).all() and (r[~m]==0).all()
-for angle,index in [(-180,0),(-175,0),(0,18),(90,27),(179,35),(180,0)]:
-    dd,rr,mm=encode([1],[np.deg2rad(angle)]);assert np.flatnonzero(mm).tolist()==[index]
-with np.errstate(all='raise'):
-    dd,rr,mm=encode([np.nan,np.inf,0.01,6,1],[0,0,0,0,np.nan])
-assert not mm.any()
-dd,rr,mm=encode([4,1,4],[0,0,0]);assert dd[18]==1
-c1,m1=sample(r,m,seed=8);c2,m2=sample(r,m,seed=8)
-assert np.array_equal(c1,c2) and c1.shape==(36,500)
-assert (c1[~m]==0).all() and np.array_equal(m1,m)
+# Chapter 7 is a textbook explanation, not a Python coding tutorial.
+# Its neural-encoding equations, examples, and interactive links remain present.
+assert not re.search(r'```python\\n', s)
+assert 'r_k=5+45' in s
+assert 'poisson' in s.lower()
+assert 'lidar_lif_spikes(' not in s
+assert 'lidar-lif-border' in s
 assert np.isclose(3e8*100e-9/2,15)
 assert np.isclose(3e8*1e-9/2,.15)
 assert np.isclose(42.8*.5,21.4)
 assert np.isclose(1-np.exp(-42.8*.001),0.041897,atol=1e-6)
-for call in [lambda:encode([1,2],[0]),lambda:encode([1],[0],sectors=0),lambda:encode([1],[0],range_min=6),lambda:sample([-1],[True]),lambda:sample([1],[True],duration_s=.5001)]:
-    try:call()
-    except ValueError:pass
-    else:raise AssertionError('Invalid encoder input was accepted')
 
 class Page(HTMLParser):
     def __init__(self):super().__init__();self.images=[];self.frames=[];self.ids=set();self.links=[];self.text=[]
@@ -148,4 +119,4 @@ assert 'lidar-solutions' in q.ids
 exercise_links = [x for x in q.links if 'lidar-encoding' in x and 'exercises' in x]
 assert exercise_links
 assert all(unquote(urlsplit(x).fragment) in p.ids for x in exercise_links)
-print('Chapter 7 verified: source figures/videos, 16 exercises/answers, 3 executed code samples including physical-unit LiDAR-to-LIF, and no dataset figures.')
+print('Chapter 7 verified: source figures/videos, 16 exercises/answers, explanatory equations and no inline Python samples, and no dataset figures.')

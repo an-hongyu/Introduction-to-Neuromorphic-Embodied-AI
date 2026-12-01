@@ -37,7 +37,7 @@ The foundation sequence is Neurons and Synapses (Chapter 1), Computational Model
 | 6 | [Spatial Cell Models — Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, and an occupancy-normalized rate map |
 | 7 | [Spatial Cell Models — Grid-to-Place Mapping](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, weighted readout, and periodic-alias controls |
 | 8 | [Spatial Cell Models — Head-Direction Cells](../notebooks/head_direction_cells.ipynb) | Circular tuning, uneven heading exposure, and spikes per second |
-| 9 | [Spatial Cell Models — Border Cells](../notebooks/border_cells.ipynb) | Matched positions before and after a turn, with selected-wall and forward-range maps |
+| 9 | [Spatial Cell Models — Border Cells](../notebooks/border_cells.ipynb) | Free exploration in a circular maze; measured LiDAR ranges drive LIF spikes and a spatial firing-rate map |
 | 10 | [Spatial Cell Models — Speed Cells](../notebooks/speed_cells.ipynb) | Speed from displacement, firing-rate gain, and a heading-balanced control |
 
 Each lab notebook brings its instructions, runnable examples, and exercises together. Download a notebook from its page to edit and run it.

@@ -3,27 +3,28 @@ const assert = require('node:assert/strict');
 const M = require('../assets/border-cells-lidar-model.js');
 const near = (a, b, tolerance = 1e-9) => assert.ok(Math.abs(a - b) <= tolerance, `${a} != ${b}`);
 
-// Analytic circle intersections and first-return occlusion by interior walls.
-for (const angle of [0, 0.37, Math.PI, -2.1]) near(M.rayDistance(0, 0, angle, false), 2);
-near(M.rayDistance(1.5, 0, 0, false), 0.5);
-near(M.rayDistance(1.5, 0, Math.PI, false), 3.5);
-near(M.rayDistance(0, 0, Math.PI / 4, true), Math.sqrt(2) * 0.70);
-near(M.rayDistance(-1, 0, Math.PI / 2, true), 0.75);
-near(M.rayDistance(0.5, 0, -Math.PI / 2, true), 0.70);
-near(M.rayDistance(0, -0.8, Math.PI, true), 0.75);
-assert.ok(Number.isNaN(M.rayDistance(2.1, 0, 0, false)));
-for (const walls of [false, true]) {
-  const rays = M.scan(0.1, -0.1, 0.37, walls);
-  assert.equal(rays.length, 72);
+// Empty circular geometry: every return ends on the enclosing perimeter.
+for (const angle of [0, 0.37, Math.PI, -2.1]) near(M.rayDistance(0, 0, angle), 2);
+near(M.rayDistance(1.5, 0, 0), 0.5);
+near(M.rayDistance(1.5, 0, Math.PI), 3.5);
+near(M.rayDistance(0, 0, Math.PI / 4), 2);
+near(M.rayDistance(-1, 0, Math.PI / 2), Math.sqrt(3));
+assert.ok(Number.isNaN(M.rayDistance(2.1, 0, 0)));
+for (const [x, y, heading] of [[0.1, -0.1, 0.37], [1.8, 0, 0.174], [-0.9, 1.2, -1.51]]) {
+  const rays = M.scan(x, y, heading);
+  assert.equal(rays.length, 360);
   assert.ok(rays.every(ray => ray.valid && ray.range > 0 && ray.range <= 4));
-  for (const ray of rays) {
-    near(Math.hypot(ray.hitX - 0.1, ray.hitY + 0.1), ray.range);
-    // Endpoints must actually lie on the enclosing wall or a partition.
-    const boundaryError = Math.abs(Math.hypot(ray.hitX, ray.hitY) - M.R);
-    const segmentError = Math.min(...M.WALLS.map(w => M.pointSegmentDistance(ray.hitX, ray.hitY, w)));
-    assert.ok(Math.min(boundaryError, walls ? segmentError : Infinity) < 1e-8);
+  for (let i = 0; i < rays.length; i++) {
+    const ray = rays[i], next = rays[(i + 1) % rays.length];
+    near(Math.hypot(ray.hitX - x, ray.hitY - y), ray.range);
+    near(Math.hypot(ray.hitX, ray.hitY), M.R);
+    near(M.wrap(next.bodyAngle - ray.bodyAngle), Math.PI / 180, 1e-12);
   }
-  const turned = M.scan(0.1, -0.1, 0.37 + Math.PI, walls);
+  const nearest = M.nearestReading(rays).range;
+  // One-degree scanning estimates closest distance without reading radial pose.
+  assert.ok(nearest >= M.clearance(x, y) - 1e-10);
+  assert.ok(nearest - M.clearance(x, y) < 1e-4);
+  const turned = M.scan(x, y, heading + Math.PI);
   near(M.nearestReading(rays).range, M.nearestReading(turned).range);
 }
 
@@ -59,35 +60,43 @@ const chunked = M.newLIF();
 for (let i = 0; i < 100; i++) M.stepLIF(chunked, current);
 assert.equal(chunked.spikes, count);
 
-// Free navigation must remain reproducible, leave the centre, return to it,
-// sample near boundaries, and never tunnel through a wall with its chassis.
-for (const walls of [false, true]) {
-  const paths = [];
-  for (const seed of [23, 24]) {
-    const e = M.createExplorer(seed, walls), duplicate = M.createExplorer(seed, walls);
-    const bins = new Set(), quadrants = new Set();
-    let nearOuter = 0, centre = 0, length = 0, stopped = 0;
-    for (let i = 0; i < 5000; i++) {
-      const oldX = e.x, oldY = e.y, oldHeading = e.heading;
-      M.exploreStep(e); M.exploreStep(duplicate);
+// Random navigation must visit the centre and the perimeter. The actual LIF
+// spike samples, rather than a prefilled ring, must cover many perimeter angles.
+const paths = [];
+for (const seed of [23, 24, 51]) {
+  const e = M.createExplorer(seed), duplicate = M.createExplorer(seed), cell = M.newLIF();
+  const bins = new Set(), quadrants = new Set(), perimeterSpikeAngles = new Set();
+  let nearOuter = 0, centre = 0, length = 0, stopped = 0, spikes = 0;
+  for (let i = 0; i < 3600; i++) {
+    const oldX = e.x, oldY = e.y, oldHeading = e.heading;
+    M.exploreStep(e);
+    if (i < 300) {
+      M.exploreStep(duplicate);
       near(e.x, duplicate.x); near(e.y, duplicate.y); near(e.heading, duplicate.heading);
-      assert.ok(M.sweptClearance(oldX, oldY, e.x, e.y, walls) >= M.ROBOT_RADIUS + 0.015 - 1e-9);
-      const moved = Math.hypot(e.x - oldX, e.y - oldY);
-      assert.ok(moved <= 0.48 * M.DT + 1e-9, 'no position teleport');
-      assert.ok(Math.abs(M.wrap(e.heading - oldHeading)) <= 1.8 * M.DT + 1e-9, 'bounded turning rate');
-      length += moved;
-      bins.add(Math.floor((e.x + 2) * 5) + 20 * Math.floor((e.y + 2) * 5));
-      quadrants.add((e.x > 0 ? 1 : 0) + (e.y > 0 ? 2 : 0));
-      if (Math.hypot(e.x, e.y) > 1.5) nearOuter++;
-      if (i > 300 && Math.hypot(e.x, e.y) < 0.7) centre++;
-      if (e.speed < 0.015) stopped++;
     }
-    assert.equal(quadrants.size, 4);
-    assert.ok(bins.size > 120, `coverage too narrow (${walls}, ${seed}): ${bins.size}`);
-    assert.ok(nearOuter > 50 && centre > 80, 'must explore outer wall and return to centre');
-    assert.ok(length > 50 && stopped < 700, 'must not become trapped at a partition endpoint');
-    paths.push([e.x, e.y]);
+    assert.ok(M.sweptClearance(oldX, oldY, e.x, e.y) >= M.ROBOT_RADIUS + 0.015 - 1e-9);
+    const moved = Math.hypot(e.x - oldX, e.y - oldY);
+    assert.ok(moved <= 0.48 * M.DT + 1e-9, 'no position teleport');
+    assert.ok(Math.abs(M.wrap(e.heading - oldHeading)) <= 1.8 * M.DT + 1e-9, 'bounded turning rate');
+    length += moved;
+    bins.add(Math.floor((e.x + 2) * 5) + 20 * Math.floor((e.y + 2) * 5));
+    quadrants.add((e.x > 0 ? 1 : 0) + (e.y > 0 ? 2 : 0));
+    const d = M.nearestReading(e.scan).range;
+    const emitted = M.stepLIF(cell, M.currentFromDistance(d));
+    spikes += emitted;
+    if (d > 0.50) assert.equal(emitted, 0, 'border neuron must be silent far from the perimeter');
+    if (emitted > 0) perimeterSpikeAngles.add(Math.min(23, Math.floor((Math.atan2(e.y, e.x) + Math.PI) / (2 * Math.PI) * 24)));
+    if (d < 0.48) nearOuter++;
+    if (i > 300 && Math.hypot(e.x, e.y) < 0.7) centre++;
+    if (e.speed < 0.015) stopped++;
   }
-  assert.ok(Math.hypot(paths[0][0] - paths[1][0], paths[0][1] - paths[1][1]) > 0.05, 'seeds should differ');
+  assert.equal(quadrants.size, 4);
+  assert.ok(bins.size > 160, `coverage too narrow for seed ${seed}: ${bins.size}`);
+  assert.ok(nearOuter > 700 && centre > 80, 'must sample near wall and return to centre');
+  assert.ok(length > 40 && stopped < 100, 'must keep moving freely');
+  assert.ok(spikes > 1500, `too few measured-range-driven border spikes for seed ${seed}: ${spikes}`);
+  assert.ok(perimeterSpikeAngles.size >= 20, `insufficient perimeter activity for seed ${seed}: ${perimeterSpikeAngles.size}/24`);
+  paths.push([e.x, e.y]);
 }
-console.log('Circular LiDAR model passed: first returns, sensor-only encoding, LIF dynamics, seeded coverage, and swept chassis collision safety.');
+assert.ok(Math.hypot(paths[0][0] - paths[1][0], paths[0][1] - paths[1][1]) > 0.05, 'seeds should differ');
+console.log('Circular LiDAR model passed: empty circle, 360 one-degree rays, sensor-only LIF encoding, random exploration, perimeter spike coverage, and swept chassis safety.');

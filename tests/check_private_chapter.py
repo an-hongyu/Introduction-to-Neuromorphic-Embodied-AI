@@ -39,9 +39,13 @@ config = yaml.safe_load((ROOT / "myst.yml").read_text())
 toc = config["project"]["toc"]
 group_index = next(i for i, item in enumerate(toc) if item.get("title") == "Encoding, Sensing, and Embodied Learning")
 children = toc[group_index]["children"]
-assert [item["file"] for item in children[-2:]] == ["chapters/10-associative-learning-robot.md", CHAPTER]
-assert children[-1].get("hidden") is True
+assert children[-1]["file"] == "chapters/10-associative-learning-robot.md"
+assert not any(item.get("file") == CHAPTER for item in children)
 assert toc[group_index + 1]["title"] == "Computational Laboratories"
+research = next(item for item in toc if item.get("title") == "Research")
+assert research["children"][0]["file"] == "chapters/research.md"
+assert research["children"][1] == {"file": CHAPTER, "hidden": True}
+assert (ROOT / "chapters/research.md").exists()
 assert config["project"]["static_files"].count("assets/book-session-nav.js") == 1
 home = (ROOT / "index.md").read_text()
 assert CHAPTER not in home and "Chapter 10" not in home

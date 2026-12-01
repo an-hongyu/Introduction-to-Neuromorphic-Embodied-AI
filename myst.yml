@@ -27,6 +27,7 @@ project:
   - assets/border-cells-interactive.html
   - assets/border-cells-lidar-model.js
   - assets/private-chapter-access.html
+  - assets/book-session-nav.js
   toc:
   - file: index.md
   - file: chapters/preface.md
@@ -48,6 +49,7 @@ project:
       - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
     - file: chapters/11-lif-probability-multiplication.md
+      hidden: true
   - title: Computational Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb

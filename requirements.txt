@@ -5,4 +5,4 @@ matplotlib>=3.7,<4
 jupyterlab>=4,<5
 nbclient>=0.10,<1
 ipykernel>=6,<8
-jupyter-book==2.1.7
+jupyter-book==2.2.0

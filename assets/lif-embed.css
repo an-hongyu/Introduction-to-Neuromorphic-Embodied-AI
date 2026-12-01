@@ -65,6 +65,11 @@ h2#references ~ h3 ~ p {
 .border-cells-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
 @media(max-width:650px){.border-cells-playground > div{height:1950px}}
 
+/* Lab 11 uses the same responsive, full-height embedding as the spatial labs. */
+.surface-calibration-playground > div {width:100% !important;padding-bottom:0 !important;height:2300px}
+.surface-calibration-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+@media(max-width:700px){.surface-calibration-playground > div{height:3200px}}
+
 /* The theme's translated zero-width heading permalink can exceed a narrow viewport. */
 @media(max-width:480px){
   :is(h2,h3,h4)[id^="id-8-"] > a[aria-label="Link to this Section"] {display:none}

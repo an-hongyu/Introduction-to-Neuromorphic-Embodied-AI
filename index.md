@@ -64,6 +64,7 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 - [Lab 8 · Spatial Cell Models — Head-Direction Cells](notebooks/head_direction_cells.ipynb) recovers preferred yaw under uneven heading exposure.
 - [Lab 9 · Spatial Cell Models — Border Cells](notebooks/border_cells.ipynb) tests a world-fixed wall response against a forward-range control.
 - [Lab 10 · Spatial Cell Models — Speed Cells](notebooks/speed_cells.ipynb) uses heading-balanced trials to test apparent speed tuning.
+- [Lab 11 · Surface Memory and Distance Calibration](notebooks/surface_calibration.ipynb) learns a persistent Bayesian surface calibration and integrates corrected speed-cell activity through a carpeted corridor.
 
 Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
 
@@ -79,7 +80,7 @@ Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for th
 
 The labs assume introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. They use NumPy and Matplotlib and run on a standard laptop or Google Colab. The [Nengo companion notebook](notebooks/nengo_single_neuron.ipynb) includes installation instructions.
 
-> **Project status.** The book has nine numbered chapters and ten numbered labs. Chapter 4 covers spatial-cell models. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
+> **Project status.** The book has nine numbered chapters and eleven numbered labs. Chapter 4 covers spatial-cell models. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
 
 ## Citation
 

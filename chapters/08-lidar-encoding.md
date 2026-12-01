@@ -398,7 +398,7 @@ $$
 
 Sector $k$ covers $[-\pi+k\Delta\theta,-\pi+(k+1)\Delta\theta)$ with $\Delta\theta=2\pi/36$. Under this convention, sector 18 covers $[0,10^\circ)$; forward is a sector boundary, not a sector center. A centered-forward convention is also possible, but must be implemented consistently rather than silently shifting channel labels.
 
-**Conventions differ in the interactive maze:** the executable square/circle example ray-casts **36 ray directions centered** at $\alpha_k=(k-18)10^\circ$; forward is exactly ray 18. The sector-aggregation Python example above remains edge-aligned. See [Section 7.9.6](#lidar-complete-parameter-derivation) for the explicit distinction and all simulation constants.
+**Conventions differ in the interactive maze:** the executable square/circle example ray-casts **36 ray directions centered** at $\alpha_k=(k-18)10^\circ$; forward is exactly ray 18. The sector-aggregation convention defined in Section 7.9.1 remains edge-aligned. See [Section 7.9.6](#lidar-complete-parameter-derivation) for the explicit distinction and all simulation constants.
 
 (id-8-9-2-aggregate-valid-measurements-before-encoding-them)=
 ### 7.9.2 Aggregate valid measurements before encoding them
@@ -411,7 +411,7 @@ $$
 
 The minimum preserves the nearest observed return but discards the sector's remaining geometry and is sensitive to a single spurious close return. The median is less sensitive to an isolated outlier but can suppress a thin obstacle. Neither choice is universally correct.
 
-A sector with no accepted return has $m_k=0$ and an unknown distance. Keep that validity mask separate from its neural activity. In the conservative implementation below, `NaN`, infinity, out-of-limit values, and nonfinite angles are excluded; a particular driver may justify a more specific interpretation of infinity, but that requires its documented contract.
+A sector with no accepted return has $m_k=0$ and an unknown distance. Keep that validity mask separate from its neural activity. In this conservative encoding rule, `NaN`, infinity, out-of-limit values, and nonfinite angles are excluded; a particular driver may justify a more specific interpretation of infinity, but that requires its documented contract.
 
 (id-8-9-3-the-existing-distance-to-rate-map)=
 ### 7.9.3 The existing distance-to-rate map
@@ -427,50 +427,15 @@ Unknown sectors receive a computational placeholder rate of zero **and retain $m
 
 The nominal scale is 5-50 Hz; with a positive minimum accepted range, the maximum attainable valid rate is slightly below 50 Hz. For example, a 0.05 m minimum gives 49.55 Hz. These are prescribed rates, not measured LIF output rates and not photodetector intensities.
 
-```python
-import numpy as np
 
-
-def sector_encode(ranges, angles, range_min=0.05, range_max=5.0, sectors=36):
-    """Return nearest ranges (m), prescribed rates (Hz), and a validity mask."""
-    r = np.asarray(ranges, dtype=float)
-    a = np.asarray(angles, dtype=float)
-    if r.ndim != 1 or a.shape != r.shape:
-        raise ValueError("ranges and angles must be matching one-dimensional arrays")
-    if isinstance(sectors, (bool, np.bool_)) or not isinstance(sectors, (int, np.integer)) or sectors < 1:
-        raise ValueError("sectors must be a positive integer")
-    if not (np.isfinite(range_min) and np.isfinite(range_max)
-            and 0 <= range_min < range_max):
-        raise ValueError("require finite 0 <= range_min < range_max")
-    good = np.isfinite(r) & np.isfinite(a) & (r >= range_min) & (r <= range_max)
-    distance = np.full(sectors, np.inf)
-    # Bin only valid angles: never cast NaN or infinity to an integer.
-    wrapped = np.remainder(a[good] + np.pi, 2 * np.pi)
-    bins = np.floor(wrapped * sectors / (2 * np.pi)).astype(int)
-    bins = np.clip(bins, 0, sectors - 1)
-    np.minimum.at(distance, bins, r[good])
-    valid = np.isfinite(distance)
-    distance[~valid] = np.nan
-    rates = np.zeros(sectors)
-    rates[valid] = 5.0 + 45.0 * (1.0 - distance[valid] / range_max)
-    return distance, rates, valid
-
-
-distance, rates, valid = sector_encode([0.8, 3.0, np.nan], [0.0, np.pi / 2, 0.0])
-assert np.isclose(distance[18], 0.8)
-assert np.isclose(rates[18], 42.8)
-assert np.isclose(rates[27], 23.0)
-assert valid.sum() == 2
-```
-
-This function assumes angles already refer to the intended body frame. A sensor mounting translation changes both endpoint distance and bearing relative to the body origin; a simple angular offset alone is not a complete mounting transform.
+The angular-sector equations assume angles already refer to the intended body frame. A sensor mounting translation changes both endpoint distance and bearing relative to the body origin; a simple angular offset alone is not a complete mounting transform.
 
 ```{figure} ../assets/sensor-course-lidar.png
 :label: fig-sensor-lidar
 :alt: Existing synthetic scan compressed into 36 body-relative sectors, prescribed firing rates, and an explicit missing-data mask
 :width: 100%
 
-**The existing 36-sector teaching experiment.** A nearer frontal obstacle, farther background, and missing angular sector illustrate the chosen distance-to-rate mapping. This is a synthetic textbook example, not a recording from the sensor hardware. Run [Lab 3](../notebooks/lidar_encoding.ipynb) to vary obstacle direction, sector count, and invalid samples.
+**The existing 36-sector teaching experiment.** A nearer frontal obstacle, farther background, and missing angular sector illustrate the chosen distance-to-rate mapping. This is a synthetic textbook example, not a recording from the sensor hardware. For an interactive distance-to-LIF demonstration, see [Lab 3](../notebooks/lidar_encoding.ipynb).
 ```
 
 (id-8-9-4-from-a-prescribed-rate-to-spike-events)=
@@ -484,32 +449,8 @@ $$
 P(N_k\geq1)=1-\exp(-r_k\delta t).
 $$
 
-A Bernoulli approximation can discard multiple events in one bin. The code below instead samples **Poisson counts per bin**, so multiple events remain representable. It is a textbook implementation choice, not a biological claim established by the LiDAR lecture.
+A Bernoulli approximation can discard multiple events in one bin. Sampling **Poisson counts per time bin** instead allows multiple events. This is one possible implementation choice, not a biological claim established by the LiDAR lecture.
 
-```python
-def poisson_bin_counts(rates, valid, duration_s=0.5, dt_s=0.001, seed=8):
-    """Sample event counts in each time bin, not a binary event raster."""
-    r = np.asarray(rates, dtype=float)
-    mask = np.asarray(valid, dtype=bool)
-    if r.ndim != 1 or mask.shape != r.shape:
-        raise ValueError("rates and valid must be matching one-dimensional arrays")
-    if not np.isfinite(r).all() or np.any(r < 0):
-        raise ValueError("rates must be finite and nonnegative")
-    if not (np.isfinite(duration_s) and np.isfinite(dt_s) and duration_s > 0 and dt_s > 0):
-        raise ValueError("duration and time step must be finite and positive")
-    n = int(round(duration_s / dt_s))
-    if n < 1 or not np.isclose(n * dt_s, duration_s, rtol=1e-10, atol=1e-12):
-        raise ValueError("duration must be an integer multiple of dt_s")
-    effective = np.where(mask, r, 0.0)
-    rng = np.random.default_rng(seed)
-    counts = rng.poisson(effective[:, None] * dt_s, size=(r.size, n))
-    return counts, mask.copy()
-
-
-counts, preserved_mask = poisson_bin_counts(rates, valid)
-assert counts.shape == (36, 500)
-assert np.all(counts[~preserved_mask] == 0)
-```
 
 The next subsection implements a physical-unit LIF neuron using a chosen **distance-to-current mapping** and the membrane, threshold, reset, and refractory parameters from [Chapter 2](03-computational-neuron-models.md). A prescribed rate of 40 Hz is not a current of 40 pA. Compare spike count, first-spike latency, and steady firing rate before selecting a motor threshold.
 
@@ -560,66 +501,6 @@ If $V_\infty\leq V_{\mathrm{th}}$, the steady firing rate is **zero**.
 
 This response is **nonlinear**. It does not equal the earlier *prescribed* linear 5–50 Hz target, nor does a chosen numerical rate automatically equal a current in pA.
 
-```python
-import numpy as np
-
-def lidar_lif_spikes(distance_m, valid_mask, duration_s=1.0, dt_s=1e-4):
-    """Distance -> input current -> LIF spikes for a fixed planar scan.
-
-    Returns counts, observed Hz, and input currents (pA).
-    A silent invalid sector still means unknown distance.
-    """
-    d = np.asarray(distance_m, dtype=float)
-    valid = np.asarray(valid_mask, dtype=bool)
-    if d.ndim != 1 or d.shape != valid.shape:
-        raise ValueError("Require matching one-dimensional arrays")
-    if np.any(valid & (~np.isfinite(d) | (d < 0) | (d > 5.0))):
-        raise ValueError("Valid ranges must be finite and within 0–5 m")
-    if not (np.isfinite(dt_s) and np.isfinite(duration_s)
-            and dt_s > 0 and duration_s > 0):
-        raise ValueError("Duration and dt must be positive and finite")
-    n_steps = int(round(duration_s / dt_s))
-    if n_steps < 1 or not np.isclose(n_steps * dt_s, duration_s):
-        raise ValueError("Duration must be a multiple of dt")
-
-    # SI units: F, S, V, A, and seconds
-    C_m, g_L = 200e-12, 10e-9
-    E_L, V_th, V_reset = -65e-3, -50e-3, -65e-3
-    decay = np.exp(-dt_s / (C_m / g_L))
-    current = np.zeros(d.size)
-    current[valid] = (100 + 180 * (1 - d[valid] / 5.0)) * 1e-12
-
-    V = np.full(d.size, E_L)
-    refractory = np.zeros(d.size, dtype=int)
-    spikes = np.zeros(d.size, dtype=int)
-    hold = int(np.ceil(2e-3 / dt_s))
-
-    for _ in range(n_steps):
-        active = valid & (refractory == 0)
-        V[active] = (E_L + (V[active] - E_L) * decay
-                     + (current[active] / g_L) * (1 - decay))
-        refractory[refractory > 0] -= 1
-        firing = active & (V >= V_th)
-        spikes[firing] += 1
-        V[firing] = V_reset
-        refractory[firing] = hold
-
-    return spikes, spikes / duration_s, current * 1e12
-
-
-d = np.array([0.5, 1.5, 3.0, 4.5, np.nan])
-valid_mask = np.isfinite(d)
-counts, measured_hz, currents_pA = lidar_lif_spikes(d, valid_mask)
-for i in range(d.size):
-    print(f"d={d[i]:4.1f} m, valid={valid_mask[i]}, "
-          f"I={currents_pA[i]:.0f} pA, "
-          f"spikes={counts[i]}, rate={measured_hz[i]:.1f} Hz")
-assert measured_hz[0] > measured_hz[1] > measured_hz[2] > measured_hz[3]
-assert measured_hz[3] == 0 and not valid_mask[4]
-
-# Apply to the 36-sector scan from Section 7.9.3:
-# counts36, hz36, pA36 = lidar_lif_spikes(distance, valid)
-```
 
 **From proximity to a border-cell-like response.** This 36-neuron implementation responds to *nearby LiDAR returns in body-relative directions*; it is an **egocentric proximity sensor**, not yet a biological border cell. For an environment-related border representation, transform observations into the world frame, identify a particular boundary, and drive a LIF neuron with its distance to that boundary. The response should remain associated with the same wall even when the robot changes heading. The next sections derive the world-frame boundary-distance model and embed both interactive mazes. [Chapter 4, Section 4.6](02-spatial-cells.md#border-cell-models) discusses the biological border-cell recordings and evidence.
 

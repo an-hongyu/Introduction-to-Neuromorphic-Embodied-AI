@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 11 — Distance estimation across surfaces</title>
+  <link rel="stylesheet" href="surface-calibration.css">
+  <script defer src="lab11-texture-data.js"></script>
+  <script defer src="surface-calibration-model.js"></script>
+  <script defer src="surface-calibration-ui.js"></script>
+</head>
+<body>
+<main aria-label="Surface-aware speed-cell distance laboratory">
+  <header class="lab-header">
+    <p class="eyebrow">Lab 11 · Neuromorphic Embodied AI</p>
+    <h1>Distance estimation across surfaces</h1>
+    <p class="intro">The same wheel motion can carry the robot a different distance on carpet. Learn a surface-specific correction, retain it, and test whether speed cells estimate distance more accurately on the next traversal.</p>
+  </header>
+
+  <section class="experiment-controls" aria-label="Experiment controls">
+    <div class="toolbar">
+      <button id="run" class="primary" type="button">Run learning + recall</button>
+      <button id="clear-memory" type="button">Clear surface memory</button>
+      <span id="next-memory" class="memory-badge">Next run: fresh priors</span>
+    </div>
+    <details class="settings" open>
+      <summary>Experiment settings <span id="pending" hidden>Changes waiting to run</span></summary>
+      <div class="control-grid">
+        <label class="range-control" for="carpet-gain"><span>Carpet motion gain <output id="carpet-gain-value">0.70</output></span><input id="carpet-gain" type="range" min="0.45" max="1.05" step="0.01" value="0.70"><small>Ground speed ÷ wheel speed</small></label>
+        <label class="range-control" for="odo-sigma"><span>Encoder noise σ <output id="odo-sigma-value">0.025 m/s</output></span><input id="odo-sigma" type="range" min="0" max="0.10" step="0.005" value="0.025"><small>Wheel-speed measurement</small></label>
+        <label class="range-control" for="slip-sigma"><span>Variable slip σ <output id="slip-sigma-value">0.020 m/s</output></span><input id="slip-sigma" type="range" min="0" max="0.08" step="0.005" value="0.020"><small>Unpredictable physical motion</small></label>
+        <label class="range-control" for="lidar-sigma"><span>LiDAR range noise σ <output id="lidar-sigma-value">0.040 m</output></span><input id="lidar-sigma" type="range" min="0.01" max="0.20" step="0.01" value="0.04"><small>Independent wall-distance reference</small></label>
+      </div>
+      <div class="setting-bottom">
+        <label class="seed-control" for="seed">Random seed <input id="seed" type="number" min="1" max="999999" step="1" value="7"></label>
+        <label class="check"><input id="recall-range" type="checkbox"> Deliver LiDAR references during recall</label>
+        <span class="small">Nominal wheel command: 0.60 m/s · floor gain: 1.00</span>
+      </div>
+    </details>
+    <p id="status" class="status" role="status" aria-live="polite">Preparing the shared sensor streams…</p>
+  </section>
+
+  <section class="world-panel panel" aria-labelledby="world-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">Two traversals · identical scene</p><h2 id="world-title">Robot and photographed carpet</h2></div>
+      <div class="trial-tabs" role="tablist" aria-label="Choose traversal">
+        <button id="trial-learning" type="button" role="tab" aria-selected="true" aria-controls="trial-content">1 · Learning</button>
+        <button id="trial-recall" type="button" role="tab" aria-selected="false" aria-controls="trial-content" tabindex="-1">2 · Recall</button>
+      </div>
+    </div>
+    <div id="trial-content" role="tabpanel" aria-labelledby="trial-learning">
+      <div class="world-meta"><span id="phase-status">Learning: LiDAR references available</span><span>12 × 2 m corridor · start 1 m → finish 11 m</span></div>
+      <canvas id="world" role="img" aria-label="Top view of a 12 metre corridor with a photographed carpet from 4 to 7 metres and a robot moving from 1 to 11 metres."></canvas>
+      <div class="world-legend"><span><i class="swatch truth"></i>True robot</span><span><i class="swatch raw"></i>Raw odometry</span><span><i class="swatch retained"></i>Bayesian memory</span><span><i class="swatch reset"></i>Bayesian reset</span><span class="small">Lower tracks: distance estimates from the same start</span></div>
+      <div class="playback">
+        <button id="play" type="button" class="primary" aria-pressed="false">Play traversal</button>
+        <button id="restart" type="button" aria-label="Return playback to the start of this traversal">↶ Start</button>
+        <label class="time-control" for="timeline"><span>Time <output id="time">0.00 / 0.00 s</output></span><input id="timeline" type="range" min="0" max="1" step="0.05" value="0"></label>
+        <label class="speed-control" for="playback-speed">Playback <select id="playback-speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="sensor-neural-grid">
+    <section class="panel camera-panel" aria-labelledby="camera-title">
+      <div class="section-heading"><h2 id="camera-title">Camera → surface features</h2><span id="context" class="context-badge">—</span></div>
+      <div class="camera-content">
+        <canvas id="camera" width="128" height="128" role="img" aria-label="Actual local RGB image patch used by the fixed surface classifier"></canvas>
+        <dl class="feature-list"><div><dt>Red feature</dt><dd id="red-feature">—</dd></div><div><dt>Texture feature</dt><dd id="texture-feature">—</dd></div><div><dt>Classification confidence</dt><dd id="confidence">—</dd></div></dl>
+      </div>
+      <p class="caption">An actual 8 × 8 RGB camera patch. Fixed classification uses color and texture; a footprint crossing an edge can contain both surfaces.</p>
+    </section>
+    <section class="panel neural-panel" aria-labelledby="neural-title">
+      <div class="section-heading"><h2 id="neural-title">Predictive speed → speed cells</h2><span class="small">Bayesian memory pathway</span></div>
+      <div class="speed-readouts"><div><span>Raw encoder</span><output id="raw-speed">—</output></div><div><span>Predictive correction</span><output id="predicted-speed">—</output></div><div><span>Population decode</span><output id="decoded-speed">—</output></div></div>
+      <canvas id="rate-bars" role="img" aria-label="Twelve actual speed-cell firing rates used by the population decoder"></canvas>
+      <p class="caption">Twelve linear rate cells. The corrected speed is computed <strong>before</strong> the current LiDAR update; its decoded integral is never snapped to a wall measurement.</p>
+    </section>
+  </div>
+
+  <section class="panel results-panel" aria-labelledby="distance-title">
+    <div class="section-heading"><div><h2 id="distance-title">Distance from speed-cell integration</h2><p class="small">Every line uses the same observations within this traversal. Shading marks carpet contact.</p></div><label class="check"><input id="show-ekf" type="checkbox"> Show fused EKF position</label></div>
+    <canvas id="distance-chart" role="img" aria-label="Distance estimates over time compared with true traveled distance"></canvas>
+    <div class="chart-legend"><span><i class="line truth"></i>True distance</span><span><i class="line raw"></i>Raw odometry</span><span><i class="line retained"></i>Memory → speed cells</span><span><i class="line reset"></i>Reset → speed cells</span><span id="ekf-legend" hidden><i class="line ekf"></i>Memory EKF position</span></div>
+    <p class="caption">Solid neural curves integrate decoded predictive speed. The optional dashed EKF curve includes direct LiDAR position correction and answers a different question.</p>
+    <div class="metric-grid" aria-label="End-of-traversal distance errors">
+      <div class="metric"><span>Raw odometry · final error</span><strong id="raw-error">—</strong></div>
+      <div class="metric"><span>Memory · final speed-cell error</span><strong id="retained-error">—</strong></div>
+      <div class="metric"><span>Reset · final speed-cell error</span><strong id="reset-error">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel memory-panel" aria-labelledby="memory-title">
+    <div class="section-heading"><div><h2 id="memory-title">Persistent surface memory</h2><p class="small">Estimated motion gain, with approximate 95% Gaussian intervals. These are posterior estimates, separate from the world controls.</p></div><span class="memory-badge" id="memory-state">Awaiting experiment</span></div>
+    <div class="table-scroll"><table><caption class="sr-only">Surface gain estimates before learning, after learning, and after recall</caption><thead><tr><th scope="col">Observed surface</th><th scope="col">Before learning</th><th scope="col">After learning</th><th scope="col">After recall</th></tr></thead><tbody id="memory-body"></tbody></table></div>
+    <p class="caption">Recall compares retained memory with a fresh prior on the same encoder, camera, and LiDAR stream. The latest posterior and used seeds are kept for this browser session. Continuing training advances a previously used seed; playback replays the exact result. Clear memory to repeat a seed with fresh priors.</p>
+    <div class="export-row"><button id="csv" type="button">Export samples CSV</button><button id="json" type="button">Export experiment JSON</button><button id="export-memory" type="button">Export memory</button><label class="file-button" for="import-memory">Import memory<input id="import-memory" type="file" accept="application/json,.json"></label></div>
+  </section>
+
+  <section class="experiment-notes" aria-labelledby="try-title">
+    <h2 id="try-title">Three experiments to try</h2>
+    <ol class="tasks"><li><strong>Learn, then recall.</strong> Leave recall LiDAR off. Compare the memory and reset distance curves when the robot reaches the carpet.</li><li><strong>Test what memory retains.</strong> Run another pair with the stored posterior, then clear memory and repeat. Check the starting gain intervals.</li><li><strong>Change the evidence.</strong> Increase sensor noise, change carpet slip, or allow recall references. Separate predictive improvement from direct EKF position correction.</li></ol>
+    <details id="model-details"><summary>Model, data, and scope</summary><div class="details-body">
+      <p><strong>Motion and sensing.</strong> This is a 1-D teaching experiment inside a 12 × 2 m corridor. Both trials move in the +x direction from x = 1 m to 11 m. A known start fixture resets position between trials; there is no simulated return leg. The physical carpet lies at x = 4–7 m. The wheel command changes every 4 s, using 0.75, 1.00, 0.85, and 1.10 times the nominal 0.60 m/s speed. Physical motion uses a surface gain and variable slip; the encoder observes wheel speed, and intermittent LiDAR observes distance to the end wall.</p>
+      <p class="equation">v<sub>true</sub> = g<sub>surface</sub> u<sub>command</sub> + slip; &nbsp; u<sub>encoder</sub> = u<sub>command</sub> + noise</p>
+      <p><strong>Causal speed estimate.</strong> The stored gain for the camera-classified surface corrects the encoder before the current range update. A 12-cell linear rate population encodes and decodes that predictive speed. Distance is the time integral of the decoded speed. This is a fixed, deterministic rate code: it introduces no additional noise reduction, spike simulation, or neural plasticity.</p>
+      <p class="equation">v̂<sub>predictive</sub> = ĝ<sub>camera context</sub> u<sub>encoder</sub>; &nbsp; r<sub>i</sub> = b<sub>i</sub> + k<sub>i</sub> max(0, v̂); &nbsp; d̂ = ∫ decode(r) dt</p>
+      <p><strong>Bayesian baseline.</strong> The estimator tracks displacement and two motion gains with an extended Kalman filter. Camera classification selects context; only declared encoder, image features, and delivered range observations are available to it. The noise standard deviations are supplied model assumptions; the surface gains are learned. Ground-truth position and surface identity are used for simulation and evaluation. The intervals are Gaussian approximations, not guarantees of coverage.</p>
+      <p><strong>Photograph and classification.</strong> The carpet is an unchanged photographic color map from ambientCG. A shared 32 × 32 RGB sample supplies the camera in both browser and Node simulations. The ordinary floor is synthetic neutral RGB. The fixed color/texture classifier is a controlled teaching component, not a trained general vision system.</p>
+      <p><strong>Future extension.</strong> An associative neural calibration adapter is pending. The curves here show raw odometry, a traditional Bayesian estimator with memory, and its reset ablation; they do not show an implemented associative-learning algorithm.</p>
+      <p id="model-version" class="small"></p>
+      <p class="asset-credit">[1] ambientCG, “Carpet 015,” <em>ambientCG</em>. [Online]. Available: <a href="https://ambientcg.com/view?id=Carpet015" target="_blank" rel="noopener">original asset</a>. Surface photogrammetry; <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a>. <a href="lab11-asset-attribution.md">Asset provenance and hashes</a>.</p>
+    </div></details>
+  </section>
+  <noscript>Enable JavaScript to run the experiment. The accompanying notebook explains the model and provides editable calculations.</noscript>
+</main>
+</body>
+</html>

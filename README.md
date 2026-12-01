@@ -19,7 +19,7 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 
 Original figures, defined units, worked examples, and exercises accompany the chapters. Chapter 4 integrates spatial-cell biology and model derivations. The computational labs provide runnable notebooks and instructions.
 
-Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, border cells, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook.
+Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, border cells, and speed cells. Lab 11 adds a corridor with a photographic carpet surface, noisy motion sensors, and a persistent Bayesian calibration baseline feeding speed-cell distance integration. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook.
 
 ## Run the notebook
 
@@ -128,3 +128,30 @@ The ROS 2 Jazzy / Gazebo Harmonic integration chapter is a guide. A complete Gaz
 ## Interactive grid-to-place laboratory
 
 `chapters/02-spatial-cells.md` now contains the complete model material: Section 4.3 covers Gaussian place fields, spike generation, grid-to-place readout, the interactive experiment, and learned mapping; Section 4.4 specifies Liu et al.'s source conventions, lattice spacing/frequency conversion, and cosine grid fields. `chapters/grid-to-place.md` is a compatibility entry, not a separate model chapter. `assets/grid-place-interactive.html` runs the experiment without external dependencies. Lab 7 reproduces it in Python. Generate its notebook/reference fixtures with `python tools/build_grid_place_examples.py`; `node tests/test_grid_place_interactive.cjs` compares the embedded JavaScript to NumPy and checks grid geometry and alias controls. This teaching readout does not claim learned place-field formation.
+
+## Lab 11: surface memory and distance calibration
+
+`notebooks/surface_calibration.ipynb` and `assets/surface-calibration-interactive.html`
+introduce a 12 m rectangular corridor with a 3 m carpet region. A real photographic
+surface texture supplies RGB samples to a fixed appearance detector. The detector
+does not receive the simulator's surface label. The simulated wheels continue to
+turn while the chassis slows on the carpet; noisy wheel odometry therefore differs
+from ground displacement. A noisy forward range to the known end wall supplies an
+independent calibration reference during the learning traversal.
+
+The baseline is an augmented Gaussian Bayesian filter with persistent floor and
+carpet gain estimates and their covariance. The recall traversal normally removes
+the LiDAR reference and compares retained memory with an otherwise identical reset
+baseline on the same sensor stream. A deterministic speed-cell-like rate population
+encodes the predictive corrected speed and integrates its decoded rate. Its distance
+does not receive the filter's position-correction jumps. Sensor noise levels are
+assumed known; the baseline learns gains, not noise variances. Associative neural
+learning is deliberately left for a later method using the same observation interface.
+
+The standalone browser lab requires no external scripts. Its photographic asset is
+CC0; provenance is recorded in `assets/lab11-asset-attribution.md`. The notebook
+contains the complete NumPy companion and an embedded photographic RGB sample, so
+**Run All** works without fetching external data. Regenerate it with
+`python tools/build_surface_calibration_lab.py`, and check the numerical models with
+`node tests/test_surface_calibration.cjs` and
+`python tests/test_surface_calibration_python.py`.

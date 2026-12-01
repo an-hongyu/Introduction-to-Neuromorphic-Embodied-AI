@@ -15,6 +15,8 @@ subprocess.run([sys.executable, str(Path(__file__).with_name('check_visual_slide
 subprocess.run(['node', str(Path(__file__).with_name('test_lif_interactive.cjs'))], check=True)
 subprocess.run(['node', str(Path(__file__).with_name('test_grid_place_interactive.cjs'))], check=True)
 subprocess.run(['node', str(Path(__file__).with_name('test_border_cell_maze.cjs'))], check=True)
+subprocess.run(['node', str(Path(__file__).with_name('test_surface_calibration.cjs'))], check=True)
+subprocess.run([sys.executable, str(Path(__file__).with_name('test_surface_calibration_python.py'))], check=True)
 
 root = Path(__file__).resolve().parents[1] / '_build/html'
 base = '/Introduction-to-Neuromorphic-Embodied-AI'
@@ -72,10 +74,10 @@ for chapter in (Path(__file__).resolve().parents[1] / 'chapters').glob('*.md'):
 assert '58 slides of the original' not in chapter2_source, 'Outdated HH slide-walkthrough introduction remains'
 assert 'slide-by-slide companion' not in chapter2_source.lower(), 'Chapter 2 still redirects to a separate HH guide'
 assert 'Tinotenda Taderera' in all_html, 'Reviewer acknowledgement is missing from the published book'
-assert len(list(root.rglob('*.ipynb'))) >= 12, 'Expected all ten labs plus the Hodgkin–Huxley and Nengo notebooks'
+assert len(list(root.rglob('*.ipynb'))) >= 13, 'Expected all eleven labs plus the Hodgkin–Huxley and Nengo notebooks'
 lab_pages = ('lif-neuron', 'visual-perception', 'lidar-encoding', 'vibration-encoding',
              'hebbian-learning', 'place-cells', 'grid-to-place', 'head-direction-cells',
-             'border-cells', 'speed-cells')
+             'border-cells', 'speed-cells', 'surface-calibration')
 for number, slug in enumerate(lab_pages, 1):
     notebook_page = (root / 'notebooks' / slug / 'index.html').read_text()
     assert f'<title>Lab {number} — ' in notebook_page, f'Incorrect lab number for {slug}'
@@ -92,6 +94,10 @@ assert (root / 'border-cell-maze.html').is_file(), 'Missing border-cell robot ma
 assert (root / 'border-cell-model.js').is_file(), 'Missing border-cell maze model logic'
 assert 'Interactive square and circular mazes' in all_html, 'Missing border-cell maze in Chapter 7'
 assert (root / 'border-cell-guided.html').is_file(), 'Missing guided LiDAR border-cell lab'
+for asset in ('surface-calibration-interactive.html', 'surface-calibration-model.js',
+              'surface-calibration-ui.js', 'surface-calibration.css',
+              'lab11-texture-data.js', 'lab11-carpet.jpg'):
+    assert (root / asset).is_file(), f'Missing Lab 11 asset: {asset}'
 assert 'Interactive grid cell to place cell mapping' in all_html, 'Missing grid/place chapter iframe'
 assert 'Grid Cells and Grid-to-Place Mapping' in all_html, 'Missing detailed grid/place chapter'
 

@@ -26,6 +26,13 @@ project:
   - assets/border-cell-guided.html
   - assets/border-cells-interactive.html
   - assets/border-cells-lidar-model.js
+  - assets/surface-calibration-interactive.html
+  - assets/surface-calibration-model.js
+  - assets/surface-calibration-ui.js
+  - assets/surface-calibration.css
+  - assets/lab11-texture-data.js
+  - assets/lab11-carpet.jpg
+  - assets/lab11-asset-attribution.md
   toc:
   - file: index.md
   - file: chapters/preface.md
@@ -58,6 +65,7 @@ project:
     - file: notebooks/head_direction_cells.ipynb
     - file: notebooks/border_cells.ipynb
     - file: notebooks/speed_cells.ipynb
+    - file: notebooks/surface_calibration.ipynb
   - title: Context and Roadmap
     children:
     - file: chapters/course-reading-map.md

@@ -9,6 +9,7 @@ expected_figures = {
     'vibration_encoding.ipynb': 2, 'hebbian_learning.ipynb': 3,
     'place_cells.ipynb': 4, 'grid_to_place.ipynb': 2, 'head_direction_cells.ipynb': 2,
     'border_cells.ipynb': 1, 'speed_cells.ipynb': 1,
+    'surface_calibration.ipynb': 2,
     'hodgkin_huxley.ipynb': 2, 'nengo_single_neuron.ipynb': 1,
 }
 for name, minimum in expected_figures.items():

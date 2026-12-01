@@ -24,6 +24,8 @@ project:
   - assets/border-cell-model.js
   - assets/border-cell-maze.html
   - assets/border-cell-guided.html
+  - assets/border-cells-interactive.html
+  - assets/border-cells-lidar-model.js
   toc:
   - file: index.md
   - file: chapters/preface.md

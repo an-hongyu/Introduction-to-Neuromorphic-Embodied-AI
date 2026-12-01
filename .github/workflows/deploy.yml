@@ -52,6 +52,7 @@ jobs:
         run: |
           node tests/test_border_cell_maze.cjs
           node tests/test_border_cell_guided.cjs
+          node tests/test_border_cells_lidar.cjs
       - name: Test Chapter 6 RF shape classifier
         run: node tests/test_visual_ensemble.cjs
       - name: Test interactive questions in Chromium

@@ -100,7 +100,11 @@ if args.built:
     assert nav_script in html and nav_script not in built_access_html
     assert (site / "book-session-nav.js").read_text() == (ROOT / "assets" / "book-session-nav.js").read_text()
     slug = "lif-probability-multiplication"
-    assert slug not in (site / "index.html").read_text(), "Hidden chapter advertised on public homepage."
+    # MyST may serialize the source TOC, including hidden file names, in its
+    # hydration scripts. Check the rendered homepage rather than that config.
+    home_markup = re.sub(r'<(script|style)\b[^>]*>.*?</\1\s*>', "",
+                         (site / "index.html").read_text(), flags=re.I | re.S)
+    assert slug not in home_markup and "Chapter 10" not in home_markup, "Hidden chapter advertised on public homepage."
     for page_file in site.rglob("*.html"):
         text = page_file.read_text()
         if 'class="myst-primary-sidebar' not in text:

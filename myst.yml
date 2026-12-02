@@ -70,6 +70,7 @@ project:
     - file: chapters/research.md
     - file: chapters/11-lif-probability-multiplication.md
     - file: chapters/12-private-research-chapter-2.md
+    - file: chapters/13-private-research-chapter-3.md
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

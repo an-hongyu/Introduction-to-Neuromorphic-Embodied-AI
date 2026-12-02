@@ -1,13 +1,19 @@
 ---
-title: "Research Chapter 2 · Private"
+title: "Research Chapter 2 · Parallel Forward–Backward LIF Networks (Private)"
 ---
 
-# Research Chapter 2 · Private
+# Research Chapter 2 · Parallel Forward–Backward LIF Networks
 
-**Author-only research chapter · 仅作者访问的研究章节**
+**Author-only research chapter · 仅作者访问**
 
-This chapter and its interactive experiment are reserved for the authenticated research edition of *Introduction to Neuromorphic Embodied AI*. The full manuscript, source code, figures, and experiment data are deliberately **not stored in this public GitHub repository**.
+**Title:** Parallel Forward–Backward LIF Networks for Surrogate-Free Spike-Timing Learning
 
-本章的正文、完整公式、交互式神经网络演示以及实验数据属于尚未公开的研究内容。本公开仓库只保留章节入口，不提供正文或数据。
+**Subtitle:** Architecture, Error Propagation, Feedback Design, and Preliminary Multi-Spike Experiments
 
-**Access status:** The protected Chapter 2 endpoint is being configured. This public placeholder does not bypass authentication and does not provide access to the private research content.
+The complete chapter, equations, research figures, experiment files, and interactive Forward–Backward LIF SNN simulator are available **only on the authenticated private research page**.
+
+[**Open Research Chapter 2 — sign in with your authorized ChatGPT account**](https://chatgpt.com/space/page_39eca9db10f481918c8e1b031ef1258b)
+
+本章完整正文、公式、互动演示和实验数据仅保存在需要账户权限的私人页面中。请使用作者账户打开上述链接。本 GitHub Pages 页面仅提供入口，不会公开研究源代码、数据或正文。
+
+> **Research draft:** The multi-spike simulation is an exploratory proof of concept, not demonstrated exact gradient backpropagation or a validated on-chip implementation.

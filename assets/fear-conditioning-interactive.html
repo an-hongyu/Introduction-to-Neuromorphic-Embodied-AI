@@ -132,6 +132,30 @@
   .response-readings { grid-template-columns:1fr; }
   .response-note { display:block; font-size:.76rem; color:var(--muted); margin-top:5px; }
   .motor-node { padding:10px; }
+  /* Prevent intrinsic SVG/grid minimum sizes from widening the 390/320px mobile iframe. */
+  main, .model-panels, .circuit, .input-lanes, .circuit-lane, .network-node,
+  .sensory-model, .sensory-model > *, .sensory-caption, .neural-response,
+  .response-vm-box, .response-readings, .controls, .control-label {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sensor-trace, .network-spike, .response-vm-box svg, #probe-plot { max-width: 100%; }
+  .source-visual { min-width: 0; max-width: 100%; }
+  .control-label, .sensor-source, .synapse, .network-node { overflow-wrap: anywhere; }
+  @media (max-width: 500px) {
+    .input-lanes { gap: 7px; }
+    .circuit { padding: 9px; }
+    .circuit-lane .network-node { padding: 6px; }
+    .source-visual { gap: 5px; }
+    .source-visual .camera { width: 38px; height: 29px; flex: 0 0 38px; }
+    .source-visual .camera:after { width: 21px; height: 21px; right: -11px; top: 4px; }
+    .source-visual .color-tile { width: 32px; height: 32px; flex: 0 0 32px; }
+    .source-visual .imu { padding: 7px; }
+    .source-visual .vibration-lines { font-size: 17px; }
+    .sensory-model { grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr); gap: 3px; }
+    .sensory-caption { grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr); gap: 3px; }
+    .soma { width: 42px; height: 42px; }
+  }
   @media(max-width:520px){ .sensory-model{grid-template-columns:1fr 50px 1fr}.soma{width:49px;height:49px}.sensory-caption{grid-template-columns:1fr 50px 1fr}.neural-response{grid-template-columns:1fr}.response-soma{margin:auto} }
 
 </style>

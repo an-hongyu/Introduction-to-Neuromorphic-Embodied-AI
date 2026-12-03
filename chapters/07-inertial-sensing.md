@@ -25,20 +25,25 @@ $$
 r[n]=\sqrt{\frac{1}{W}\sum_{j=0}^{W-1}(a_z[n-j]-b)^2}.
 $$
 
-The sample is available only when the last sample in its window arrives. With $f_s=200$ Hz and $W=20$, the window spans 100 ms of sampling time. It contains no future samples; onset detection still incurs a signal-dependent delay. Thresholding at $0.4$ m/s² is a chosen teaching detector, not a sensor specification.
+First collect 0.3 s of stationary data to estimate the baseline. Detection results are returned only from 0.3 s onward, once calibration is complete. Each RMS value uses a trailing window, which may include calibration samples, and is available when the last sample in that window arrives. With $f_s=200$ Hz and $W=20$, the window spans 100 ms of sampling time. No future samples are needed once the baseline is available; onset detection still incurs a signal-dependent delay. Thresholding at $0.4$ m/s² is a chosen teaching detector, not a sensor specification.
 
 ```python
 import numpy as np
 fs = 200.0
 window = 20
+
 # z_acceleration is a 1-D array in m/s²; first 0.3 s must be stationary.
 def vibration_rms(z_acceleration):
     z = np.asarray(z_acceleration, dtype=float)
-    baseline = z[:int(.3*fs)].mean()
+    calibration_samples = int(0.3 * fs)
+    if len(z) <= calibration_samples or len(z) < window:
+        raise ValueError("Supply calibration data and enough samples for detection.")
+    baseline = z[:calibration_samples].mean()
     rms = np.sqrt(np.convolve((z-baseline)**2,
                              np.ones(window)/window, mode="valid"))
-    time_s = np.arange(window-1, len(z))/fs  # right edge: no future samples
-    return time_s, rms
+    time_s = np.arange(window-1, len(z))/fs
+    ready = time_s >= calibration_samples / fs
+    return time_s[ready], rms[ready]
 ```
 
 [Laboratory 6](../notebooks/sensory_encoding.ipynb) generates a 20 Hz vibration from 0.8 to 1.6 s, amplitude 1 m/s², with a 9.81 m/s² stationary offset and seeded noise. In a full-cycle ideal window, sinusoidal RMS is $1/\sqrt2\approx0.707$ m/s². The quiet baseline remains well below the example threshold.

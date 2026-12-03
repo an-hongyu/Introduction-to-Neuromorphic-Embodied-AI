@@ -146,6 +146,13 @@ to bridge delayed error events to earlier presynaptic activity. Then the archite
 
 **The full Forward–Backward LIF architecture, unpublished error-propagation results, numerical experiments and research figures remain in the author-only manuscript**, not in this public GitHub repository.
 
-[Open the protected Research Chapter 2 manuscript (authorized ChatGPT account required)](https://chatgpt.com/space/page_39eca9db10f481918c8e1b031ef1258b)
+Like the preceding private LIF chapter, Research Chapter 2 now includes an **in-book access panel**. The underlying protected manuscript still requires your authorized ChatGPT account; this is **not** a GitHub OAuth sign-in. The new panel does not expose unpublished content to the public site.
 
-> **Access note:** The existing protected manuscript currently uses ChatGPT-account access, **not GitHub-account OAuth**. GitHub Pages is a public static site, and a GitHub sign-in experience for genuinely private content would require a separate server-side authorization system. Do not place unpublished manuscript content into public GitHub files.
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/research-chapter-2-access.html
+:label: research-chapter-2-private-access
+:class: research-chapter2-private-access
+:title: Private Research Chapter 2 access
+:width: 100%
+```
+
+> **Security:** GitHub Pages is static and public here. True GitHub account-based protection of unpublished manuscript content requires a separate authentication and authorization backend, or supported private Pages hosting.

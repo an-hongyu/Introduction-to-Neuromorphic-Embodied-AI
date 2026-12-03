@@ -27,6 +27,7 @@ project:
   - assets/border-cells-interactive.html
   - assets/border-cells-lidar-model.js
   - assets/private-chapter-access.html
+  - assets/research-chapter-2-stage1.html
   - assets/book-session-nav.js
   toc:
   - file: index.md

@@ -19,8 +19,8 @@ The complete *Parallel Forward–Backward LIF Networks for Surrogate-Free Spike-
 
 If the protected content does not appear inside the book, [open Research Chapter 2 in its own authenticated window](https://neuromorphic-research-chapter-2.vercel.app/).
 
-**Interactive neural-network demos (larger, high-contrast labels and graph axes):** [Open the seven-stage Forward–Backward LIF simulator](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-figures-readable). Start with one input and one output neuron, then add hidden and backward error neurons. Requires your authorized private-site login.
+**Interactive neural-network demos (larger, high-contrast labels and graph axes):** [Open the seven-stage Forward–Backward LIF simulator](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-parallel-every-stage). Every Stage shows **both** a forward LIF network and its synchronized backward ± error-LIF network; hidden neurons and corresponding backward populations are added together. Stage 6 introduces local weight learning. Requires your authorized private-site login.
 
-**七阶段交互模拟（网络图、膜电位图、误差脉冲图和训练曲线的字体与对比度已统一优化）：** [直接打开交互实验](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-figures-readable)。从 1 个输入、1 个输出 LIF 开始，逐步增加 hidden neurons 和 backward error cells。
+**七阶段交互模拟（网络图、膜电位图、误差脉冲图和训练曲线的字体与对比度已统一优化）：** [直接打开交互实验](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-parallel-every-stage)。从 Stage 1 开始，每个 Stage 同时显示 Forward Network 和 Backward ± Error LIF Network；增加 hidden neurons 时，反向误差神经元也同步扩展。Stage 6 才开启局部权重更新。
 
 **Foundational lab:** [Stage 1 — one input → one output LIF, with an interactive simulation](./research-chapter-2-stage1.md). This public teaching example is separate from the protected research manuscript.

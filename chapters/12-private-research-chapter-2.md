@@ -19,8 +19,12 @@ The complete *Parallel Forward–Backward LIF Networks for Surrogate-Free Spike-
 
 If the protected content does not appear inside the book, [open Research Chapter 2 in its own authenticated window](https://neuromorphic-research-chapter-2.vercel.app/).
 
-**Interactive neural-network demos (larger, high-contrast labels and graph axes):** [Open the seven-stage Forward–Backward LIF simulator](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-parallel-every-stage). Every Stage shows **both** a forward LIF network and its synchronized backward ± error-LIF network; hidden neurons and corresponding backward populations are added together. Stage 6 introduces local weight learning. Requires your authorized private-site login.
+**Interactive neural-network demos (larger, high-contrast labels and graph axes):** [Open the seven-stage Forward–Backward LIF simulator](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-explained-math). Every Stage shows **both** a forward LIF network and its synchronized backward ± error-LIF network; hidden neurons and corresponding backward populations are added together. Stage 6 introduces local weight learning. Requires your authorized private-site login.
 
-**七阶段交互模拟（网络图、膜电位图、误差脉冲图和训练曲线的字体与对比度已统一优化）：** [直接打开交互实验](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-parallel-every-stage)。从 Stage 1 开始，每个 Stage 同时显示 Forward Network 和 Backward ± Error LIF Network；增加 hidden neurons 时，反向误差神经元也同步扩展。Stage 6 才开启局部权重更新。
+**七阶段交互模拟（网络图、膜电位图、误差脉冲图和训练曲线的字体与对比度已统一优化）：** [直接打开交互实验](https://neuromorphic-research-chapter-2.vercel.app/stages.html?v=20261203-explained-math)。从 Stage 1 开始，每个 Stage 同时显示 Forward Network 和 Backward ± Error LIF Network；增加 hidden neurons 时，反向误差神经元也同步扩展。Stage 6 才开启局部权重更新。
+
+**How it is calculated / 公式与计算示例：** Each protected interactive stage now includes Forward LIF current-and-voltage equations, signed Backward Error LIF equations, and a numerical worked example that updates as you move the sliders. Stage 6 additionally explains eligibility traces and local synaptic-weight updates; Stage 7 distinguishes the original full research implementation from the introductory model.
+
+**计算过程说明：** 每个 Stage 的图表下方新增了 **“怎么算？· Step-by-step derivation”**。逐步解释突触电流、膜电位、阈值放电、正负反向误差脉冲；实时计算表格会跟随权重、阈值和目标时间变化。Stage 6 说明 eligibility 与 Δw，Stage 7 说明完整研究网络的实现。
 
 **Foundational lab:** [Stage 1 — one input → one output LIF, with an interactive simulation](./research-chapter-2-stage1.md). This public teaching example is separate from the protected research manuscript.

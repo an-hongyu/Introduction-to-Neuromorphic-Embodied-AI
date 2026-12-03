@@ -110,13 +110,13 @@ Several constraints are possible: bounded weights, decay, normalization, competi
 
 The lecture also replaces binary gates with a smooth rule [[8]](#hebb-ref-8), slide 29. For clarity about units, normalize firing rates using a declared reference $r_0>0$: $\rho_{\mathrm{pre}}=r_{\mathrm{pre}}/r_0$, $\rho_{\mathrm{post}}=r_{\mathrm{post}}/r_0$, and $\rho_T=r_T/r_0$. A dimensionally consistent version of the slide's functional form is
 
-$
+$$
 \tau_w\frac{dw_{ji}}{dt} =
 \rho_{\mathrm{pre}}\,\rho_{\mathrm{post}}
 (\rho_{\mathrm{post}}-\rho_T).
-$
+$$
 
-With positive presynaptic activity, the **postsynaptic rate determines the sign**: activity below threshold depresses the weight, activity above threshold potentiates it, and equality gives zero update. Presynaptic activity scales the magnitude. The shape of this curve is not an experimentally fitted law and does not guarantee bounded learning.
+With positive presynaptic activity and a positive threshold, nonzero postsynaptic activity below the threshold depresses the weight, while activity above the threshold potentiates it. At zero postsynaptic activity or exactly at the threshold, the weight does not change. Zero presynaptic activity also gives no change. Presynaptic activity scales the magnitude. The shape of this curve is not an experimentally fitted law and does not guarantee bounded learning.
 
 ```{figure} ../assets/hebb-course/rate-threshold-plasticity.svg
 :label: fig-hebbian-continuous-threshold
@@ -191,6 +191,16 @@ $$
 $e_{ji}$ is an eligibility trace; $\tau_e$ is its decay time constant; $f$ forms local coactivity; and $M(t)$ is a modulatory signal. Here $f$ and $e$ share units, and $\eta$ must make the weight derivative dimensionally consistent. The modulator might represent a reward-related quantity in a chosen algorithm; it is not automatically identical to a measured dopamine signal.
 
 If a trace is set to 1 and receives no further input, it decays to $e^{-\Delta/\tau_e}$ after delay $\Delta$. With $\tau_e=0.5$ s, a reward arriving 0.5 s later encounters a trace of approximately 0.368. A much later reward has less effect under this chosen decay law. This is a mechanism for retaining candidate credit, not a guarantee of correct causal attribution.
+
+**Worked weight update.** Suppose the reward signal is $M=1$ for 0.1 s, beginning when the trace has decayed to $e^{-1}\approx0.368$. Choose dimensionless weights and trace, with $\eta=0.1\,\mathrm{s}^{-1}$. With no further coactivity, the trace continues to decay during the reward, giving
+
+$$
+\Delta w=\eta\int_0^{0.1}e^{-1}e^{-t/0.5}\,dt
+=0.1(0.368)(0.5)(1-e^{-0.2})
+\approx0.00333.
+$$
+
+An initial weight of 0.5 therefore increases to approximately 0.50333. Without the modulatory signal ($M=0$), the weight stays unchanged even while the trace is present. These are chosen teaching values.
 
 ## 3.8 Worked example: association, partial cues, and interference
 

@@ -1,12 +1,25 @@
 ---
-title: "Research Chapter 2 · Step-by-Step Forward–Backward LIF Networks"
+title: "Research Chapter 2 · Parallel Forward–Backward LIF Networks (Private)"
 ---
 
-# Research Chapter 2 · Step-by-Step LIF Learning
+# Research Chapter 2 · Parallel Forward–Backward LIF Networks (Private)
 
-**Public foundational tutorial · 私人研究正文仍受保护**
+**Private research chapter · 私密研究章节**
 
-This chapter starts with **one input neuron, one output LIF neuron, and one synaptic weight**. Each stage introduces one additional scientific question. The public examples below explain standard LIF dynamics and a deliberately simplified local learning baseline. They **do not disclose or reproduce** the unpublished backward-network experiments.
+This research chapter contains a protected manuscript and a step-by-step public introductory lab. Sign in using the access panel below to open the full private manuscript; the introductory LIF tutorial remains within this book.
+
+本章采用与前一章相同的访问面板。未发表的 Forward–Backward SNN 研究正文保存在受保护的私人页面中；下方的基础 LIF 教学实验可直接在教材中运行。
+
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/research-chapter-2-access.html
+:label: research-chapter-2-private-access
+:class: research-chapter2-private-access
+:title: Private Research Chapter 2 access
+:width: 100%
+```
+
+## Stage-by-step public introduction
+
+This introductory material explains the basic LIF model and a single-synapse local update. It does not reproduce the protected experiments and is not evidence of exact multi-layer backpropagation.
 
 ## The learning path
 
@@ -142,17 +155,3 @@ $$
 
 to bridge delayed error events to earlier presynaptic activity. Then the architecture can expand to $1\to1\to1$, where hidden-neuron credit assignment must be studied explicitly.
 
-## Protected research manuscript
-
-**The full Forward–Backward LIF architecture, unpublished error-propagation results, numerical experiments and research figures remain in the author-only manuscript**, not in this public GitHub repository.
-
-Like the preceding private LIF chapter, Research Chapter 2 now includes an **in-book access panel**. The underlying protected manuscript still requires your authorized ChatGPT account; this is **not** a GitHub OAuth sign-in. The new panel does not expose unpublished content to the public site.
-
-```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/research-chapter-2-access.html
-:label: research-chapter-2-private-access
-:class: research-chapter2-private-access
-:title: Private Research Chapter 2 access
-:width: 100%
-```
-
-> **Security:** GitHub Pages is static and public here. True GitHub account-based protection of unpublished manuscript content requires a separate authentication and authorization backend, or supported private Pages hosting.

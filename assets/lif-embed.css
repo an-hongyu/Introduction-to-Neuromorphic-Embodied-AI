@@ -110,3 +110,9 @@ h2#references ~ h3 ~ p {
 .research-stage1-playground > div {width:100% !important;padding-bottom:0 !important;height:1000px}
 .research-stage1-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#fff}
 @media(max-width:680px){.research-stage1-playground > div{height:1270px}}
+
+/* Chapter 2 access card matches the in-book private Chapter 10 pattern. */
+.research-chapter2-private-access > div{width:100% !important;padding-bottom:0 !important;height:410px}
+.research-chapter2-private-access iframe{width:100% !important;height:100% !important;border:0 !important;background:#fff}
+@media(max-width:680px){.research-chapter2-private-access > div{height:525px}}
+@media(max-width:420px){.research-chapter2-private-access > div{height:625px}}

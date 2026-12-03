@@ -6,7 +6,7 @@ title: "Research Chapter 2 · Parallel Forward–Backward LIF Networks (Private)
 
 **Private research chapter · 私密研究章节**
 
-This research chapter contains a protected manuscript and a step-by-step public introductory lab. Sign in using the access panel below to open the full private manuscript; the introductory LIF tutorial remains within this book.
+This chapter now links to the **standalone, protected Research Chapter 2 website**, restored from the original HTML manuscript and interactive demo. Sign in with your Vercel team account to read the research content. The introductory LIF tutorial remains within this book.
 
 本章采用与前一章相同的访问面板。未发表的 Forward–Backward SNN 研究正文保存在受保护的私人页面中；下方的基础 LIF 教学实验可直接在教材中运行。
 

@@ -106,9 +106,11 @@ This equation **imposes** a field. It does not explain learning, remapping, or t
 
 For a simulation time step $\Delta t$ in seconds, assume conditionally independent, inhomogeneous Poisson firing. The number of spikes in a bin has distribution
 
-$$N_i[t]\sim\operatorname{Poisson}(r_i(\mathbf{x}_t)\Delta t).$$
+$$
+N_i[t]\sim\mathrm{Poisson}\left(r_i(\mathbf{x}_t)\Delta t\right).
+$$
 
-For bins small enough that multiple events are rare, a binary event can be drawn with probability $1-\exp[-r_i(\mathbf{x}_t)\Delta t]$. In this notebook we sample Poisson counts, which remain valid even for larger bins.
+For bins small enough that multiple events are rare, a binary event can be drawn with probability $1-\exp[-r_i(\mathbf{x}_t)\Delta t]$. In this notebook we sample Poisson counts, which allow multiple spikes per bin. Using $r_i(\mathbf{x}_t)\Delta t$ assumes the firing rate stays approximately constant within that bin. Larger bins are suitable when this approximation remains reasonable; if movement changes the rate substantially, use smaller bins or integrate the changing rate over the bin.
 
 This assumption generates stochastic events from a specified rate; it does not implement membrane dynamics, refractoriness, or learning [[22]](#spatial-ref-22). Reconstruct the rate with the occupancy-normalized estimator in [Section 4.8](#spatial-tuning-estimation), and compare it with the imposed field on sufficiently visited bins.
 
@@ -148,6 +150,20 @@ r_P(\mathbf r)=r_{P,\max}\left[\frac{S(\mathbf r)-\tau}{1-\tau}\right]_+.
 $$
 
 Use $0\leq\tau<1$ and $r_{P,\max}=25\ \mathrm{Hz}$. If the total weight is zero, define $S=0$. Then $0\leq S\leq1$ and $0\leq r_P\leq25$ Hz. The associated binary activation is $\mathbf1[S>\tau]$. Both numerator and denominator of $S$ use the selected first $N$ inputs; excluded grids contribute nothing.
+
+**Worked example with two grid inputs.** At one position, suppose $g_1=24$ Hz and $g_2=15$ Hz, with theoretical maxima of 30 Hz each. Normalization gives $h_1=24/30=0.8$ and $h_2=15/30=0.5$. With weights $w_1=2$ and $w_2=1$, the weighted mean is
+
+$$
+S=\frac{2(0.8)+1(0.5)}{2+1}=0.7.
+$$
+
+For a chosen threshold $\tau=0.6$ and maximum output of 25 Hz,
+
+$$
+r_P=25\max\left(0,\frac{0.7-0.6}{1-0.6}\right)=6.25\ \mathrm{Hz}.
+$$
+
+The binary activation is 1 because $S>\tau$. If $S\leq\tau$, both the binary activation and the output rate proxy are zero. These are illustrative teaching values; this calculation at one position does not establish a localized place field.
 
 This normalization deliberately removes pure multiplicative gain changes when $\zeta=0$. Increasing $\kappa$ changes the raw grid-rate panels but leaves this normalized readout unchanged. A model using the unnormalized sum $z$ would behave differently. The browser reports both kinds of quantities so that display normalization cannot be mistaken for a biological gain mechanism.
 

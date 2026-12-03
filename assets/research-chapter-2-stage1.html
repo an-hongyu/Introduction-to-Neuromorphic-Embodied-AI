@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 1 — Single-synapse LIF lab</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#233a4d;background:#fff}*{box-sizing:border-box}body{margin:0;padding:14px}.shell{border:1px solid #dce7ee;border-radius:12px;padding:18px;max-width:950px;margin:auto}.eyebrow{color:#35647d;font-size:13px;font-weight:700}h2{font-size:21px;margin:5px 0 8px}p{line-height:1.6;margin:8px 0}.network{width:100%;max-height:160px} .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0}label{display:block;font-size:14px;font-weight:600}input[type=range]{display:block;width:100%;accent-color:#267c9c;margin-top:6px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.pill{padding:8px 12px;border-radius:8px;background:#e9f3f7;font-size:13px}button{background:#176d88;color:white;border:0;border-radius:8px;padding:10px 15px;font-size:14px;font-weight:650;cursor:pointer}button.secondary{background:#ecf2f6;color:#264b5d}.chart{width:100%;height:auto;border:1px solid #e6edf1;border-radius:9px}table{width:100%;border-collapse:collapse;margin-top:9px;font-size:13px}th,td{border-bottom:1px solid #e5edf1;padding:7px 8px;text-align:center}th:first-child,td:first-child{text-align:left}.hint{font-size:13px;color:#516877}.message{padding:10px 12px;border-left:3px solid #287f9d;background:#f1f7fa;border-radius:3px;line-height:1.5}.small{font-size:12px;color:#52687a}.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}@media(max-width:650px){.controls{grid-template-columns:1fr}.shell{padding:12px}} 
+</style></head><body><main class="shell"><div class="eyebrow">PUBLIC FOUNDATIONAL DEMO · RESEARCH DETAILS REMAIN PRIVATE</div><h2>Stage 1 · Input neuron → Output LIF neuron</h2>
+<p>One spike, one trainable synapse, one output neuron. Use the sliders to inspect the LIF dynamics. Select <strong>Apply one learning update</strong> to see whether a missing target spike at step 1 can be corrected.</p>
+<svg class="network" viewBox="0 0 650 150" role="img" aria-label="Input neuron connects through weight w to output LIF neuron">
+<circle cx="85" cy="67" r="42" fill="#e0edf8" stroke="#4384b8" stroke-width="2"/><text x="85" y="63" fill="#20537c" text-anchor="middle" font-size="16">Input</text><text x="85" y="84" fill="#20537c" text-anchor="middle" font-size="12">x[0] = 1</text>
+<path d="M128 67H510" stroke="#567789" stroke-width="3"/><path d="M500 58L514 67L500 76" stroke="#567789" stroke-width="3" fill="none"/>
+<rect x="275" y="45" width="100" height="44" rx="10" fill="#fff1d9" stroke="#d49c3d"/><text id="network-weight" x="325" y="72" text-anchor="middle" fill="#775017" font-size="17">w = 0.60</text>
+<circle cx="555" cy="67" r="42" fill="#e1f2e7" stroke="#4b9c69" stroke-width="2"/><text x="555" y="63" text-anchor="middle" fill="#245d3a" font-size="16">LIF</text><text x="555" y="84" text-anchor="middle" fill="#245d3a" font-size="12">y[k]</text>
+<text x="323" y="129" text-anchor="middle" font-size="14" fill="#4a6678">I[k] → Ṽ[k] → threshold → spike</text></svg>
+<div class="controls">
+<label>Synaptic weight <output id="wv">0.60</output><input id="w" type="range" min="0" max="2" value=".6" step=".05"></label>
+<label>Learning rate η <output id="etav">0.70</output><input id="eta" type="range" min="0" max="1" value=".7" step=".05"></label>
+<label>Threshold θ <output id="tv">1.00</output><input id="theta" type="range" min=".2" max="2" value="1" step=".05"></label>
+</div>
+<div class="row"><button id="train">Apply one learning update</button><button class="secondary" id="reset">Reset experiment</button><span class="pill" id="result" aria-live="polite">Target y*[1] = 1</span></div>
+<p class="hint">Fixed parameters: Δt = 1 ms; τ<sub>s</sub> = 7 ms; τ<sub>m</sub> = 15 ms; x[0] = 1, x[k&gt;0] = 0; I[0] = V[0] = 0. Forward spiking uses reset-to-zero.</p>
+<svg class="chart" id="chart" viewBox="0 0 680 235" role="img" aria-label="Membrane potential before reset, threshold and output spike timing"></svg>
+<table><thead><tr><th>Time step</th><th>Input x[k−1]</th><th>Current I[k]</th><th>Pre-reset Ṽ[k]</th><th>Spike y[k]</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="message" id="explanation" aria-live="polite"></p>
+<p class="small">Teaching-only demonstration. A one-bin error rule is not exact spike-time backpropagation; a successful spike at k=1 does not guarantee that no extra spikes occur later. The complete backward-network mechanism remains on the protected research page.</p></main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), aS=Math.exp(-1/7),aM=Math.exp(-1/15);
+function simulate(w,theta){let I=0,V=0;const v=[{k:0,x:1,I:0,pre:0,y:0}];for(let k=1;k<=8;k++){const preX=k===1?1:0;I=aS*I+w*preX;const pre=aM*V+I;const y=pre>=theta?1:0;V=y?0:pre;v.push({k,x:0,I,pre,y});}return v;}
+function render(){const w=+$('w').value,eta=+$('eta').value,theta=+$('theta').value,arr=simulate(w,theta),missing=1-arr[1].y; $('wv').textContent=w.toFixed(2);$('etav').textContent=eta.toFixed(2);$('tv').textContent=theta.toFixed(2);$('network-weight').textContent='w = '+w.toFixed(2);$('result').textContent='At k=1: '+(arr[1].y?'Target spike achieved':'Missing target spike');$('rows').innerHTML=arr.slice(1,7).map(d=>'<tr><td>'+d.k+'</td><td>'+(d.k===1?1:0)+'</td><td>'+d.I.toFixed(3)+'</td><td>'+d.pre.toFixed(3)+'</td><td>'+d.y+'</td></tr>').join('');
+const ymax=Math.max(2.1,theta*1.25,...arr.map(d=>d.pre*1.12)),toY=v=>195-v/ymax*154,X=k=>56+k*73;
+let s='<rect width="680" height="235" fill="#fff"/><text x="17" y="20" font-size="13" fill="#36566a">Pre-reset membrane potential Ṽ[k]</text>';
+for(const d of arr){if(d.k>0)s+='<line x1="'+X(d.k)+'" y1="40" x2="'+X(d.k)+'" y2="195" stroke="#edf1f4"/>';s+='<text x="'+X(d.k)+'" y="218" font-size="12" text-anchor="middle" fill="#546c7c">'+d.k+'</text>';}
+s+='<path d="M40 '+toY(theta)+'H655" stroke="#d78c3a" stroke-width="2" stroke-dasharray="7 5"/><text x="648" y="'+Math.max(33,toY(theta)-7)+'" text-anchor="end" font-size="12" fill="#b2732a">θ = '+theta.toFixed(2)+'</text>';
+s+='<polyline fill="none" stroke="#2781b2" stroke-width="3" points="'+arr.map(d=>X(d.k)+','+toY(d.pre)).join(' ')+'"/>';
+for(const d of arr){s+='<circle cx="'+X(d.k)+'" cy="'+toY(d.pre)+'" r="4" fill="#2781b2"/>';if(d.y)s+='<path d="M'+(X(d.k)-8)+' 194v-18" stroke="#28965d" stroke-width="4"/>';}
+s+='<text x="45" y="231" fill="#556b7c" font-size="11">Time step k; green bars indicate output spikes</text>';$('chart').innerHTML=s;
+$('explanation').textContent='Step 1: I[1] = w = '+w.toFixed(2)+'. Step 2: Ṽ[1] = I[1] = '+w.toFixed(2)+'. Step 3: y[1] = '+arr[1].y+' (threshold '+theta.toFixed(2)+'). Step 4: m[1] = target − actual = '+missing+'. A direct baseline would set Δw = η·m[1]·x[0] = '+(eta*missing).toFixed(2)+'. Extra output spikes later in the trace must also be evaluated separately.';}
+['w','eta','theta'].forEach(id=>$(id).addEventListener('input',render));
+$('train').addEventListener('click',()=>{const w=+$('w').value,eta=+$('eta').value,theta=+$('theta').value;const y=simulate(w,theta)[1].y;const next=Math.min(2,Math.max(0,w+eta*(1-y)));$('w').value=next;render();});
+$('reset').addEventListener('click',()=>{$('w').value='.6';$('eta').value='.7';$('theta').value='1';render();});render();
+})();
+</script></body></html>

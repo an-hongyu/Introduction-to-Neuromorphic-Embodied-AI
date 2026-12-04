@@ -366,7 +366,7 @@ Retain the book's compact planar interface: **36 angular channels, each covering
 Wrap each body-relative angle into $[-\pi,\pi)$ and assign it to
 
 $$
-b(\theta)=\left\lfloor36\frac{\operatorname{wrap}(\theta)+\pi}{2\pi}\right\rfloor,
+b(\theta)=\left\lfloor36\frac{\mathrm{wrap}(\theta)+\pi}{2\pi}\right\rfloor,
 \qquad b\in\{0,\ldots,35\}.
 $$
 
@@ -693,11 +693,16 @@ $$
 In the sensor frame a range $d_k$ at bearing $\alpha_k$ first corresponds to the endpoint
 $\mathbf p_k^s=[d_k\cos\alpha_k,\ d_k\sin\alpha_k]^\top$. For a general robot, compute its *world* endpoint from the calibrated sensor mounting and the timestamped robot pose,
 
-$
-\begin{bmatrix}\mathbf p_k^w\\1\end{bmatrix}
-=T_{wb}(t_k)\,T_{bs}
-\begin{bmatrix}\mathbf p_k^s\\1\end{bmatrix}.
-$
+$$
+\begin{bmatrix}
+\mathbf p_k^w \\
+1
+\end{bmatrix} = T_{wb}(t_k)\,T_{bs}
+\begin{bmatrix}
+\mathbf p_k^s \\
+1
+\end{bmatrix}.
+$$
 
 Here $T_{bs}$ maps sensor-frame coordinates into the robot body, and $T_{wb}(t_k)$ maps the body into the world at the acquisition time of ray $k$. The interactive demonstration uses a co-located, aligned sensor and exact synthetic pose; real odometry uncertainty and mounting offsets require extra handling. Thus **36 egocentric LiDAR sector neurons do not themselves constitute an allocentric border representation**.
 

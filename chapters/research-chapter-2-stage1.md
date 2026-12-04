@@ -136,6 +136,17 @@ Change the weight, threshold, or learning rate. The plot shows membrane potentia
 :width: 100%
 ```
 
+## Multi-spike experiment — adjustable input and target counts
+
+The interactive lab above now also includes a **separate multi-spike teaching experiment**. Adjust **Input spike count** (1–20), **Target spike count** (1–20), **Simulation window** (50–200 ms), **Training iterations** (1–500), and the teaching learning rate. Changing input or target counts regenerates the spike trains and recomputes the forward LIF current, output spike raster, filtered analog mismatch, two backward error-LIF spike populations, and measured loss. Run the selected training iterations to update a single synaptic weight using a **local eligibility baseline**, and see the actual loss curve, including possible nonconvergence. The chart separates filtered-trace mean-squared error and spike-count penalty:
+
+$
+L_{\mathrm{teaching}}=\frac{1}{T}\sum_{k=1}^{T}(r_O[k]-r_T[k])^2
++\lambda_{\mathrm{count}}\left|N_O-N_T\right|,\qquad \lambda_{\mathrm{count}}=0.3.
+$
+
+The count penalty is **not** a spike-time assignment metric; count and timing differences may still coexist. This public experiment is a reproducible educational extension, **not a release or validation of the original seven-stage private Forward–Backward SNN research model**.
+
 ## Next research question — Why add a backward LIF network?
 
 The one-synapse experiment computes $m[1]$ directly; it does **not** use a backward LIF neuron. The next private experiment will investigate a two-rail backward error representation and a local eligibility trace,

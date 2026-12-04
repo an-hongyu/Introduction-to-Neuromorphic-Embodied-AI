@@ -109,9 +109,9 @@ for required in ('id="private-content"', 'id="reload-chapter"',
                  'https://neuromorphic-research-chapter-2.vercel.app/?embed=1',
                  'research-chapter-2:ready', 'Vercel'):
     assert required in access_html, f'Chapter 2 embedded-reader feature missing: {required}'
-assert 'id="open-stages"' in access_html and 'stages.html?v=20261203-analog-error-convergence' in access_html, 'Chapter 2 analog error and timing-convergence simulator link missing'
-assert 'v=20261203-analog-error-convergence' in access_html, 'Chapter 2 embedded reader missing cache-refresh marker'
-assert 'Analog Error + Convergence' in access_html and 'Target / Actual spikes' in access_html, 'Chapter 2 analog error explanation not exposed in book access panel'
+assert 'id="open-stages"' in access_html and 'stages.html?v=20261204-dynamic-signals-v2' in access_html, 'Chapter 2 live time-resolved signal playback link missing'
+assert 'v=20261204-dynamic-signals-v2' in access_html, 'Chapter 2 embedded reader missing cache-refresh marker'
+assert 'Live Signal Playback' in access_html and 'Target / Actual spikes' in access_html and 'Replay signal propagation' in access_html, 'Chapter 2 analog error explanation not exposed in book access panel'
 assert 'chatgpt.com/space/page_39eca9' not in access_html, 'Outdated Chapter 2 manuscript link remains'
 public_stage1 = root / 'chapters' / 'research-chapter-2-stage1' / 'index.html'
 assert public_stage1.is_file(), 'Separate Stage 1 LIF tutorial was not published'

@@ -16,32 +16,35 @@ This map connects the supplied course lectures and final project to the textbook
 | Hodgkin–Huxley model | [Chapter 2, HH section](03-computational-neuron-models.md#fig-hh-course-dynamics) | Complete gates/units, RK4 notebook, sodium ablation and convergence checks |
 | Leaky integrate-and-fire model | [Chapter 2](03-computational-neuron-models.md) | RC circuit, embedded interactive experiment, temporal and multisource integration |
 | Hebbian's Rule (Topic 3-3) | [Chapter 3](04-hebbian-learning.md) | Lecture-based pairing/EPSP protocol, four potentiation/depression rate-threshold diagrams, smooth postsynaptic rate threshold, STDP spike-order figure; outer-product memory and visual–vibration association |
-| Visual Perception I/II | [Chapter 6](06-visual-perception.md) | Lecture-based light and imaging, CCD/CMOS/Bayer, tristimulus and color matching, image arrays, mean/Gaussian filters, chroma keying, and the existing RGB-to-LIF experiment |
-| IMU | [Chapter 7](07-inertial-sensing.md) | Units/frames, gravity limitations, causal RMS vibration detector |
-| LiDAR | [Chapter 8](08-lidar-encoding.md) | Lecture ranging, scanning, point clouds, original images/animations/videos, weather, motion distortion, and return ambiguities; 36-sector encoding with validity masks and coordinate transforms |
-| ROS, Nengo, Gazebo project preparation | [Chapter 9](09-nengo-ros-gazebo.md) | Executed single-cell Nengo notebook; simulator integration milestones and message contract |
-| Final associative robot project | [Chapter 10](10-associative-learning-robot.md) | CS/US protocol, executed NumPy/LIF example, controls, frozen evaluation, Gazebo extension guide |
+| Visual Perception I/II | [Chapter 5](06-visual-perception.md) | Lecture-based light and imaging, CCD/CMOS/Bayer, tristimulus and color matching, image arrays, mean/Gaussian filters, chroma keying, and the existing RGB-to-LIF experiment |
+| IMU | [Chapter 6](07-inertial-sensing.md) | Units/frames, gravity limitations, causal RMS vibration detector |
+| LiDAR | [Chapter 7](08-lidar-encoding.md) | Lecture ranging, scanning, point clouds, original images/animations/videos, weather, motion distortion, and return ambiguities; 36-sector encoding with validity masks and coordinate transforms |
+| ROS, Nengo, Gazebo project preparation | [Chapter 8](09-nengo-ros-gazebo.md) | Executed single-cell Nengo notebook; simulator integration milestones and message contract |
+| Final associative robot project | [Chapter 9](10-associative-learning-robot.md) | CS/US protocol, executed NumPy/LIF example, controls, frozen evaluation, Gazebo extension guide |
 
 The foundation sequence is Neurons and Synapses (Chapter 1), Computational Models of Neurons (Chapter 2), Hebbian Learning and Synaptic Plasticity (Chapter 3), and Spatial Cells and Their Models (Chapter 4). Sensory and implementation material follows them rather than inserting an unexplained coding laboratory ahead of neuron models. Spatial-cell research remains central: sensory measurements are explicitly distinguished from place/grid/border representations.
 
-## Eight executable laboratories
+(eight-executable-laboratories)=
+## Computational laboratories
 
 | Laboratory | Notebook | Main experiment |
 |---|---|---|
-| 1 | [LIF neuron](../notebooks/lif_neuron.ipynb) | RC dynamics, temporal/multisource integration, analytical rate |
-| 2 | [Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, occupancy-normalized map |
-| 3 | [Hebbian association](../notebooks/hebbian_learning.ipynb) | Partial cues and an illustrative STDP window |
-| 4 | [Hodgkin–Huxley](../notebooks/hodgkin_huxley.ipynb) | Gates, signed ionic currents, sodium ablation, time-step refinement |
-| 5 | [Conditioning](../notebooks/conditioning.ipynb) | Paired/unpaired/frozen schedules and separate LIF recall |
-| 6 | [Sensory encoding](../notebooks/sensory_encoding.ipynb) | Synthetic vision, causal vibration, and LiDAR masks |
-| 7 | [One neuron in Nengo](../notebooks/nengo_single_neuron.ipynb) | Normalized-current API example and analytical firing-rate check |
-| 8 | [Grid Cells to Place-Like Fields](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, explicit weighted readout, and periodic-alias controls |
+| 1 | [Leaky Integrate-and-Fire Neuron](../notebooks/lif_neuron.ipynb) | RC dynamics, temporal and multisource integration, analytical firing rate |
+| 2 | [Visual Perception](../notebooks/visual_perception.ipynb) | RGB cue features and the resulting LIF spike counts |
+| 3 | [LiDAR Encoding](../notebooks/lidar_encoding.ipynb) | 36 scan sectors, distance-to-rate mapping, and an explicit validity mask |
+| 4 | [Vibration Encoding](../notebooks/vibration_encoding.ipynb) | Stationary bias calibration and causal trailing RMS |
+| 5 | [Fear Conditioning with a Mobile Robot](../notebooks/hebbian_learning.ipynb) | Light and vibration pairing, LIF readout, and a light-only test of the robot's reverse response |
+| 6 | [Spatial Cell Models — Place Cells](../notebooks/place_cells.ipynb) | Synthetic trajectory, stochastic spikes, and an occupancy-normalized rate map |
+| 7 | [Spatial Cell Models — Grid-to-Place Mapping](../notebooks/grid_to_place.ipynb) | Cosine grid geometry, weighted readout, and periodic-alias controls |
+| 8 | [Spatial Cell Models — Head-Direction Cells](../notebooks/head_direction_cells.ipynb) | Circular tuning, uneven heading exposure, and spikes per second |
+| 9 | [Spatial Cell Models — Border Cells](../notebooks/border_cells.ipynb) | Free exploration in an empty circular arena; 360 LiDAR beams drive LIF spikes and a boundary firing-rate map |
+| 10 | [Spatial Cell Models — Speed Cells](../notebooks/speed_cells.ipynb) | Speed from displacement, firing-rate gain, and a heading-balanced control |
 
-Notebooks are self-contained and link to Colab; download them for local editing. Laboratory 7 additionally requires Nengo. Repository dependencies are pinned where needed for compatibility. Automated builds execute all eight laboratories before publishing.
+Each lab notebook brings its instructions, runnable examples, and exercises together. Download a notebook from its page to edit and run it.
 
 ## What has and has not been demonstrated
 
-Python figures and assertions test explicitly chosen teaching models on synthetic data. They do not validate biological cell identity, camera accuracy, navigation, a Gazebo world, or a neuromorphic hardware deployment. Chapter 9 provides the integration contract, and Chapter 10 specifies the evidence required before claiming a completed robot experiment. Hardware, rodent calibration, and advanced spatial-memory networks remain labeled planned in the [roadmap](roadmap.md).
+Python figures and assertions test explicitly chosen teaching models on synthetic data. They do not validate biological cell identity, camera accuracy, navigation, a Gazebo world, or a neuromorphic hardware deployment. Chapter 8 provides the integration contract, and Chapter 9 specifies the evidence required before claiming a completed robot experiment. Hardware, rodent calibration, and advanced spatial-memory networks remain labeled planned in the [roadmap](roadmap.md).
 
 ## Additional Reading Materials
 

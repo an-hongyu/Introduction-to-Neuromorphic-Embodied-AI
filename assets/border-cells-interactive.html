@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empty circular arena: LiDAR to border-cell activity</title>
+<style>
+:root{color-scheme:light;--ink:#18334a;--muted:#4d6678;--line:#d5e2e9;--blue:#176a99;--teal:#107e78;--orange:#ba4d1c;--pale:#f3f8fb;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:#fff}main{max-width:1120px;margin:auto;padding:18px}h1{font-size:clamp(1.45rem,3.3vw,1.95rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 8px}h2{font-size:1.06rem;margin:0}p{margin:0}.intro{color:var(--muted);max-width:74ch;margin-bottom:18px}.eyebrow{font-size:.8rem;letter-spacing:.09em;font-weight:750;text-transform:uppercase;color:var(--teal);margin-bottom:7px}.toolbar{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--pale);margin-bottom:16px}.buttons,.options{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.options{gap:10px 22px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.option{display:flex;gap:8px;align-items:center;font-size:.9rem}.option label{font-weight:600}.option input[type=range]{width:94px;accent-color:var(--blue)}input[type=checkbox]{width:17px;height:17px;accent-color:var(--teal)}output{font-variant-numeric:tabular-nums}.option output{min-width:42px;color:var(--blue);font-weight:700}button{font:650 .9rem/1.3 system-ui,sans-serif;padding:9px 13px;min-height:42px;border:1px solid #b4cbd9;border-radius:6px;background:white;color:var(--ink);cursor:pointer}button:hover{background:#e6f1f8}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d58851;outline-offset:3px}.status{margin-top:10px;min-height:1.5em;font-size:.88rem;color:var(--muted)}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{border:1px solid var(--line);border-radius:10px;padding:13px;min-width:0}.panel-head{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.small{font-size:.88rem;color:var(--muted)}canvas{width:100%;height:auto;display:block}.square{aspect-ratio:1;background:#f8fbfd;border-radius:6px}.legend{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:.86rem;color:var(--muted);margin-top:8px}.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.bar{width:86px;height:10px;background:linear-gradient(90deg,#edf7f5,#55afa4,#096e74);display:inline-block;border-radius:3px;margin:0 5px}.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}.metric{border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:7px;padding:11px;min-width:0}.metric .label{display:block;font-size:.88rem;color:var(--muted)}.metric strong{display:block;font-size:clamp(1.22rem,2.3vw,1.65rem);font-variant-numeric:tabular-nums;margin-top:3px;color:var(--teal)}.metric .sub{font-size:.81rem;color:var(--muted)}.metric:first-child{border-top-color:var(--orange)}.metric:first-child strong{color:var(--orange)}.trace{margin-top:2px}.trace canvas{max-height:250px}.trace-caption{font-size:.88rem;color:var(--muted);margin-top:7px}.notes{border-top:1px solid var(--line);padding-top:14px;margin-top:16px;color:var(--muted);font-size:.9rem}.notes strong{color:var(--ink)}details{margin-top:11px}summary{cursor:pointer;font-weight:650;color:var(--ink)}.formula{padding:10px 12px;margin:9px 0;background:var(--pale);border-radius:6px;line-height:1.75}.math{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem}noscript{display:block;padding:16px;background:#fff1e5}.disabled-note{display:none}
+@media(max-width:650px){main{padding:12px}.panels{grid-template-columns:1fr}.square{max-width:480px;margin:auto}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.options{gap:12px}.option{flex-wrap:wrap}.intro{font-size:.95rem}.panel{padding:11px}.trace canvas{min-height:160px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main aria-label="Circular LiDAR border-cell laboratory">
+  <p class="eyebrow">Live robot experiment</p>
+  <h1>LiDAR to border-cell activity</h1>
+  <p class="intro">A robot freely explores an empty circular arena with 360 LiDAR beams. Its nearest measured range drives a spiking neuron. Watch activity build up along the circular boundary.</p>
+  <div class="toolbar">
+    <div class="buttons">
+      <button class="primary" id="play" type="button" aria-pressed="false">Start exploration</button>
+      <button id="batch" type="button">Simulate 5 min</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="new-path" type="button">New random path</button>
+    </div>
+    <div class="options">
+      <div class="option"><input type="checkbox" id="rays" checked><label for="rays">360 LiDAR beams</label></div>
+      <div class="option"><label for="speed">Playback</label><input id="speed" type="range" min="1" max="5" value="1" step="1"><output id="speed-value" for="speed">1×</output></div>
+      <div class="option"><label for="sigma">Tuning width σ</label><input id="sigma" type="range" min="0.15" max="0.9" value="0.30" step="0.05"><output id="sigma-value" for="sigma">0.30 m</output></div>
+    </div>
+    <p class="status" id="status" role="status">Start exploring, or simulate 5 minutes to build the activity map around the circle.</p>
+  </div>
+  <div class="panels">
+    <section class="panel" aria-labelledby="maze-title">
+      <div class="panel-head"><h2 id="maze-title">Robot and LiDAR</h2><span class="small" id="clock">0.0 s · seed 23</span></div>
+      <canvas id="maze" class="square" width="600" height="600" role="img" aria-label="A robot freely navigating an empty circular arena with 360 LiDAR beams; the orange beam marks the nearest measured boundary"></canvas>
+      <div class="legend"><span><i class="swatch" style="background:#176a99"></i>Robot and path</span><span><i class="swatch" style="background:#ba4d1c"></i>Nearest return</span><span>Diameter 4 m</span></div>
+    </section>
+    <section class="panel" aria-labelledby="map-title">
+      <div class="panel-head"><h2 id="map-title">Accumulated border-cell activity</h2><span class="small" id="coverage">0 visited bins</span></div>
+      <canvas id="map" class="square" width="600" height="600" role="img" aria-label="Spatial firing rate calculated from emitted LIF spikes divided by time spent in each visited bin"></canvas>
+      <div class="legend"><span>0 Hz <i class="bar"></i> 70+ Hz</span><span><i class="swatch" style="background:#e5ebef"></i>Insufficient visits</span></div>
+    </section>
+  </div>
+  <div class="pipeline" aria-label="Measured distance to neural activity">
+    <div class="metric"><span class="label">Nearest wall distance</span><strong id="distance">—</strong><span class="sub">Minimum valid LiDAR range</span></div>
+    <div class="metric"><span class="label">Neuron input current</span><strong id="current">—</strong><span class="sub">Distance tuning → LIF</span></div>
+    <div class="metric"><span class="label">Recent firing rate</span><strong id="rate">—</strong><span class="sub" id="rate-window">Waiting for emitted spikes</span></div>
+    <div class="metric"><span class="label">Total emitted spikes</span><strong id="spikes">0</strong><span class="sub" id="expected">Constant-input prediction: —</span></div>
+  </div>
+  <section class="panel trace" aria-labelledby="trace-title">
+    <div class="panel-head"><h2 id="trace-title">Membrane voltage and spikes</h2><span class="small">Last 2 simulated seconds</span></div>
+    <canvas id="trace" width="1000" height="230" role="img" aria-label="LIF membrane voltage over time, with a dashed minus 50 millivolt threshold and orange marks for emitted spikes"></canvas>
+    <p class="trace-caption">The membrane integrates current. At −50 mV it emits a spike, resets to −65 mV, and waits 2 ms before integrating again.</p>
+  </section>
+  <div class="notes">
+    <p><strong>Try it:</strong> select <strong>Simulate 5 min</strong> to accumulate activity near the circular boundary. Continue exploring to fill gaps in the sampled ring; gray areas need more visits. Reduce σ to make the active band narrower. Changing σ starts a fresh recording.</p>
+    <details id="model-details">
+      <summary>How the measured distance becomes a spike</summary>
+      <div class="formula">
+        <div class="math">d = min(valid LiDAR ranges)</div>
+        <div class="math">I(d) = 100 + 180 exp[−d² / (2σ²)] pA</div>
+        <div class="math">Spatial rate = emitted spikes / time in that bin</div>
+      </div>
+      <p>The 360-beam scan samples the circular boundary every 1°. The arena contains no internal walls or obstacles. The neuron receives measured range only. Position is used by the simulator to generate the scan and plot the rate map. At least 0.15 s of visits is required to color a bin.</p>
+      <p style="margin-top:8px">This is a constructed <strong>border-cell-like proximity response</strong>: approaching any part of the circular boundary raises the input current. Boundary tuning is prescribed; the experiment does not learn synapses or identify a biological border cell. The robot uses random steering with LiDAR obstacle avoidance; neural spikes are its sensory readout. Simulated sensing is ideal and noiseless. LIF: τ = 20 ms, g = 10 nS, rest/reset = −65 mV, threshold = −50 mV, refractory = 2 ms; 1 ms integration.</p>
+    </details>
+  </div>
+  <noscript>Enable JavaScript to run this experiment. The notebook below contains a Python version.</noscript>
+</main>
+<script src="border-cells-lidar-model.js"></script>
+<script>
+(function(){
+'use strict';
+const M=window.CircularBorderModel,$=id=>document.getElementById(id);
+if(!M){$('status').textContent='The experiment could not load its model. Please reload this page.';$('play').disabled=true;$('batch').disabled=true;return;}
+const maze=$('maze'),map=$('map'),trace=$('trace');
+const ctx=maze.getContext('2d'),mctx=map.getContext('2d'),tctx=trace.getContext('2d');
+const N=28,MIN_EXPOSURE=.15,PAD=40,SPAN=520,TRACE_WINDOW=2;
+let seed=23,state,playing=false,busy=false,available=0,lastFrame=performance.now();
+function sigma(){return Number($('sigma').value);}
+function pixels(x,y){return [PAD+(x+M.R)/(2*M.R)*SPAN,PAD+(M.R-y)/(2*M.R)*SPAN];}
+function scanPose(){state.hits=state.robot.scan;state.nearest=M.nearestReading(state.hits);state.current=M.currentFromDistance(state.nearest?state.nearest.range:NaN,sigma());}
+function reset(){
+  playing=false;available=0;
+  state={robot:M.createExplorer(seed),neuron:M.newLIF(),hits:[],nearest:null,current:0,time:0,counts:0,steps:0,path:[],samples:[],spikeTimes:[],occupancy:new Float64Array(N*N),bins:new Uint32Array(N*N)};
+  state.path.push([state.robot.x,state.robot.y]);scanPose();setPlayButton();
+  $('status').textContent='Start exploring, or simulate 5 minutes to build the activity map around the circle.';draw();
+}
+function setPlayButton(){$('play').textContent=playing?'Pause exploration':state.time?'Resume exploration':'Start exploration';$('play').setAttribute('aria-pressed',String(playing));}
+function advance(){
+  M.exploreStep(state.robot,M.DT);scanPose();
+  const start=state.time,readable=Boolean(state.nearest);
+  const count=M.stepLIF(state.neuron,state.current,M.DT,.001,(v,fired,t)=>{
+    state.samples.push({t:start+t,v,fired});if(fired)state.spikeTimes.push(start+t);
+  });
+  state.counts+=count;state.time+=M.DT;state.steps++;
+  const x=state.robot.x,y=state.robot.y;
+  state.path.push([x,y]);if(state.path.length>2000)state.path.shift();
+  if(readable){const ix=Math.max(0,Math.min(N-1,Math.floor((x+M.R)/(2*M.R)*N))),iy=Math.max(0,Math.min(N-1,Math.floor((M.R-y)/(2*M.R)*N)));state.occupancy[iy*N+ix]+=M.DT;state.bins[iy*N+ix]+=count;}
+  const cutoff=state.time-TRACE_WINDOW;
+  while(state.samples.length&&state.samples[0].t<cutoff)state.samples.shift();
+  while(state.spikeTimes.length&&state.spikeTimes[0]<cutoff)state.spikeTimes.shift();
+}
+function walls(g){
+  g.strokeStyle='#3a5365';g.lineWidth=6;g.lineCap='round';g.beginPath();g.arc(300,300,SPAN/2,0,2*Math.PI);g.stroke();
+}
+function base(g){
+  g.clearRect(0,0,600,600);g.fillStyle='#f8fbfd';g.fillRect(0,0,600,600);g.fillStyle='#fff';g.beginPath();g.arc(300,300,SPAN/2,0,2*Math.PI);g.fill();
+  g.font='16px system-ui';g.fillStyle='#576e80';g.textAlign='center';g.fillText('N',300,26);g.fillText('S',300,590);g.fillText('W',20,306);g.fillText('E',582,306);
+}
+function drawMaze(){
+  base(ctx);const p=state.robot,[u,v]=pixels(p.x,p.y);
+  if($('rays').checked){ctx.strokeStyle='rgba(16,126,120,.20)';ctx.lineWidth=.8;for(const ray of state.hits){if(!ray.valid)continue;const q=pixels(ray.hitX,ray.hitY);ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(...q);ctx.stroke();}}
+  ctx.strokeStyle='rgba(23,106,153,.44)';ctx.lineWidth=2.5;ctx.beginPath();state.path.forEach(([x,y],i)=>{const q=pixels(x,y);i?ctx.lineTo(...q):ctx.moveTo(...q);});ctx.stroke();
+  walls(ctx);
+  if(state.nearest){const end=pixels(state.nearest.hitX,state.nearest.hitY);ctx.strokeStyle='#ba4d1c';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(...end);ctx.stroke();ctx.fillStyle='#ba4d1c';ctx.beginPath();ctx.arc(...end,5,0,2*Math.PI);ctx.fill();}
+  ctx.save();ctx.translate(u,v);ctx.rotate(-p.heading);ctx.fillStyle='#233c4f';ctx.fillRect(-12,-15,22,5);ctx.fillRect(-12,10,22,5);ctx.fillStyle='#176a99';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(6,-11);ctx.lineTo(-13,-11);ctx.lineTo(-13,11);ctx.lineTo(6,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e6f4f8';ctx.beginPath();ctx.arc(0,0,5,0,2*Math.PI);ctx.fill();ctx.restore();
+}
+function rateColor(rate){const q=Math.min(1,Math.max(0,rate/70)),a=q<.5?[237,247,245]:[85,175,164],b=q<.5?[85,175,164]:[9,110,116],s=q<.5?q*2:(q-.5)*2;return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*s)).join(',')+')';}
+function drawMap(){
+  base(mctx);mctx.save();mctx.beginPath();mctx.arc(300,300,SPAN/2-3,0,2*Math.PI);mctx.clip();
+  let visited=0;
+  for(let iy=0;iy<N;iy++)for(let ix=0;ix<N;ix++){
+    const k=iy*N+ix,occ=state.occupancy[k],ok=occ>=MIN_EXPOSURE-1e-8;
+    if(ok)visited++;
+    mctx.fillStyle=ok?rateColor(state.bins[k]/occ):'#e5ebef';mctx.fillRect(PAD+ix*SPAN/N+.3,PAD+iy*SPAN/N+.3,SPAN/N-.6,SPAN/N-.6);
+  }
+  mctx.restore();walls(mctx);
+  const pos=pixels(state.robot.x,state.robot.y);mctx.fillStyle='#176a99';mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.beginPath();mctx.arc(...pos,6,0,2*Math.PI);mctx.fill();mctx.stroke();
+  if(!visited){mctx.fillStyle='rgba(255,255,255,.94)';mctx.fillRect(100,263,400,76);mctx.fillStyle='#4d6678';mctx.font='18px system-ui';mctx.textAlign='center';mctx.fillText('Explore to record a firing field',300,294);mctx.font='16px system-ui';mctx.fillText('Spikes ÷ time spent at each location',300,321);}
+  $('coverage').textContent=visited+' visited bins';
+}
+function drawTrace(){
+  const g=tctx,W=1000,H=230,left=70,right=22,top=22,bottom=38,plotW=W-left-right,plotH=H-top-bottom;
+  g.clearRect(0,0,W,H);g.fillStyle='#f8fbfd';g.fillRect(0,0,W,H);const volts=v=>top+(-.043-v)/.025*plotH;
+  g.font='15px system-ui';g.textAlign='right';g.fillStyle='#576e80';
+  for(const mv of [-65,-60,-55,-50]){const y=volts(mv/1000);g.strokeStyle=mv===-50?'#bd825e':'#e1eaf0';g.setLineDash(mv===-50?[6,5]:[]);g.beginPath();g.moveTo(left,y);g.lineTo(W-right,y);g.stroke();g.fillText(mv+' mV',left-10,y+5);}g.setLineDash([]);
+  const end=Math.max(TRACE_WINDOW,state.time),start=end-TRACE_WINDOW,x=t=>left+(t-start)/TRACE_WINDOW*plotW;
+  g.strokeStyle='#176a99';g.lineWidth=2;g.beginPath();
+  state.samples.forEach((s,i)=>{const a=x(s.t),b=volts(s.v);if(i===0)g.moveTo(a,b);else{if(s.fired)g.lineTo(a,volts(M.THRESHOLD));g.lineTo(a,b);}});g.stroke();
+  g.strokeStyle='#ba4d1c';g.lineWidth=2;for(const t of state.spikeTimes){g.beginPath();g.moveTo(x(t),top+2);g.lineTo(x(t),top+15);g.stroke();}
+  g.fillStyle='#576e80';g.textAlign='left';g.fillText(start.toFixed(1)+' s',left,H-10);g.textAlign='right';g.fillText(end.toFixed(1)+' s',W-right,H-10);g.font='14px system-ui';g.fillStyle='#a75a2d';g.fillText('spikes',W-right,top-5);
+}
+function draw(){
+  drawMaze();drawMap();drawTrace();$('clock').textContent=state.time.toFixed(1)+' s · seed '+seed;
+  $('distance').textContent=state.nearest?state.nearest.range.toFixed(2)+' m':'No return';$('current').textContent=(state.current*1e12).toFixed(0)+' pA';$('spikes').textContent=String(state.counts);
+  const window=Math.min(1,state.time),count=state.spikeTimes.filter(t=>t>state.time-window+1e-8).length;
+  $('rate').textContent=window>0?(count/window).toFixed(1)+' Hz':'—';$('rate-window').textContent=window>0?'Emitted spikes / last '+window.toFixed(2)+' s':'Waiting for emitted spikes';$('expected').textContent='Constant-input prediction: '+M.lifRate(state.current).toFixed(1)+' Hz';
+}
+function controls(disabled){for(const id of ['play','batch','reset','new-path','sigma'])$(id).disabled=disabled;}
+$('play').addEventListener('click',()=>{playing=!playing;available=0;setPlayButton();$('status').textContent=playing?'Exploring with random steering and LiDAR obstacle avoidance.':'Paused. The measurements and map remain visible.';});
+$('reset').addEventListener('click',reset);
+$('new-path').addEventListener('click',()=>{seed=seed%999998+1;reset();$('status').textContent='New random path selected. Start exploring or simulate 5 minutes.';});
+$('rays').addEventListener('change',drawMaze);
+$('sigma').addEventListener('input',()=>{$('sigma-value').textContent=sigma().toFixed(2)+' m';});
+$('sigma').addEventListener('change',()=>{reset();$('status').textContent='Tuning width changed. A new recording is ready.';});
+$('speed').addEventListener('input',()=>{$('speed-value').textContent=$('speed').value+'×';});
+$('batch').addEventListener('click',()=>{
+  if(busy)return;playing=false;busy=true;available=0;setPlayButton();controls(true);let remaining=Math.round(300/M.DT);
+  $('status').textContent='Simulating 5 minutes of free exploration…';
+  function chunk(){const count=Math.min(60,remaining);for(let i=0;i<count;i++)advance();remaining-=count;draw();if(remaining>0){$('status').textContent='Simulating 5 minutes of free exploration… '+Math.round((1-remaining/(300/M.DT))*100)+'%';requestAnimationFrame(chunk);}else{busy=false;controls(false);setPlayButton();$('status').textContent='Recorded another 5 minutes. Activity accumulates near the circular boundary; continue exploring to fill unsampled gaps.';}}
+  requestAnimationFrame(chunk);
+});
+function sizeFrame(){try{const iframe=window.frameElement;if(iframe?.closest('.border-cells-playground')){iframe.parentElement.style.height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+4)+'px';}}catch(error){/* Standalone and cross-origin previews keep their own layout. */}}
+new ResizeObserver(sizeFrame).observe(document.querySelector('main'));
+document.addEventListener('visibilitychange',()=>{available=0;lastFrame=performance.now();});
+reset();
+function frame(now){const elapsed=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;if(playing&&!busy&&!document.hidden){available+=elapsed*Number($('speed').value);let changed=false;while(available>=M.DT){advance();available-=M.DT;changed=true;}if(changed)draw();}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

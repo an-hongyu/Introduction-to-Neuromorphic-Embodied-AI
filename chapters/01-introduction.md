@@ -6,6 +6,8 @@ title: "Overview · Neuromorphic Embodied AI"
 
 ## O.1 Learning objectives
 
+This overview introduces neuromorphic embodied intelligence as a closed loop: a robot senses its surroundings, updates its internal neural state, acts, and receives new sensory information as a result. It also previews the spatial representations and modeling assumptions that connect the book's neuroscience foundations to autonomous robotic behavior.
+
 By the end of this chapter, you should be able to:
 
 - Distinguish embodied intelligence from offline perception.
@@ -42,9 +44,9 @@ A neuromorphic model may compute with event-driven spikes and local synaptic sta
 
 | Neural population | Common experimental association | Introductory computational role |
 |---|---|---|
-| Place cells | Location-selective activity, especially in hippocampus | Represent candidate locations |
-| Grid cells | Periodic spatial firing in medial entorhinal cortex | Support spatial metric/path-integration hypotheses |
-| Head-direction cells | Heading-dependent firing | Represent orientation |
+| Place cells [[1]](#overview-ref-1) | Location-selective activity, especially in hippocampus | Represent candidate locations |
+| Grid cells [[2]](#overview-ref-2) | Periodic spatial firing in medial entorhinal cortex | Support spatial metric/path-integration hypotheses |
+| Head-direction cells [[3]](#overview-ref-3) | Heading-dependent firing | Represent orientation |
 | Border/boundary-related cells | Environmental boundaries | Encode geometry and wall proximity |
 | Speed cells | Movement-speed modulation | Represent locomotion magnitude |
 | Time cells | Sequential activity tied to elapsed time in tasks | Represent temporal context |
@@ -59,7 +61,7 @@ $$r(\mathbf{x})=r_{\min}+(r_{\max}-r_{\min})\exp\left(-\frac{\|\mathbf{x}-\bolds
 
 Here $r_{\min}$ is baseline firing, $r_{\max}$ is peak firing, and $\sigma$ is field width. This is an intentionally simplified phenomenological model; a biological field need not be circular or Gaussian.
 
-In the [Place Cell chapter](04-place-cells.md) we will generate trajectories, conditionally stochastic spikes, occupancy-normalized rate maps, and a basic decoding exercise.
+In [Lab 6](../notebooks/place_cells.ipynb) we generate trajectories, conditionally stochastic spikes, and occupancy-normalized rate maps. The notebook also describes a population-decoding extension.
 
 ## O.6 From spatial codes to memory and behavior
 
@@ -83,12 +85,22 @@ A robot starts at $(0.1,0.1)$ m and moves to $(0.5,0.5)$ m. A place cell centere
 3. Explain why a map of raw spike counts can be misleading when the robot visits some locations longer than others.
 4. Propose an ablation study to evaluate whether head-direction signals improve spatial decoding.
 
+For the spiking-neuron models and statistical descriptions used in this overview, see *Neuronal Dynamics* [[4]](#overview-ref-4).
+
 ## References
+
+(overview-ref-1)=
 
 [1] J. O'Keefe and J. O. Dostrovsky, “The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat,” *Brain Res.*, vol. 34, no. 1, pp. 171–175, 1971, doi: [10.1016/0006-8993(71)90358-1](https://pubmed.ncbi.nlm.nih.gov/5124915/).
 
+(overview-ref-2)=
+
 [2] T. Hafting, M. Fyhn, S. Molden, M.-B. Moser, and E. I. Moser, “Microstructure of a spatial map in the entorhinal cortex,” *Nature*, vol. 436, pp. 801–806, 2005, doi: [10.1038/nature03721](https://pubmed.ncbi.nlm.nih.gov/15965463/).
 
-[3] J. S. Taube, R. U. Muller, and J. B. Ranck, Jr., “Head-direction cells recorded from the postsubiculum in freely moving rats. I. Description and quantitative analysis,” *J. Neurosci.*, vol. 10, no. 2, pp. 420–435, 1990, doi: [10.1523/JNEUROSCI.10-02-00420.1990](https://pubmed.ncbi.nlm.nih.gov/2303851/).
+(overview-ref-3)=
+
+[3] J. S. Taube, R. U. Muller, and J. B. Ranck Jr., “Head-direction cells recorded from the postsubiculum in freely moving rats. I. Description and quantitative analysis,” *J. Neurosci.*, vol. 10, no. 2, pp. 420–435, 1990, doi: [10.1523/JNEUROSCI.10-02-00420.1990](https://pubmed.ncbi.nlm.nih.gov/2303851/).
+
+(overview-ref-4)=
 
 [4] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).

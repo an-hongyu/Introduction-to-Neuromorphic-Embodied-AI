@@ -1,0 +1,145 @@
+{
+  "source_pptx": "Neuromorphic Robotic Systems-Topic 3-2 Computational Models of Neural Systems-LIF.pptx",
+  "source_sha256": "fd4c245ba8f0fd69e97282d2e6fcc3a782a84f80281e2650d01e873993948677",
+  "excluded_slides": [
+    1
+  ],
+  "extraction": "Original embedded media copied without pixel edits, cropping, resampling, or animation conversion. Repeated reveal slides are represented by one complete figure.",
+  "scope": "Model concepts and scientific illustrations from slides 2–25, with the source reading on slide 26. Course administration, exam instructions, and report-writing examples are not part of the model narrative.",
+  "figures": [
+    {
+      "file": "synaptic-input.png",
+      "label": "fig-lif-synaptic-input",
+      "source_slides": [
+        6,
+        7
+      ],
+      "media_path": "ppt/media/image8.png",
+      "sha256": "acc62926216e57d9aa4c9fc279a205b3a20c06534556941f4d19a6c9ee8b501d",
+      "width": 1196,
+      "height": 316,
+      "frames": 1,
+      "credit": "Hongyu An, Topic 3-2 LIF lecture materials; original third-party credits remain applicable."
+    },
+    {
+      "file": "threshold-reset-circuit.png",
+      "label": "fig-lif-threshold-reset-circuit",
+      "source_slides": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16
+      ],
+      "media_path": "ppt/media/image7.png",
+      "sha256": "094525fe6ca870506b66570b9e7e21caa6cbf138560fa32dc3a8a0cc68b8f5fb",
+      "width": 567,
+      "height": 157,
+      "frames": 1,
+      "credit": "Hongyu An, Topic 3-2 LIF lecture materials. Speaker notes cite Liu and Wang (2001) as related reading; that paper has not been established as the diagram's original source."
+    },
+    {
+      "file": "pulse-integration.png",
+      "label": "fig-lif-pulse-integration",
+      "source_slides": [
+        12
+      ],
+      "media_path": "ppt/media/image10.png",
+      "sha256": "99250dabd2ae1364dd54bcf3325707927a81371e23b44db8259819cd80632c17",
+      "width": 868,
+      "height": 460,
+      "frames": 1,
+      "credit": "Hongyu An, Topic 3-2 LIF lecture materials; original third-party credits remain applicable."
+    },
+    {
+      "file": "current-driven-response.gif",
+      "label": "fig-lif-current-driven-response",
+      "source_slides": [
+        17
+      ],
+      "media_path": "ppt/media/image27.gif",
+      "sha256": "65a9296b95dc2c23d03498174b1b6ad96cf750f0ff519e06653e4cd0b370f429",
+      "width": 1280,
+      "height": 832,
+      "frames": 18,
+      "credit": "Hongyu An, Topic 3-2 LIF lecture materials. Original 18-frame GIF, including its timing metadata, preserved unchanged."
+    },
+    {
+      "file": "subthreshold-pulses.png",
+      "label": "fig-lif-subthreshold-pulses",
+      "source_slides": [
+        18
+      ],
+      "media_path": "ppt/media/image33.png",
+      "sha256": "c13295744d41d9fbef442daf3956e90968a89131c2eeaacd5fd84085b7a06555",
+      "width": 432,
+      "height": 480,
+      "frames": 1,
+      "credit": "Ian Cooper, Spiking neurons: Leaky integrate-and-fire model, Doing Physics with MATLAB, simulation 2; supplied in Hongyu An's LIF lecture.",
+      "original_source_url": "https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007_files/image052.png"
+    },
+    {
+      "file": "pulse-response-comparison.png",
+      "label": "fig-lif-pulse-response-comparison",
+      "source_slides": [
+        19,
+        20
+      ],
+      "media_path": "ppt/media/image34.png",
+      "sha256": "b30521754f17f40a484b8f449a8251567819206ebb9661344f7d5998286d4dcf",
+      "width": 680,
+      "height": 298,
+      "frames": 1,
+      "credit": "Ian Cooper, Spiking neurons: Leaky integrate-and-fire model, Doing Physics with MATLAB; supplied in Hongyu An's LIF lecture. The two examples do not specify a shared complete parameter set.",
+      "original_source_url": "https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007_files/image068.png"
+    },
+    {
+      "file": "tonic-firing.png",
+      "label": "fig-lif-tonic-firing",
+      "source_slides": [
+        21
+      ],
+      "media_path": "ppt/media/image35.png",
+      "sha256": "4acce9cfc14326beb4ac8e432b8586f53e405f965ef5b524006c0ffac66b7956",
+      "width": 302,
+      "height": 336,
+      "frames": 1,
+      "credit": "Ian Cooper, Spiking neurons: Leaky integrate-and-fire model, Doing Physics with MATLAB, simulation 5; supplied in Hongyu An's LIF lecture.",
+      "original_source_url": "https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007_files/image072.png"
+    },
+    {
+      "file": "ramp-current.png",
+      "label": "fig-lif-ramp-current",
+      "source_slides": [
+        22,
+        23
+      ],
+      "media_path": "ppt/media/image36.png",
+      "sha256": "b4faf2a723d70069ba4329f20500d32ed3d578bbe0ab794d094480d20b407f89",
+      "width": 432,
+      "height": 480,
+      "frames": 1,
+      "credit": "Ian Cooper, Spiking neurons: Leaky integrate-and-fire model, Doing Physics with MATLAB, simulation 6; supplied in Hongyu An's LIF lecture.",
+      "original_source_url": "https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007_files/image078.png"
+    },
+    {
+      "file": "silicon-neuron.png",
+      "label": "fig-lif-silicon-neuron",
+      "source_slides": [
+        25
+      ],
+      "media_path": "ppt/media/image38.png",
+      "sha256": "f40dc583eb388334bd783a8249dc1bfbff13d7547154b316ce82e0174056e355",
+      "width": 1262,
+      "height": 1494,
+      "frames": 1,
+      "credit": "G. Indiveri et al., Neuromorphic silicon neuron circuits, Frontiers in Neuroscience 5:73 (2011), Figure 4, doi:10.3389/fnins.2011.00073; supplied in Hongyu An's LIF lecture.",
+      "original_source_url": "https://doi.org/10.3389/fnins.2011.00073",
+      "original_figure": "4"
+    }
+  ]
+}

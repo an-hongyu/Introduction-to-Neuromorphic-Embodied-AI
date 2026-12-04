@@ -19,6 +19,8 @@ By the end of this chapter, you should be able to:
 
 ## 2.2 Three models, three levels of detail
 
+**Chapter organization.** The body of the chapter is structured into three main parts: **Part I — LIF**, **Part II — Hodgkin–Huxley**, and **Part III — Izhikevich**. Read the existing LIF examples first to understand the membrane as an RC circuit; use the HH section to discover where an action-potential waveform comes from; finish with Izhikevich to explore an economical alternative.
+
 The main sequence is **LIF -> HH -> Izhikevich**. LIF introduces membrane integration and event-based spiking; HH explains action potentials through ionic conductances; Izhikevich offers a compact description of varied firing patterns [[1]](#models-ref-1), [[2]](#models-ref-2), [[3]](#models-ref-4).
 
 | Main model | Description | What to learn |
@@ -28,6 +30,10 @@ The main sequence is **LIF -> HH -> Izhikevich**. LIF introduces membrane integr
 | **Izhikevich** | Nonlinear voltage and recovery dynamics with an after-spike reset | How a two-variable model produces different spiking and bursting patterns |
 
 The [Gaussian place field in Chapter 4](02-spatial-cells.md) is a tuning model: it prescribes an expected firing rate from position. The Poisson example below provides supporting background on converting such a rate into stochastic events; it is not a fourth core neuron-dynamics model. Adaptive exponential and FitzHugh-Nagumo models are retained only as optional comparisons.
+
+## Part I — Leaky Integrate-and-Fire (LIF) Model
+
+This first part builds an event-generating neuron from an equivalent RC membrane. We begin with firing rates and spike counts, then derive membrane leakage, integration, threshold crossing, reset, and controlled temporal and spatial summation. A LIF spike is an **event**, not a simulated sodium-channel action-potential waveform.
 
 ## 2.3 A rate model with Poisson spike counts
 
@@ -62,7 +68,19 @@ Assuming a constant rate $r$ within the spatial bin and independent Poisson coun
 
 ## 2.4 Leaky integrate-and-fire: integrate, cross threshold, reset
 
-The **leaky integrate-and-fire (LIF)** model uses a passive voltage equation between spikes:
+The **leaky integrate-and-fire (LIF)** model describes how a neuron combines inputs over time and converts the resulting membrane depolarization into a sequence of spike events. It retains a membrane voltage, a passive leak, and a rule for emitting a spike. Dendritic geometry and the ionic mechanisms that generate the action-potential waveform are omitted from this basic description. This reduction makes the model useful when the main questions concern input integration, firing times, and network activity [[1]](#models-ref-1).
+
+A presynaptic action potential reaches an axon terminal and influences the postsynaptic cell through a synapse. In a current-based LIF model, that influence is represented by a current waveform. Several synaptic currents can contribute to the same membrane state, together with externally injected current. The individual input events and the postsynaptic output events are therefore distinct: an incoming spike may change the membrane voltage without immediately causing the receiving neuron to fire.
+
+```{figure} ../assets/ch2-lif/synaptic-input.png
+:label: fig-lif-synaptic-input
+:alt: A spike travels along an axon to a synaptic contact on the dendritic tree of a postsynaptic neuron with its soma labeled
+:width: 100%
+
+**From presynaptic activity to postsynaptic input.** The synapse connects an arriving axonal spike to a change in the receiving cell. A current-based point-neuron model represents this influence through its input current and a single membrane-potential variable. Illustration supplied in Hongyu An's LIF course materials.
+```
+
+Between spikes, the membrane voltage obeys
 
 $$
 C_m\frac{dV}{dt}=-g_L(V-E_L)+I(t).
@@ -92,24 +110,26 @@ $$
 
 The exponential update is exact between events under the constant-input assumption. Detecting a threshold crossing only at time-step endpoints still quantizes spike times.
 
-### 2.4.1 Where are the resistor and capacitor?
+(id-2-4-1-where-are-the-resistor-and-capacitor)=
 
-Yes: the passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$. A leak path is represented by resistance $R_m=1/g_L$. A reversal-potential source $E_L$ sets the voltage to which the membrane relaxes without input. The capacitor is connected between the intracellular node and extracellular reference; the resistor and reversal source form the parallel leak branch. See the standard [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
+### 2.4.1 The membrane as an RC circuit
 
-```{figure} ../assets/lif-rc-circuit.svg
+The passive part of LIF has an **RC equivalent circuit**. The membrane separates charge, represented by capacitance $C_m$, while resistance $R_m=1/g_L$ provides a leak path. In the general membrane model, $E_L$ sets the voltage to which the membrane relaxes without input. The simplified circuit below measures voltage relative to this equilibrium, $u=V-E_L$, so $E_L$ is implicit in the voltage reference rather than drawn as a separate source. The general RC formulation is described in [*Neuronal Dynamics*, Fig. 1.6 and Section 1.3.1](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html) [[1]](#models-ref-1).
+
+```{figure} ../assets/lif-rc-circuit.png
 :label: fig-lif-rc-circuit
-:alt: Original equivalent circuit with an input current source, membrane capacitor, leak resistor in series with a signed leak-reversal voltage source, and a separate abstract threshold and reset block
+:alt: An input node connects a parallel capacitor C and resistor R to a threshold detector whose output feeds back to a switch that discharges the capacitor
 :width: 100%
 
-**From membrane circuit to LIF.** Original teaching schematic based on the RC formulation in [[1]](#models-ref-1), sec. 1.3.1; the linked reference contains the source textbook's Fig. 1.6. The signed source voltage is −65 mV with the polarity shown. The dashed connection senses voltage for an abstract event rule; it is not an additional ionic-current branch or a transistor-level implementation.
+**From membrane circuit to LIF.** The capacitor stores charge, and the resistor provides leakage. When the voltage reaches threshold, the detector produces an output event and activates the reset switch. Ground represents zero relative voltage, $u=0$, corresponding to $V=E_L$ in this simplified model. Illustration supplied by Hongyu An.
 ```
 
 | Circuit element | Neuron interpretation | What the student changes |
 |---|---|---|
 | Capacitor $C_m$ | Membrane stores charge; $I_C=C_m\,dV/dt$ | `capacitance_pf` changes charging speed |
 | Leak resistor $R_m=1/g_L$ | Passive leak current $(V-E_L)/R_m$ | `leak_ns` changes leak, input resistance, and time constant |
-| Signed source $E_L$ | Effective leak reversal potential | `rest_mv` changes the no-input equilibrium |
-| Current source $I(t)$ | Injected current or an approximation to summed synaptic currents | Current amplitude, duration, and arrival times |
+| Reference potential $E_L$ (implicit in this diagram) | Effective leak reversal potential | `rest_mv` changes the no-input equilibrium |
+| Input current $I(t)$ | Injected current or an approximation to summed synaptic currents | Current amplitude, duration, and arrival times |
 | Threshold/reset rule | Records events and restarts the state after a spike | `threshold_mv`, `reset_mv`, and `refractory_ms` |
 
 Kirchhoff's current law gives
@@ -118,7 +138,184 @@ $$
 I(t)=I_C+I_R=C_m\frac{dV}{dt}+\frac{V-E_L}{R_m}.
 $$
 
-Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The source represents a reversal potential phenomenologically, not a literal cellular battery. **An RC circuit alone charges and discharges; the threshold/reset rule adds the “fire” part.** Changing capacitance while keeping resistance fixed changes the speed but not the constant-current equilibrium $E_L+R_m I$.
+Rearranging gives the LIF subthreshold equation. With 10 nS leak, $R_m=100$ MΩ; with 200 pF capacitance, $R_mC_m=20$ ms. The parameter $E_L$ represents the effective leak reversal potential. The capacitor integrates the portion of the input current that remains after leakage; the resistor continuously draws the voltage toward the leak reversal potential. An RC circuit alone therefore produces charging and relaxation. Spike generation requires the additional threshold and reset mechanism.
+
+```{figure} ../assets/ch2-lif/threshold-reset-circuit.png
+:label: fig-lif-threshold-reset-circuit
+:alt: Parallel capacitor and resistor feed a threshold detector whose output controls a switch that discharges the capacitor
+:width: 85%
+
+**Integration, leakage, and feedback reset.** The capacitor and resistor determine the continuous membrane response. A threshold detector produces an output event and activates the reset switch. The ground symbol in this simplified representation is interpreted as the chosen voltage reference. Illustration supplied in Hongyu An's LIF course materials; the lecture notes list [[4]](#models-ref-6) as related reading.
+```
+
+The switch diagram is particularly convenient when voltage is measured relative to rest. Defining $u=V-E_L$ gives $C_m\,du/dt=-u/R_m+I(t)$. Resetting this relative voltage to zero corresponds to $V_{\mathrm{reset}}=E_L$. It does not require a biological membrane to reset to an absolute voltage of 0 mV. More generally, the model can reset to a value below rest, as some of the response plots below illustrate. The absolute-voltage convention in the equations above keeps these choices explicit.
+
+### 2.4.2 Charging, relaxation, and the membrane time constant
+
+The response to a constant current follows directly from the passive equation. Suppose that $I(t)=I_0$ beginning at time $t_0$, and consider an interval without a spike or refractory hold. In relative voltage, the equation is
+
+$$
+\frac{du}{dt}+\frac{u}{\tau_m}=\frac{I_0}{C_m},
+\qquad \tau_m=R_mC_m.
+$$
+
+Multiplication by the integrating factor $e^{(t-t_0)/\tau_m}$ combines the two terms on the left into a single derivative:
+
+$$
+\frac{d}{dt}\left[u(t)e^{(t-t_0)/\tau_m}\right]
+=\frac{I_0}{C_m}e^{(t-t_0)/\tau_m}.
+$$
+
+Integrating from $t_0$ to $t$ and applying the initial condition yields
+
+$$
+u(t)=R_m I_0+\left[u(t_0)-R_m I_0\right]e^{-(t-t_0)/\tau_m}.
+$$
+
+In the absolute-voltage convention, the same solution is
+
+$$
+V(t)=V_\infty+\left[V(t_0)-V_\infty\right]e^{-(t-t_0)/\tau_m},
+\qquad V_\infty=E_L+R_m I_0.
+$$
+
+Thus the passive membrane approaches a current-dependent equilibrium. Starting from rest gives the familiar charging curve
+
+$$
+V(t)-E_L=R_m I_0\left[1-e^{-(t-t_0)/\tau_m}\right].
+$$
+
+For a positive current, charging is initially fastest because the leak current is initially zero. As the voltage rises, a larger share of the input passes through the leak branch and the rate of charging decreases. After one time constant, the membrane has completed $1-e^{-1}\approx63.2\%$ of its approach to the new equilibrium. This statement describes the passive trajectory; a spike may interrupt it before that time.
+
+When the current ends at $t_1$, the equilibrium returns to $E_L$, and the remaining displacement decays as
+
+$$
+V(t)-E_L=\left[V(t_1)-E_L\right]e^{-(t-t_1)/\tau_m},
+\qquad t\geq t_1.
+$$
+
+Charging and relaxation therefore share the same time constant in the basic model. Increasing capacitance at fixed resistance increases $\tau_m$ and reduces the initial charging slope $I_0/C_m$, while leaving $V_\infty$ unchanged. Increasing resistance at fixed capacitance increases both $\tau_m$ and the steady voltage displacement $R_m I_0$. Its effect on reaching a fixed firing threshold depends on both changes: a longer time constant alone does not establish a longer first-spike latency. These relationships provide direct checks on numerical simulations and circuit implementations [[1]](#models-ref-1).
+
+### 2.4.3 Pulse inputs and temporal integration
+
+The same membrane dynamics explain why the timing of synaptic inputs matters. An isolated excitatory input raises the membrane potential, after which leakage reduces the remaining depolarization. A second input arriving soon afterward acts on a membrane that is still depolarized; one arriving much later acts on a membrane that has nearly returned to rest. The membrane time constant sets the scale over which this residual influence persists.
+
+```{figure} ../assets/ch2-lif/pulse-integration.png
+:label: fig-lif-pulse-integration
+:alt: Separated current pulses cause decaying voltage excursions while closely spaced pulses accumulate to threshold, emit one spike, and reset the voltage
+:width: 100%
+
+**Temporal integration of pulse inputs.** Closely spaced inputs build on residual depolarization until threshold is reached. The voltage then resets and integration begins again. The vertical output marker identifies an event time. Illustration supplied in Hongyu An's LIF course materials.
+```
+
+For a sufficiently short input pulse, the charge delivered is $Q=\int I(t)\,dt$. If leakage during the pulse is negligible, the voltage change is approximately $\Delta V=Q/C_m$. This approximation explains the abrupt increments in the schematic. A pulse with finite duration instead produces a smooth charging segment, and some of its charge passes through the leak branch while the pulse is still active. Pulse amplitude, pulse duration, and the intervals between pulses all influence whether the membrane reaches threshold.
+
+For an arbitrary current history, the passive solution makes this temporal weighting explicit:
+
+$$
+V(t)-E_L=\left[V(t_0)-E_L\right]e^{-(t-t_0)/\tau_m}
++\frac{1}{C_m}\int_{t_0}^{t}e^{-(t-s)/\tau_m}I(s)\,ds.
+$$
+
+Earlier inputs receive less weight because their contributions have had more time to decay. Linear superposition applies while the neuron follows the passive equation. A threshold crossing and reset interrupt that trajectory and establish a new initial condition.
+
+```{figure} ../assets/ch2-lif/subthreshold-pulses.png
+:label: fig-lif-subthreshold-pulses
+:alt: Repeated rectangular current pulses of about one nanoampere drive a membrane voltage that rises from minus 60 millivolts into a bounded oscillation below threshold
+:width: 62%
+
+**A subthreshold response to repeated stimulation.** The current pulses continue throughout the later part of the trace, but leakage balances their repeated depolarizing effect and the voltage settles into a bounded oscillation. No spike event occurs. Source: I. Cooper [[5]](#models-ref-7), Fig. 2, as included in the LIF course materials.
+```
+
+Repeated excitation does not necessarily lead to indefinite accumulation. In the subthreshold pulse train, voltage rises during each pulse and falls during the intervening gap. After the initial transient, successive cycles approach the same range of voltages. The membrane thus retains a fading history of recent input while continuously losing older contributions through leakage.
+
+The following pulse-response comparison shows the consequences of reaching threshold. In the left trace, the membrane remains in the passive regime and relaxes after the pulse. In the right trace, a threshold crossing produces an event and reset, followed by recovery toward rest. These are illustrative runs rather than a documented experiment in which only one parameter changes; their complete matched parameter sets are not specified. The reference plots use voltage and current scales that differ from the worked example in Section 2.5 [[5]](#models-ref-7).
+
+```{figure} ../assets/ch2-lif/pulse-response-comparison.png
+:label: fig-lif-pulse-response-comparison
+:alt: Two rectangular-current examples show a subthreshold voltage excursion on the left and one threshold-triggered event followed by reset below rest on the right
+:width: 100%
+
+**Subthreshold and spiking responses to a finite pulse.** The left-hand voltage trace follows passive charging and relaxation. The right-hand trace includes a spike marker and a reset below the resting level. The tall marker is a display convention for the emitted event. Source: I. Cooper [[5]](#models-ref-7), Fig. 4, as included in the LIF course materials.
+```
+
+### 2.4.4 From input current to firing rate
+
+Under constant drive, the passive equilibrium determines whether a neuron starting below threshold can sustain repetitive firing. If $V_\infty<V_{\mathrm{th}}$, voltage approaches a subthreshold value. If $V_\infty=V_{\mathrm{th}}$, it approaches threshold asymptotically and does not reach it in finite time. Repeated firing from reset therefore requires
+
+$$
+I_0>I_{\mathrm{crit}}=\frac{V_{\mathrm{th}}-E_L}{R_m},
+$$
+
+assuming $V_{\mathrm{reset}}<V_{\mathrm{th}}$ and fixed model parameters. Once this condition holds, each reset begins another charging interval. A stronger current raises the passive equilibrium and shortens the time needed to reach threshold.
+
+```{figure} ../assets/ch2-lif/current-driven-response.gif
+:label: fig-lif-current-driven-response
+:alt: A sequence of LIF traces sweeps constant current from 3.50 to 10.00 nanoamperes, progressing from subthreshold charging to increasingly frequent threshold crossings and resets
+:width: 100%
+
+**Current-dependent LIF responses.** The original sequence varies the current while keeping a 60 mV threshold and a zero reset in its relative-voltage convention. The emphasized trace corresponds to the displayed current; faint traces provide comparisons. These illustrative voltage levels are separate from the absolute membrane potentials used in Section 2.5. Source: Hongyu An's LIF course materials; the original animation is preserved.
+```
+
+The charging time can be calculated by setting $V(T_{\mathrm{charge}})=V_{\mathrm{th}}$ in the constant-current solution, with time measured from release at the reset voltage:
+
+$$
+T_{\mathrm{charge}}=\tau_m\ln\left(
+\frac{V_\infty-V_{\mathrm{reset}}}{V_\infty-V_{\mathrm{th}}}
+\right).
+$$
+
+If the neuron is held at reset for an absolute refractory interval $t_{\mathrm{ref}}$ after each event, the steady interspike interval is $T_{\mathrm{ISI}}=T_{\mathrm{charge}}+t_{\mathrm{ref}}$. The firing rate is
+
+$$
+f(I_0)=
+\begin{cases}
+0, & I_0\leq I_{\mathrm{crit}},\\[4pt]
+\displaystyle\frac{1}{t_{\mathrm{ref}}+\tau_m\ln\!\left(
+\dfrac{E_L+R_m I_0-V_{\mathrm{reset}}}{E_L+R_m I_0-V_{\mathrm{th}}}
+\right)}, & I_0>I_{\mathrm{crit}}.
+\end{cases}
+$$
+
+This expression gives hertz when all times are in seconds. A positive refractory interval limits the rate to an upper asymptote of $1/t_{\mathrm{ref}}$. Without that interval, the ideal model has no refractory rate ceiling. Reset and refractory duration also have different effects: reset specifies the voltage from which charging resumes, whereas the refractory interval specifies how long that resumption is delayed.
+
+```{figure} ../assets/ch2-lif/tonic-firing.png
+:label: fig-lif-tonic-firing
+:alt: A sustained two-nanoampere current step produces repeated evenly spaced spike markers, each followed by a reset near minus 80 millivolts
+:width: 55%
+
+**Regular firing during a sustained current step.** Once the input is established, identical charging and reset cycles produce regular event intervals. This source example has zero absolute refractory duration; the displayed spike peaks are artificial markers. Source: I. Cooper [[5]](#models-ref-7), Fig. 5a, as included in the LIF course materials.
+```
+
+The latency of the first spike after stimulus onset need not equal the interval between subsequent spikes. The first charging interval begins at the initial membrane voltage, which may be the resting voltage; later intervals begin at the reset voltage. In the illustrated constant-current response, the reset lies below rest, so the neuron must cover a larger voltage range after each event. Once the same reset state recurs under the same constant current, the intervals repeat.
+
+```{figure} ../assets/ch2-lif/ramp-current.png
+:label: fig-lif-ramp-current
+:alt: An input current rising from zero to five nanoamperes over one hundred milliseconds produces progressively shorter intervals between LIF spike events
+:width: 62%
+
+**Increasing drive shortens the intervals between spikes.** The current ramp changes the input continuously, so successive charging cycles occur under stronger excitation. This source example has zero absolute refractory duration. Source: I. Cooper [[5]](#models-ref-7), Fig. 6a, as included in the LIF course materials.
+```
+
+A ramp current produces a different sequence because the drive keeps changing. Later cycles reach threshold more quickly, and the event intervals contract. This is a response to increasing input, rather than intrinsic spike-frequency adaptation. The constant-current rate formula describes stationary drive; applying it instantaneously to a ramp is an approximation that requires the input to vary sufficiently slowly relative to the membrane and firing timescales.
+
+### 2.4.5 Silicon implementation and the scope of the model
+
+The separation between charge storage, leakage, threshold detection, and reset also guides neuromorphic circuit design. In the voltage-amplifier integrate-and-fire circuit below, $C_{\mathrm{mem}}$ stores charge, the transistor controlled by $V_{\mathrm{lk}}$ provides a leak, and a comparator detects when $V_{\mathrm{mem}}$ crosses $V_{\mathrm{thr}}$. Feedback then generates an output pulse and activates the discharge path [[6]](#models-ref-8).
+
+```{figure} ../assets/ch2-lif/silicon-neuron.png
+:label: fig-lif-silicon-neuron
+:alt: Panel A shows a voltage-amplifier integrate-and-fire transistor circuit with membrane capacitance, leak, threshold comparator, and feedback; panel B separates integration, spike upswing, width, downswing, and refractory phases
+:width: 90%
+
+**A silicon circuit implementing integration and spike generation.** The circuit in panel A gives physical form to the stages of the voltage trace in panel B. Reproduced from G. Indiveri et al. [[6]](#models-ref-8), Fig. 4, as included in the LIF course materials.
+```
+
+The waveform distinguishes the integration interval from the upswing, finite pulse width, downswing, and refractory interval. In this circuit, a second capacitor $C_K$ and its charging and discharging currents set the timing of pulse termination and recovery: $I_{\mathrm{Kup}}$ controls pulse width, and $I_{\mathrm{Kdn}}$ controls refractory recovery. These are circuit dynamics. The ideal LIF equations replace spike generation with an instantaneous event and reset, so a physical pulse shape should not be interpreted as a waveform predicted by the passive membrane equation [[6]](#models-ref-8).
+
+The basic LIF model preserves the times of its output events. Those times determine spike counts, interspike intervals, and firing rates, and can also support temporal descriptions of neural activity. Representing each spike as an event therefore does not remove timing or frequency information. What the model leaves unresolved is the detailed ionic waveform and its dependence on channel kinetics. A fixed-parameter LIF neuron under constant drive also lacks an intrinsic adaptation mechanism; generalized integrate-and-fire models add variables such as an adaptation current or a changing threshold when those effects matter [[4]](#models-ref-6).
+
+This balance of simplicity and scope makes LIF a useful starting point for studying integration and event generation. The worked examples that follow turn these relationships into executable experiments, with explicit units and controlled parameter changes. Hodgkin–Huxley and Izhikevich then provide complementary descriptions for questions that require ionic mechanisms or a wider range of firing patterns.
 
 ## 2.5 A worked LIF neuron with units
 
@@ -362,6 +559,10 @@ plt.legend(); plt.show()
 
 **Scope of the example.** A single-compartment LIF model has no dendritic coordinates: it cannot predict the difference between a distal and proximal synapse or branch-specific nonlinear integration. Those questions need cable or multicompartment models [[1]](#models-ref-1), secs. 1.4.4, 3.2, and 3.4. Also, a negative prescribed current is an inhibitory *approximation*: it does not implement conductance-dependent shunting, changing input resistance, or a reversal potential. The [conductance example in Chapter 1](01-neuroscience-background.md#fig-conductance-balance) explains that distinction. Passive voltage shifts superpose before threshold/reset; full spike-output responses need not superpose.
 
+## Part II — Hodgkin–Huxley (HH) Model
+
+The Hodgkin–Huxley model explains the shape of an action potential through the movement of ions across the cell membrane. Ionic concentration gradients establish reversal potentials, while voltage-dependent channels regulate membrane conductance. An equivalent electrical circuit connects these mechanisms to coupled equations for membrane voltage and channel gating.
+
 ## 2.6 Conductance-based models and Hodgkin–Huxley
 
 The Hodgkin–Huxley framework describes voltage through ionic conductances and gating variables [[2]](#models-ref-2). In a modern inward-positive input convention, a representative equation is
@@ -381,15 +582,157 @@ $$
 
 Here $m$ and $h$ describe sodium activation and inactivation, while $n$ describes potassium activation in the classical model. If conductances are specified per membrane area, capacitance and current must also be specified per area. Do not mix a current density with the total capacitance used in the LIF example.
 
-### 2.6.1 A circuit with voltage-dependent conductances
+### 2.6.1 Biological foundations of the Hodgkin–Huxley model
+
+An action potential is a transient change in membrane voltage generated by time-dependent ionic currents. Following an applied stimulus, membrane voltage may rise sharply, overshoot zero, repolarize, and briefly fall below its resting value. Rather than prescribing this waveform, the Hodgkin–Huxley (HH) model explains how sodium and potassium channel kinetics generate it. The classical theory was established using electrophysiological measurements of the squid giant axon [[2]](#models-ref-2). Applied membrane current is the controlled input; membrane voltage, ion currents, and channel states are observable or inferred responses. A rate-only description may reproduce spike counts but cannot explain the ionic origin of a spike waveform.
+
+```{figure} ../assets/ch2-hh-slides/slide-10.webp
+:label: fig-ch2-hh-slide-10
+:alt: Membrane-voltage action-potential waveform
+:width: 90%
+
+**Action-potential dynamics.** Depolarization, repolarization, and recovery reflect ionic currents with distinct voltage-dependent kinetics.
+```
+
+#### Ionic concentration gradients and equilibrium potentials
+
+A cell membrane separates fluids with unequal intracellular and extracellular ionic concentrations. Ion pumps and other energy-dependent transport processes help maintain these gradients, while ion channels provide pathways through which ions move in response to electrochemical driving forces. For a single ion species, the electrical and chemical contributions balance at its Nernst equilibrium potential:
+
+$$
+E_x=\frac{k_BT}{z_x e}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right)
+=\frac{RT}{z_x F}\ln\left(\frac{[x]_{\mathrm{out}}}{[x]_{\mathrm{in}}}\right).
+$$
+
+Here $T$ is absolute temperature, $z_x$ is ionic valence, and $k_B$, $e$, $R$, and $F$ are the Boltzmann constant, elementary charge, gas constant, and Faraday constant. The voltage convention is intracellular relative to extracellular potential. Consequently, both the sign of the ion's charge and the concentration ratio determine the equilibrium voltage.
+
+For a representative mammalian potassium example at $37^\circ\mathrm C$, the intracellular and extracellular concentrations are 150 mM and 6 mM. Using $RT/F\approx26.7$ mV gives
+
+$$
+E_K=(26.7\ \mathrm{mV})\ln(6/150)\approx -86.0\ \mathrm{mV}.
+$$
+
+This value is the equilibrium potential of potassium under the stated assumptions, not the resting potential of the whole neuron. The latter depends on several permeant species. Likewise, example mammalian ion concentrations should not be substituted into the classical squid-axon parameter set, which uses different experimental reference conditions.
+
+```{figure} ../assets/ch2-hh-slides/slide-22.webp
+:label: fig-ch2-hh-slide-22
+:alt: Comparison of ionic equilibrium potentials from different concentration ratios
+:width: 90%
+
+**Ionic equilibrium potentials.** Sodium, potassium, calcium, and chloride have different concentration ratios and valences; concentration units must be made consistent before using the Nernst equation.
+```
+
+#### The membrane equivalent circuit
+
+The lipid membrane separates electric charge and acts as a capacitance $C_m$. Ionic channels are represented by parallel conductance branches, each with an associated reversal voltage $E_x$. The reversal-voltage source models the electrochemical driving force maintained by the underlying ionic gradients; it is not a physical battery or a direct representation of the instantaneous ion-pump current. Under an outward-positive convention, an ionic branch carries current
+
+$$
+I_x(t)=g_x(V,t)(V-E_x).
+$$
+
+A leak branch has an approximately constant conductance $g_L$. In contrast, sodium and potassium channel conductances vary with membrane voltage and internal gate states. The HH approximation writes
+
+$$
+g_{\mathrm{Na}}(V,t)=\overline g_{\mathrm{Na}}m^3h,\qquad
+g_{\mathrm K}(V,t)=\overline g_{\mathrm K}n^4.
+$$
+
+The maximal conductances are $\overline g_{\mathrm{Na}}$ and $\overline g_{\mathrm K}$, while $m$, $h$, and $n$ are dimensionless gating variables between zero and one. Thus, a channel pathway differs from a fixed resistor: its instantaneous conductance changes as gating variables respond to voltage.
+
+```{figure} ../assets/ch2-hh-slides/slide-39.webp
+:label: fig-ch2-hh-slide-39
+:alt: Conductance-based membrane circuit with voltage-dependent ionic channels
+:width: 90%
+
+**Voltage-dependent conductances.** Sodium and potassium current pathways vary with the membrane's electrical state rather than behaving as fixed resistors.
+```
+
+#### Deriving the membrane equation
+
+The injected stimulus current, $I_{\mathrm{ext}}(t)$, is distributed among capacitive and ionic currents. Kirchhoff's current law therefore gives
+
+$$
+I_{\mathrm{ext}}=I_C+I_{\mathrm{Na}}+I_{\mathrm K}+I_L,\qquad
+I_C=C_m\frac{dV}{dt}.
+$$
+
+Combining current conservation with the ionic driving forces yields
+
+$$
+C_m\frac{dV}{dt}=I_{\mathrm{ext}}
+-\overline g_{\mathrm{Na}}m^3h(V-E_{\mathrm{Na}})
+-\overline g_{\mathrm K}n^4(V-E_{\mathrm K})
+-g_L(V-E_L).
+$$
+
+Under this convention, a positive applied current drives depolarization, while positive ionic current is outward. An inward sodium current has a negative value in the ionic-current convention and can accelerate membrane depolarization. Potassium efflux generally opposes depolarization and supports recovery. The membrane capacitor integrates the imbalance between applied and ionic currents. If a model expresses ionic currents per unit membrane area, its capacitance and conductances must also be expressed per area; total-cell and area-normalized quantities cannot be mixed.
+
+```{figure} ../assets/ch2-hh-slides/slide-45.webp
+:label: fig-ch2-hh-slide-45
+:alt: Kirchhoff current balance in the Hodgkin–Huxley equivalent circuit
+:width: 90%
+
+**Current balance at the membrane.** The applied current is partitioned into capacitor charging and sodium, potassium, and leak currents.
+```
+
+#### The three voltage-dependent gating processes
+
+The voltage equation is coupled to three additional state equations describing ion-channel gating. Sodium activation $m$ responds rapidly to depolarization and increases sodium conductance through the factor $m^3$. Sodium inactivation $h$ decreases channel availability following depolarization. Potassium activation $n$ responds more slowly and increases potassium conductance through $n^4$. In the classical HH model, each gate $q\in\{m,h,n\}$ follows voltage-dependent opening and closing rates:
+
+$$
+\frac{dq}{dt}=\alpha_q(V)(1-q)-\beta_q(V)q.
+$$
+
+For fixed voltage, the corresponding equilibrium gate value and time constant are
+
+$$
+q_\infty(V)=\frac{\alpha_q(V)}{\alpha_q(V)+\beta_q(V)},\qquad
+\tau_q(V)=\frac{1}{\alpha_q(V)+\beta_q(V)},\qquad
+\frac{dq}{dt}=\frac{q_\infty(V)-q}{\tau_q(V)}.
+$$
+
+The equilibrium value describes the gate state approached at a given voltage, while the time constant describes the speed of approach. Rapid sodium activation creates positive feedback during the rising phase of an action potential. Sodium inactivation and delayed potassium activation reduce the inward drive and promote repolarization. Recovery of these states influences the response to subsequent stimuli. The spike arises from the coupled equations themselves; unlike the LIF model, classical HH does not require an imposed spike threshold and reset.
+
+```{figure} ../assets/ch2-hh-slides/slide-47.webp
+:label: fig-ch2-hh-slide-47
+:alt: Hodgkin–Huxley gating variables for sodium and potassium channels
+:width: 90%
+
+**Sodium and potassium channel gating.** The historical lecture figure contains an error in its sodium-inactivation equation: its closing-rate factor should be $\beta_h(V)h$, not $\beta_m(V)h$. The equations in this chapter use the corrected form.
+```
+
+#### Model responses and scope
+
+The timing and shape of an HH action potential depend on applied current, maximal conductances, reversal potentials, initial gate states, temperature, and numerical integration accuracy. These quantities must be specified before results from different simulations or biological preparations can be compared. The following sections introduce a consistent classical squid-axon parameter set and a controlled experiment removing sodium conductance. Such an ablation establishes the role of sodium current in that particular numerical model, rather than proving that all biological neurons respond identically.
+
+```{figure} ../assets/ch2-hh-slides/slide-50.webp
+:label: fig-ch2-hh-slide-50
+:alt: Example action-potential trace from a Hodgkin–Huxley-type model
+:width: 90%
+
+**Emergent action-potential waveform.** The voltage response results from coupled ionic conductances, rather than a predefined spike-shaped signal.
+```
+
+Conductance-based descriptions can be extended to interacting neurons in larger networks. For example, Fleming et al. [[7]](#models-ref-9) use modified HH-type neurons in a cortical–basal ganglia network. Network-level oscillations and closed-loop stimulation outcomes require separate validation and should not be confused with the single-neuron squid-axon example.
+
+```{figure} ../assets/ch2-hh-slides/slide-51.webp
+:label: fig-ch2-hh-slide-51
+:alt: Application of modified conductance-based neurons in a cortical–basal ganglia network
+:width: 90%
+
+**A network-level application.** Conductance-based neurons can form components of neural-circuit simulations, but network behavior depends on connectivity and further assumptions beyond the single-cell membrane equations.
+```
+
+The classical HH formulation makes ionic currents and channel-gating mechanisms interpretable, but its additional state variables and parameters increase numerical requirements. The standard sodium–potassium–leak model also omits numerous channel subtypes and neuronal compartments. To investigate propagation along axons or dendrites, a spatial cable model adds coupling between neighboring membrane segments. The single-compartment HH equations developed here primarily describe local membrane electrical dynamics.
+
+### 2.6.2 A circuit with voltage-dependent conductances
 
 The capacitor still stores membrane charge. The sodium, potassium, and leak branches conduct in parallel; each branch has an effective reversal-potential source. Now $g_{\mathrm{Na}}=\overline g_{\mathrm{Na}}m^3h$ and $g_{\mathrm K}=\overline g_{\mathrm K}n^4$ vary with voltage and time. A reversal source represents an electrochemical driving force. Ion pumps maintain concentration gradients over longer times; the ideal source is not a literal pump circuit. Positive ionic current below is outward, whereas positive applied current drives depolarization.
 
 Sodium activation provides rapid positive feedback. Sodium inactivation and delayed potassium activation contribute to recovery. The action potential emerges from these dynamics: **there is no LIF-style threshold/reset rule**. Counting upward crossings of 0 mV is an analysis choice, not a mechanism that creates the waveform.
 
-### 2.6.2 Complete classical parameters and gate rates
+### 2.6.3 Complete classical parameters and gate rates
 
-The [HH notebook](../notebooks/hodgkin_huxley.ipynb) implements a single compartment with the classical squid-axon kinetics at 6.3 °C, using the equations in the [Brian 2 reference implementation](https://brian2.readthedocs.io/en/stable/examples/compartmental.hodgkin_huxley_1952.html) with a shifted voltage origin [[2]](#models-ref-2). These are teaching parameters, not a fitted hippocampal neuron. The cortical parameter table in *Neuronal Dynamics* is a different parameterization.
+The [HH notebook](../notebooks/hodgkin_huxley.ipynb) implements a single compartment with the classical squid-axon kinetics at 6.3 °C, using the equations in the Brian 2 reference implementation [[8]](#models-ref-10) with a shifted voltage origin [[2]](#models-ref-2). These are teaching parameters, not a fitted hippocampal neuron. The cortical parameter table in *Neuronal Dynamics* is a different parameterization.
 
 | Quantity | Value | Units |
 |---|---:|---|
@@ -419,12 +762,12 @@ The apparent singularities at −40 and −55 mV have finite limits: $\alpha_m=1
 Original notebook output: applied current, action-potential waveform, gates, and outward-positive ionic currents. Negative sodium current is inward. Membrane voltage is not combined with event markers.
 ```
 
-### 2.6.3 Worked experiment — remove sodium conductance
+### 2.6.4 Worked experiment — remove sodium conductance
 
-Run the definitions in [Laboratory 4](../notebooks/hodgkin_huxley.ipynb), then change one parameter:
+Run the definitions in [the Hodgkin–Huxley companion notebook](../notebooks/hodgkin_huxley.ipynb), then change one parameter:
 
 ```python
-# simulate_hh is defined in Laboratory 4; units match the table above.
+# simulate_hh is defined in the Hodgkin–Huxley notebook; units match the table above.
 t, applied, state, ionic, events = simulate_hh(drive=10, g_na=120, g_k=36)
 print("Upward 0 mV crossings (ms):", events)
 # Rerun with g_na=0, drive=5, or dt=0.005. Predict before running.
@@ -444,6 +787,10 @@ Original controlled comparison with identical applied current. Events are detect
 
 [Open the complete HH experiment in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/hodgkin_huxley.ipynb), or {download}`download it <../notebooks/hodgkin_huxley.ipynb>`.
 
+
+## Part III — Izhikevich Model
+
+The third part shows how nonlinear voltage and a recovery variable can produce several firing patterns with fewer state variables than the classical HH model. Unlike the fully biophysical HH formulation, the Izhikevich model uses a phenomenological spike cutoff and reset, making it useful when reproducing spiking dynamics matters more than explicitly identifying individual ionic conductances.
 
 ## 2.7 The Izhikevich model
 
@@ -497,7 +844,7 @@ The number of state equations is only one part of implementation cost. Compare n
 
 ### Optional extension: adaptive exponential integrate-and-fire
 
-The adaptive exponential integrate-and-fire model adds an exponential spike-initiation term and a recovery current [[4]](#models-ref-3):
+The adaptive exponential integrate-and-fire model adds an exponential spike-initiation term and a recovery current [[9]](#models-ref-3):
 
 $$
 C_m\dot V=-g_L(V-E_L)+g_L\Delta_Te^{(V-V_T)/\Delta_T}-w+I,
@@ -517,7 +864,7 @@ For the running LIF example, verify $\tau_m=20$ ms and $t_{\mathrm{cross}}\appro
 
 ### Optional extension: a two-variable excitable system
 
-Mallot introduces the FitzHugh–Nagumo system as a reduced description for studying excitation and recovery [[5]](#models-ref-5). One dimensionless form is
+Mallot introduces the FitzHugh–Nagumo system as a reduced description for studying excitation and recovery [[10]](#models-ref-5). One dimensionless form is
 
 $$
 \frac{dv}{ds}=v(a-v)(v-1)-w+j, \qquad
@@ -528,7 +875,7 @@ Here $v$ is an excitation variable, $w$ is a recovery variable, $s$ is scaled ti
 
 This example adds a useful comparison: Hodgkin–Huxley describes explicit channel-gating variables; a two-variable reduction emphasizes excitation and recovery; LIF uses a passive voltage equation with discrete threshold/reset events. A reduced model can clarify qualitative behavior while leaving channel-specific questions unanswered. The present executable laboratory implements the four LIF/RC worked examples; no FitzHugh–Nagumo implementation is claimed here.
 
-Begin the practical sequence with the [Computational Models of Neurons laboratory guide](computational-neuron-models-lab.md), then run Laboratory 1 before the Place Cell rate-model experiment.
+Use the model guide, worked examples, and exercises in [Lab 1 on LIF dynamics](../notebooks/lif_neuron.ipynb).
 
 ## 2.9 Exercises
 
@@ -537,6 +884,16 @@ Begin the practical sequence with the [Computational Models of Neurons laborator
 3. Change capacitance to 400 pF while keeping conductance and current fixed. Which steady-state quantities remain the same, and which timing quantities change?
 4. Explain the difference between a reset rule and a modeled action-potential waveform.
 5. Choose a model for (a) sampling uncertainty in a spatial firing-rate map, (b) adaptation, and (c) sodium-channel dynamics. Defend each choice.
+
+## Additional Reading Materials
+
+Read *Neuronal Dynamics*, chs. 1–2 [[1]](#models-ref-1), for the transition from membrane circuit to ion-channel kinetics. Compare the original HH paper [[2]](#models-ref-2) and the Brian 2 reference implementation [[8]](#models-ref-10) with the [Hodgkin–Huxley companion notebook](../notebooks/hodgkin_huxley.ipynb), recording voltage origin, temperature, and density units before comparing curves. Read Izhikevich's original paper [[3]](#models-ref-4), especially its model equations and firing-pattern examples, for the third core model. The adaptive exponential model [[9]](#models-ref-3) and Mallot's reduced excitation-recovery discussion, sec. 1.3 [[10]](#models-ref-5), are optional extensions.
+
+For further LIF study, Liu and Wang [[4]](#models-ref-6) extend the basic neuron with adaptation mechanisms, Cooper [[5]](#models-ref-7) provides the original current-driven simulation examples, and Indiveri et al. [[6]](#models-ref-8) connect neuronal computational functions to silicon circuit designs.
+
+The Hodgkin–Huxley illustrations are reproduced from Hongyu An's *Neuromorphic Robotic Systems — Topic 3-1: Computational Models of Neural Systems — HH Model* course materials. Third-party credits shown in those illustrations remain applicable.
+
+The LIF illustrations are extracted from Hongyu An's *Neuromorphic Robotic Systems — Topic 3-2: Computational Models of Neural Systems — LIF* course materials. The original simulation figures are credited to I. Cooper [[5]](#models-ref-7), and the silicon-neuron illustration to G. Indiveri et al. [[6]](#models-ref-8). The lecture's related reference to Liu and Wang [[4]](#models-ref-6) is retained. Third-party credits remain applicable.
 
 ## References
 
@@ -552,15 +909,30 @@ Begin the practical sequence with the [Computational Models of Neurons laborator
 
 [3] E. M. Izhikevich, “Simple model of spiking neurons,” *IEEE Trans. Neural Netw.*, vol. 14, no. 6, pp. 1569–1572, 2003, doi: [10.1109/TNN.2003.820440](https://pubmed.ncbi.nlm.nih.gov/18244602/).
 
+(models-ref-6)=
+
+[4] Y.-H. Liu and X.-J. Wang, “Spike-frequency adaptation of a generalized leaky integrate-and-fire model neuron,” *J. Comput. Neurosci.*, vol. 10, no. 1, pp. 25–45, 2001, doi: [10.1023/A:1008916026143](https://link.springer.com/10.1023/A:1008916026143). [Online]. Available: [Author-hosted full text](https://www.cns.nyu.edu/wanglab/publications/pdf/liu2001.pdf).
+
+(models-ref-7)=
+
+[5] I. Cooper, “Spiking neurons: Leaky integrate-and-fire model,” *Doing Physics with MATLAB*. [Online]. Available: [LIF simulations and figures](https://d-arora.github.io/Doing-Physics-With-Matlab/mpDocs/pbs007.htm).
+
+(models-ref-8)=
+
+[6] G. Indiveri et al., “Neuromorphic silicon neuron circuits,” *Front. Neurosci.*, vol. 5, Art. no. 73, 2011, doi: [10.3389/fnins.2011.00073](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2011.00073/full).
+
+(models-ref-9)=
+
+[7] J. E. Fleming, E. Dunn, and M. M. Lowery, “Simulation of closed-loop deep brain stimulation control schemes for suppression of pathological beta oscillations in Parkinson’s disease,” *Front. Neurosci.*, vol. 14, Art. no. 166, 2020, doi: [10.3389/fnins.2020.00166](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2020.00166/full).
+
+(models-ref-10)=
+
+[8] Brian 2 developers, “Hodgkin–Huxley equations (1952),” *Brian 2 Documentation*. [Online]. Available: [Reference implementation](https://brian2.readthedocs.io/en/stable/examples/compartmental.hodgkin_huxley_1952.html).
+
 (models-ref-3)=
 
-[4] R. Brette and W. Gerstner, “Adaptive exponential integrate-and-fire model as an effective description of neuronal activity,” *J. Neurophysiol.*, vol. 94, no. 5, pp. 3637–3642, 2005, doi: [10.1152/jn.00686.2005](https://pubmed.ncbi.nlm.nih.gov/16014787/).
+[9] R. Brette and W. Gerstner, “Adaptive exponential integrate-and-fire model as an effective description of neuronal activity,” *J. Neurophysiol.*, vol. 94, no. 5, pp. 3637–3642, 2005, doi: [10.1152/jn.00686.2005](https://pubmed.ncbi.nlm.nih.gov/16014787/).
 
 (models-ref-5)=
 
-[5] H. A. Mallot, *Computational Neuroscience: A First Course*. Cham, Switzerland: Springer, 2013, sec. 1.3, doi: [10.1007/978-3-319-00861-5](https://link.springer.com/book/10.1007/978-3-319-00861-5). [Online]. Available: [Publisher](https://link.springer.com/book/10.1007/978-3-319-00861-5).
-
-
-## Additional Reading Materials
-
-Read *Neuronal Dynamics*, chs. 1–2 [[1]](#models-ref-1), for the transition from membrane circuit to ion-channel kinetics. Compare the original HH paper and the linked Brian implementation [[2]](#models-ref-2) with Laboratory 4, recording voltage origin, temperature, and density units before comparing curves. Read Izhikevich's original paper [[3]](#models-ref-4), especially its model equations and firing-pattern examples, for the third core model. The adaptive exponential model [[4]](#models-ref-3) and Mallot's reduced excitation-recovery discussion, sec. 1.3 [[5]](#models-ref-5), are optional extensions.
+[10] H. A. Mallot, *Computational Neuroscience: A First Course*. Cham, Switzerland: Springer, 2013, sec. 1.3, doi: [10.1007/978-3-319-00861-5](https://link.springer.com/book/10.1007/978-3-319-00861-5). [Online]. Available: [Publisher](https://link.springer.com/book/10.1007/978-3-319-00861-5).

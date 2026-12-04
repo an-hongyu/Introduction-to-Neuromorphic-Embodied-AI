@@ -26,6 +26,473 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def answer_adaptive(player, question, *, correct):
+    assert player.locator('#adaptive-question').inner_text() == question['prompt']
+    choice = question['answer'] if correct else (question['answer'] + 1) % len(question['options'])
+    player.locator(f'#adaptive-options input[value="{choice}"]').check()
+    player.locator('#adaptive-submit').click()
+    assert player.locator('#adaptive-feedback').get_attribute('data-result') == ('correct' if correct else 'wrong')
+    assert player.locator('#adaptive-source').get_attribute('href') == question['sourceHref']
+
+
+def check_adaptive_practice(browser, base, data):
+    context = browser.new_context(viewport={'width': 1400, 'height': 960})
+    try:
+        book = context.new_page()
+        player_page = context.new_page()
+        chapters = data['adaptive']
+        for topic, objectives in chapters.items():
+            # The entry point for every numbered chapter is its own chapter-end iframe.
+            chapter_path = objectives[0]['questions'][0]['sourceHref'].split('#')[0]
+            origin = base.removesuffix('/' + PREFIX)
+            response = book.goto(f'{origin}{chapter_path}#adaptive-practice-{topic}')
+            assert response and response.ok, topic
+            selector = 'iframe[src*="mode=adaptive"]'
+            assert book.locator(selector).count() == 1, topic
+            player = book.frame_locator(selector)
+            player.locator('#adaptive-question').wait_for()
+            assert player.locator('#adaptive-question').inner_text() == objectives[0]['questions'][0]['prompt']
+
+            practice_url = base + f'/exercise-practice.html?topic={topic}&mode=adaptive'
+            player_page.goto(practice_url)
+            player_page.locator('#adaptive-content').wait_for()
+            for index, objective in enumerate(objectives):
+                questions = objective['questions']
+                # For every concept, two misses yield two lessons and two fresh follow-ups.
+                for question_index in range(2):
+                    answer_adaptive(player_page, questions[question_index], correct=False)
+                    lesson = objective['lessons'][question_index]
+                    assert lesson['title'] in player_page.locator('#adaptive-lesson-title').inner_text()
+                    assert player_page.locator('#adaptive-lesson-body').inner_text() == lesson['body']
+                    assert player_page.locator('#adaptive-progress').get_attribute('value') == str(index)
+                    if topic == 'ch1' and index == 0 and question_index == 0:
+                        player_page.reload()
+                        player_page.locator('#adaptive-lesson').wait_for()
+                        assert player_page.locator('#adaptive-lesson-body').inner_text() == lesson['body']
+                    player_page.get_by_role('button', name='Try a new question').click()
+
+                answer_adaptive(player_page, questions[2], correct=True)
+                assert player_page.locator('#adaptive-progress').get_attribute('value') == str(index)
+                player_page.get_by_role('button', name='Check with another question').click()
+                answer_adaptive(player_page, questions[3], correct=True)
+                assert player_page.locator('#adaptive-feedback-title').inner_text() == 'Concept mastered'
+                assert player_page.locator('#adaptive-progress').get_attribute('value') == str(index + 1)
+                player_page.get_by_role('button', name='Continue chapter').click()
+            assert player_page.locator('#adaptive-summary-title').inner_text() == 'Chapter practice mastered'
+            player_page.reload()
+            player_page.locator('#adaptive-summary-title').wait_for()
+            assert player_page.locator('#adaptive-progress').get_attribute('value') == str(len(objectives))
+
+        # In a new profile, a miss breaks the streak, and exhausting the bank does not grant mastery.
+        fresh = browser.new_context(viewport={'width': 390, 'height': 844})
+        try:
+            mobile = fresh.new_page()
+            target = next(o for o in chapters['ch8'] if o['id'] == 'border-readout')
+            chapter_path = target['questions'][0]['sourceHref'].split('#')[0]
+            mobile.goto(origin + chapter_path + '#adaptive-practice-ch8')
+            mobile.locator(selector).wait_for()
+            player = mobile.frame_locator(selector)
+            player.get_by_text('Concepts in this chapter').click()
+            player.get_by_role('button', name=target['title'], exact=False).click()
+            for idx, question in enumerate(target['questions']):
+                answer_adaptive(player, question, correct=idx in (0, len(target['questions']) - 1))
+                if idx < len(target['questions']) - 1:
+                    player.locator('#adaptive-next').click()
+            assert player.locator('#adaptive-summary-title').inner_text() == 'More review needed'
+            assert player.locator('#adaptive-progress').get_attribute('value') == '0'
+            child = next(frame for frame in mobile.frames if 'mode=adaptive' in frame.url)
+            child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 3')
+            assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+            player.locator('#adaptive-repeat').click()
+            assert player.locator('#adaptive-question').inner_text() == target['questions'][0]['prompt']
+        finally:
+            fresh.close()
+    finally:
+        context.close()
+    return sum(map(len, chapters.values()))
+
+
+def check_one_beam_lidar(book, base):
+    response = book.goto(base + '/notebooks/lidar-encoding/#lab-3-one-beam')
+    assert response and response.ok
+    selector = 'iframe[src$="/lidar-wall-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#robot-position')
+    slider.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/lidar-wall-interactive.html'))
+    for x, rate, count in ((0, 14, 14), (1, 23, 23), (2, 32, 32), (2.5, 36.5, 36), (3, 41, 41)):
+        slider.evaluate("(input, x) => {input.value = x; input.dispatchEvent(new Event('input'));}", x)
+        assert lab.locator('#distance-math').inner_text() == f'4.00 − {x:.2f} = {4-x:.2f} m'
+        assert lab.locator('#rate-value').inner_text() == f'{rate:.2f} Hz'
+        assert lab.locator('#spikes line').count() == count
+        if x == 2:
+            assert lab.locator('#current-value').inner_text() == '195.23 pA'
+            assert lab.locator('#period-math').inner_text() == '29.25 + 2.00 = 31.25 ms per cycle'
+            assert ' 28.00 L' in lab.locator('#voltage-trace').get_attribute('d')
+
+    slider.press('ArrowLeft')
+    assert slider.input_value() == '2.999'
+    lab.locator('#reset').click()
+    lab.locator('#play').click()
+    child.wait_for_function('document.querySelector("#robot-position").valueAsNumber > 0.2')
+    lab.get_by_role('button', name='Pause').click()
+    paused = float(slider.input_value())
+    assert 0.2 < paused < 3 and not paused.is_integer()
+    book.wait_for_timeout(180)
+    assert float(slider.input_value()) == paused
+    lab.locator('#play').click()
+    lab.get_by_role('button', name='Replay approach').wait_for(timeout=10000)
+    assert slider.input_value() == '3'
+    assert lab.locator('#rate-value').inner_text() == '41.00 Hz'
+
+    slider.evaluate("input => {input.value = 2; input.dispatchEvent(new Event('input'));}")
+    lab.locator('main').screenshot(path=str(OUT / 'lidar-wall-desktop.png'))
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'lidar-wall-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
+def check_speed_bumps(book, base):
+    response = book.goto(base + '/notebooks/vibration-encoding/#lab-4-speed-bumps')
+    assert response and response.ok
+    selector = 'iframe[src$="/vibration-bumps-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#run-time')
+    slider.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/vibration-bumps-interactive.html'))
+    assert lab.locator('#cue-value').inner_text() == 'Calibrating'
+    assert lab.locator('#rms-value').inner_text() == '—'
+    assert lab.locator('#current-value').inner_text() == '0.00 pA'
+    assert lab.locator('#voltage-value').inner_text() == '−65.00 mV'
+    assert lab.locator('#spike-count').inner_text() == '0'
+
+    def seek(t):
+        slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
+
+    seek(1.33)
+    assert lab.locator('#cue-value').inner_text() == 'Detected'
+    assert lab.locator('#spike-count').inner_text() == '0'
+    seek(1.35)
+    assert lab.locator('#spike-count').inner_text() == '1'
+
+    crests = ((1.5, 8.31, 1.03, 386.76, 10), (2, 8.31, 1.04, 390.32, 40),
+              (3, 7.56, 1.56, 584.39, 76), (3.5, 7.56, 1.55, 580.83, 122))
+    for t, imu, rms, current, spikes in crests:
+        seek(t)
+        assert lab.locator('#imu-value').inner_text() == f'{imu:.2f} m/s²', t
+        assert lab.locator('#rms-value').inner_text() == f'{rms:.2f} m/s²', t
+        assert lab.locator('#current-value').inner_text() == f'{current:.2f} pA', t
+        assert lab.locator('#spike-count').inner_text() == str(spikes), t
+        assert lab.locator('#cue-value').inner_text() == 'Detected', t
+        imu_cursor = lab.locator('#imu-plot .playhead').get_attribute('x1')
+        assert imu_cursor == lab.locator('#rms-plot .playhead').get_attribute('x1'), t
+        assert imu_cursor == lab.locator('#spike-plot .playhead').get_attribute('x1'), t
+    assert lab.locator('#rms-plot rect.cue-band').count() == 4
+
+    seek(1.5)
+    assert lab.locator('#voltage-value').inner_text() == '−55.58 mV'
+    assert lab.locator('#voltage-plot .trace').get_attribute('d').count('L') > 300
+    first_crest = lab.locator('#front-wheel').get_attribute('transform')
+    seek(2)
+    assert first_crest == lab.locator('#rear-wheel').get_attribute('transform')
+    seek(4)
+    assert lab.locator('#cue-value').inner_text() == 'Below threshold'
+    lab.get_by_role('button', name='Play run').click()
+    child.wait_for_function('document.querySelector("#run-time").valueAsNumber > 4.05')
+    lab.get_by_role('button', name='Pause').click()
+    paused = slider.input_value()
+    book.wait_for_timeout(120)
+    assert slider.input_value() == paused
+    lab.get_by_role('button', name='Play run').click()
+    lab.get_by_role('button', name='Replay run').wait_for()
+    assert slider.input_value() == '4.5'
+    assert lab.locator('#spike-count').inner_text() == '152'
+    assert lab.locator('#spike-plot .lif-spike').count() == 152
+    lab.locator('main').screenshot(path=str(OUT / 'speed-bumps-desktop.png'))
+    lab.get_by_role('button', name='Reset').click()
+    assert slider.input_value() == '0'
+    assert lab.locator('#spike-count').inner_text() == '0'
+
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            seek(3.5)
+            lab.locator('main').screenshot(path=str(OUT / 'speed-bumps-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
+def check_fear_conditioning(book, base):
+    response = book.goto(base + '/notebooks/hebbian-learning/#lab-5-fear-conditioning')
+    assert response and response.ok
+    selector = 'iframe[src$="/fear-conditioning-interactive.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    slider = lab.locator('#trial-time')
+    slider.wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith('/fear-conditioning-interactive.html'))
+    assert lab.locator('#circuit-title').inner_text() == 'Neural network architecture'
+
+    def seek(t):
+        slider.evaluate("(input, t) => {input.value = t; input.dispatchEvent(new Event('input'));}", t)
+
+    def robot_x():
+        transform = lab.locator('#robot').get_attribute('transform')
+        return float(transform.removeprefix('translate(').split()[0])
+
+    cases = (
+        (0, 'true', 'false', '60.00 pA', '0', '0.00 m', '0.050'),
+        (1, 'false', 'true', '250.00 pA', '24', '−0.20 m', '0.050'),
+        (2, 'true', 'true', '390.38 pA', '42', '−0.20 m', '0.732'),
+        (3, 'true', 'false', '196.34 pA', '16', '−0.20 m', '0.732'),
+    )
+    initial_edge_width = lab.locator('#conditional-edge').evaluate('edge => parseFloat(getComputedStyle(edge).strokeWidth)')
+    for step, light, vibration, current, spikes, position, weight in cases:
+        lab.locator(f'button[data-step="{step}"]').click()
+        start_x = robot_x()
+        assert lab.locator('#light-face').get_attribute('data-on') == light
+        assert lab.locator('#vibration-waves').get_attribute('data-on') == vibration
+        assert lab.locator('#visual-pathway').get_attribute('data-active') == light
+        assert lab.locator('#vibration-pathway').get_attribute('data-active') == vibration
+        assert lab.locator('#conditional-edge').get_attribute('data-active') == light
+        assert lab.locator('#unconditional-edge').get_attribute('data-active') == vibration
+        assert lab.locator('#visual-cue').inner_text() == f'CS x = {int(light == "true")}'
+        assert lab.locator('#vibration-cue').inner_text() == f'US u = {int(vibration == "true")}'
+        assert lab.locator('#unconditional-weight').inner_text() == '1.000'
+        assert lab.locator('#current-value').inner_text() == current
+        if step == 2:
+            assert lab.locator('#weight-value').inner_text() == '0.702'
+        seek(0.499)
+        assert robot_x() == start_x
+        seek(2.5)
+        assert lab.locator('#spike-count').inner_text() == spikes
+        assert lab.locator('#probe-plot line.spike').count() == int(spikes)
+        assert lab.locator('#position-value').inner_text() == position
+        assert lab.locator('#weight-value').inner_text() == weight
+        assert lab.locator('#motor-controller').get_attribute('data-active') == 'false'
+        assert robot_x() == start_x if step == 0 else robot_x() < start_x
+    assert lab.locator('#conditional-edge').evaluate('edge => parseFloat(getComputedStyle(edge).strokeWidth)') > initial_edge_width
+
+    lab.locator('button[data-step="2"]').click()
+    pairs = lab.locator('#pairings')
+    pairs.evaluate("input => {input.value = 6; input.dispatchEvent(new Event('input'));}")
+    lab.locator('button[data-step="3"]').click()
+    seek(2.5)
+    assert lab.locator('#spike-count').inner_text() == '0'
+    assert lab.locator('#position-value').inner_text() == '0.00 m'
+    lab.locator('button[data-step="2"]').click()
+    pairs.press('ArrowRight')
+    lab.locator('button[data-step="3"]').click()
+    seek(2.5)
+    assert int(lab.locator('#spike-count').inner_text()) >= 3
+    assert lab.locator('#position-value').inner_text() == '−0.20 m'
+
+    seek(1.1)
+    assert lab.locator('#reverse-arrow').get_attribute('data-on') == 'true'
+    assert lab.locator('#motor-controller').get_attribute('data-active') == 'true'
+    lab.locator('main').screenshot(path=str(OUT / 'fear-conditioning-desktop.png'))
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'fear-conditioning-mobile.png'))
+    lab.get_by_role('button', name='Restart trial').click()
+    lab.get_by_role('button', name='Play trial').click()
+    child.wait_for_function('document.querySelector("#trial-time").valueAsNumber > 0.55')
+    lab.get_by_role('button', name='Pause').click()
+    paused = slider.input_value()
+    book.wait_for_timeout(120)
+    assert slider.input_value() == paused
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
+def check_head_direction_maze(book, base):
+    book.set_viewport_size({'width': 1348, 'height': 926})
+    response = book.goto(base + '/notebooks/head-direction-cells/#lab-8-round-maze')
+    assert response and response.ok
+    simulator_url = '/head-direction-interactive.html?view=cell-ring-circuit'
+    selector = f'iframe[src$="{simulator_url}"]'
+    heading = book.locator('#lab-8-round-maze')
+    assert 'Interactive three-ring head-direction model' in heading.inner_text()
+    direct_link = book.get_by_role('link', name='Open the full-width three-ring demo')
+    assert direct_link.get_attribute('href').endswith(simulator_url)
+    assert direct_link.bounding_box()['y'] < book.locator(selector).bounding_box()['y']
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    lab.locator('#yaw-control').wait_for()
+    child = next(frame for frame in book.frames if frame.url.endswith(simulator_url))
+    assert lab.locator('#architecture-title').inner_text() == 'Three-ring network'
+    maze_box = lab.locator('#maze-heading').bounding_box()
+    architecture_box = lab.locator('#architecture-title').bounding_box()
+    assert abs(maze_box['y'] - architecture_box['y']) < 2
+    assert architecture_box['x'] > maze_box['x']
+    rings = lab.locator('#population g[data-radius]').evaluate_all('''groups => groups.map(group => {
+        const east = group.querySelector('[data-preferred="0"]');
+        const west = group.querySelector('[data-preferred="180"]');
+        return [(east.cx.baseVal.value + west.cx.baseVal.value) / 2, east.cy.baseVal.value,
+                (east.cx.baseVal.value - west.cx.baseVal.value) / 2];
+    })''')
+    assert len(rings) == 3 and len({(x, y) for x, y, _ in rings}) == 1
+    assert rings[0][2] > rings[1][2] > rings[2][2]
+    assert rings[0][2] - rings[1][2] > rings[1][2] - rings[2][2]
+    assert lab.locator('#population .input-node').count() == 3
+    for group, (cx, cy, radius) in zip(('hd', 'ccw', 'cw'), rings):
+        assert lab.locator(f'.{group}-cell').count() == 36
+        east = lab.locator(f'.{group}-cell[data-preferred="0"]')
+        assert float(east.get_attribute('cx')) == cx + radius
+        assert float(east.get_attribute('cy')) == cy
+        assert (east.get_attribute('fill') == 'white') == (group != 'hd')
+
+    def degrees(id):
+        return float(lab.locator(f'#{id}').get_attribute('data-degrees'))
+
+    def wait_for_position(position):
+        child.wait_for_function(
+            "position => document.getElementById('position').textContent === position", arg=position,
+        )
+
+    def wait_for_note(note):
+        child.wait_for_function(
+            "note => document.getElementById('motion-status').textContent === note", arg=note,
+        )
+
+    def max_rate(group):
+        return lab.locator(f'.{group}-cell').evaluate_all(
+            "cells => Math.max(...cells.map(cell => +cell.dataset.rate))",
+        )
+
+    lab.locator('#forward').click()
+    wait_for_note('Step complete.')
+    wait_for_position('x 0.25 m, y −1.15 m')
+    assert abs(degrees('decoded-yaw')) < 0.2
+    lab.locator('#reverse').click()
+    wait_for_note('Step complete.')
+    wait_for_position('x 0.00 m, y −1.15 m')
+    assert abs(degrees('gyro-rate')) < 0.2
+
+    lab.locator('#left').click()
+    child.wait_for_function(
+        "() => [...document.querySelectorAll('.ccw-cell')].some(cell => +cell.dataset.rate > 5)",
+    )
+    assert abs(degrees('gyro-rate') - 30) < 0.1
+    assert lab.locator('#ahv-left').get_attribute('data-active') == 'true'
+    assert lab.locator('#ahv-right').get_attribute('data-active') == 'false'
+    assert max_rate('cw') < 0.1
+    wait_for_note('Turn complete.')
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 2")
+    assert abs(degrees('pose-yaw') - 90) < 0.1
+    assert abs(degrees('decoded-yaw') - 90) < 2
+
+    wrap_error = child.evaluate('''() => {
+        const ring = HeadDirectionModel.createRing("rate");
+        const omega = Math.PI / 6;
+        for (let step = 0; step < 6500; step++) ring.step(omega);
+        for (let step = 0; step < 750; step++) ring.step(0);
+        return Math.atan2(Math.sin(ring.decode() - omega * 6.5),
+                          Math.cos(ring.decode() - omega * 6.5)) * 180 / Math.PI;
+    }''')
+    assert abs(wrap_error) < 4
+
+    # Drive through the center and stop with chassis clearance at the outer wall.
+    for step in range(1, 12):
+        expected_y = f'{-1.15 + step * 0.25:.2f}'.replace('-', '−')
+        lab.locator('#forward').click()
+        wait_for_note('Step complete.')
+        wait_for_position(f'x 0.00 m, y {expected_y} m')
+    lab.locator('#forward').click()
+    wait_for_note('Wall reached.')
+    assert lab.locator('#position').inner_text() == 'x 0.00 m, y 1.80 m'
+
+    lab.locator('#reset').click()
+    lab.get_by_label('LIF spikes').check()
+    lab.locator('#right').click()
+    child.wait_for_function(
+        "document.getElementById('raster').dataset.spikeCounts.split(',').map(Number)[2] > 2",
+    )
+    hd, ccw, cw = map(int, lab.locator('#raster').get_attribute('data-spike-counts').split(','))
+    assert hd > 0 and cw > 2 and ccw == 0
+    lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-desktop.png'))
+    wait_for_note('Turn complete.')
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 15")
+    assert abs(degrees('pose-yaw') + 90) < 0.1
+
+    lab.locator('#reset').click()
+    lab.get_by_label('Firing rates').check()
+    lab.locator('#gyro-bias').evaluate("input => input.value = 8")
+    child.wait_for_function("+document.getElementById('heading-error').dataset.degrees > 22")
+    assert abs(degrees('pose-yaw')) < 0.1
+    lab.get_by_label('Visual landmark').check()
+    child.wait_for_function("Math.abs(+document.getElementById('heading-error').dataset.degrees) < 11")
+    assert lab.locator('#cue-ray').get_attribute('visibility') == 'visible'
+    assert lab.locator('#cue-input').get_attribute('data-active') == 'true'
+    lab.get_by_label('Visual landmark').uncheck()
+    lab.locator('#gyro-bias').evaluate("input => input.value = 0")
+
+    exploration = child.evaluate('''() => {
+        let state = 173;
+        const random = () => {
+            state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+            return state / 4294967296;
+        };
+        let x = 0, y = -1.15, yaw = 0, left = 0, right = 0, nearCenter = 0;
+        for (let i = 0; i < 200; i++) {
+            const {heading, distance} = planExplorationLeg({x, y, yaw}, random);
+            const dx = Math.cos(heading), dy = Math.sin(heading);
+            const closest = Math.max(0, Math.min(distance, -x * dx - y * dy));
+            if (Math.hypot(x + closest * dx, y + closest * dy) < 0.3) nearCenter++;
+            x += distance * dx;
+            y += distance * dy;
+            if (Math.hypot(x, y) > 1.8 + 1e-8) return null;
+            const turn = wrap(heading - yaw);
+            if (turn > 0.1) left++;
+            if (turn < -0.1) right++;
+            yaw = heading;
+        }
+        return {left, right, nearCenter};
+    }''')
+    assert exploration and exploration['left'] > 20 and exploration['right'] > 20
+    assert exploration['nearCenter'] > 0
+
+    stopped_position = lab.locator('#position').inner_text()
+    lab.get_by_role('button', name='Explore maze').click()
+    child.wait_for_function(
+        'start => document.getElementById("position").textContent !== start', arg=stopped_position,
+    )
+    lab.get_by_role('button', name='Pause exploration').click()
+    stopped = lab.locator('#robot').get_attribute('transform')
+    book.wait_for_timeout(120)
+    assert lab.locator('#robot').get_attribute('transform') == stopped
+    lab.get_by_role('button', name='Resume exploration').click()
+    child.wait_for_function(
+        'start => document.getElementById("robot").getAttribute("transform") !== start', arg=stopped,
+    )
+    lab.get_by_role('button', name='Pause exploration').click()
+    target = (round(degrees('pose-yaw')) + 42 + 180) % 360 - 180
+    lab.locator('#yaw-control').evaluate(
+        "(input, target) => {input.value = target; input.dispatchEvent(new Event('input'));}", target,
+    )
+    wait_for_note('Turn complete.')
+    assert abs(degrees('pose-yaw') - target) < 0.1
+    assert lab.get_by_role('button', name='Explore maze').is_visible()
+
+    lab.get_by_label('LIF spikes').check()
+    for width in (390, 320):
+        book.set_viewport_size({'width': width, 'height': 844})
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+        assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width
+        if width == 390:
+            lab.locator('main').screenshot(path=str(OUT / 'head-direction-maze-mobile.png'))
+    book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def run_checks(base: str) -> dict:
     with sync_playwright() as pw:
         launch = dict(headless=True, args=['--no-sandbox'])
@@ -112,6 +579,10 @@ def run_checks(base: str) -> dict:
             # Verify the actual book page and its responsive same-origin iframe.
             display = browser.new_context(viewport={'width': 1500, 'height': 1000})
             book = display.new_page()
+            check_one_beam_lidar(book, base)
+            check_speed_bumps(book, base)
+            check_fear_conditioning(book, base)
+            check_head_direction_maze(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')
@@ -160,9 +631,11 @@ def run_checks(base: str) -> dict:
             assert book.locator('iframe[src*="exercise-practice.html"]').count() == 1
             book.screenshot(path=str(OUT / 'exercise-center-home.png'), full_page=False)
             assert not errors, errors
+            adaptive_count = check_adaptive_practice(browser, base, data)
             return {
                 'correct_answer_paths': 120, 'incorrect_answer_paths': 120,
                 'written_exercise_count': 96, 'readable_choice_answers': 120,
+                'adaptive_concepts_verified': adaptive_count,
                 'verified': ['source links', 'retry', 'reveal', 'first-attempt accounting',
                              'reload persistence', 'topic-scoped reset', 'filters', 'shuffle',
                              'storage unavailable fallback', 'actual chapter iframe resizing',

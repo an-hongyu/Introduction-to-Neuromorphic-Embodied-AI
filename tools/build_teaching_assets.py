@@ -1,9 +1,5 @@
-"""Reproduce the introductory diagrams and Hebbian notebook.
-
-LIF notebook and RC/integration examples are delegated to build_lif_examples.py."""
+"""Reproduce the introductory diagrams and worked-experiment figures."""
 from pathlib import Path
-import textwrap
-import nbformat
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -65,32 +61,15 @@ axes[2].set(xlabel='Post minus pre spike time (ms)', ylabel='Weight change (a.u.
 plt.show()
 '''
 
-for name, title, intro, code, plot in [
-    ('hebbian_learning', 'Laboratory 3 — Hebbian Association and STDP',
-     'Companion to Chapter 4. This controlled pairing example uses dimensionless activities and supplied output patterns. It demonstrates partial-cue recall and ambiguity, not autonomous learning. The STDP window is illustrated separately and does not train the association matrix.', hebb_code, hebb_plot),
-]:
-    nb = nbformat.v4.new_notebook(cells=[
-        nbformat.v4.new_markdown_cell('# ' + title + '\n\n' + intro + '\n\n[Run in Google Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/' + name + '.ipynb)'),
-        nbformat.v4.new_code_cell(textwrap.dedent(code).strip()),
-        nbformat.v4.new_code_cell(textwrap.dedent(plot).strip()),
-        nbformat.v4.new_markdown_cell('## Experiments\n\n' +
-             '1. Compare scores before and after pairing.\n2. Shuffle the output pairings and compare recall.\n3. Add overlapping patterns and measure interference.\n4. Change the STDP time constant and inspect the timing window.\n\n## References\n\n[1] Donald O. Hebb, *The Organization of Behavior: A Neuropsychological Theory*. New York, NY, USA: Wiley, 1949. [Catalog record](https://wellcomecollection.org/works/g4sfzum4).\n\n[2] Guo-qiang Bi and Mu-ming Poo, “Synaptic modifications in cultured hippocampal neurons: Dependence on spike timing, synaptic strength, and postsynaptic cell type,” *The Journal of Neuroscience*, vol. 18, no. 24, pp. 10464–10472, 1998, doi: [10.1523/JNEUROSCI.18-24-10464.1998](https://pubmed.ncbi.nlm.nih.gov/9852584/).')
-    ])
-    nb.metadata.kernelspec = {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}
-    nb.metadata.language_info = {'name': 'python'}
-    # Downloads are notebook-specific; do not inherit the Place Cell download.
-    nb.metadata.myst = {'downloads': [
-        {'file': name + '.ipynb', 'title': 'Download this notebook'},
-        {'url': 'https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/' + name + '.ipynb', 'title': 'Run in Google Colab'}]}
-    nbformat.write(nb, ROOT / 'notebooks' / (name + '.ipynb'))
-    namespace = {}
-    exec(code, namespace)
-    original_show = plt.show
-    plt.show = lambda: None
-    exec(plot, namespace)
-    filename = 'hebbian-learning.png'
-    namespace['fig'].savefig(ASSETS / filename, dpi=160, facecolor='white')
+namespace = {}
+exec(hebb_code, namespace)
+original_show = plt.show
+plt.show = lambda: None
+try:
+    exec(hebb_plot, namespace)
+    namespace['fig'].savefig(ASSETS / 'hebbian-learning.png', dpi=160, facecolor='white')
     plt.close('all')
+finally:
     plt.show = original_show
 
 coord = np.linspace(0, 1, 160)
@@ -142,4 +121,4 @@ svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 510" role="im
 (ASSETS/'neuron-synapse.svg').write_text(svg)
 import runpy
 runpy.run_path(str(ROOT / 'tools/build_lif_examples.py'), run_name='__main__')
-print('Generated introductory figures, the Hebbian notebook, and the LIF worked examples.')
+print('Generated introductory figures and the Hebbian and LIF worked plots.')

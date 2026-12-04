@@ -4,14 +4,14 @@ title: "Chapter 4 · Spatial Cells and Their Models"
 
 ## 4.1 Learning Objectives
 
-A navigation system must represent more than its current coordinates. It needs to distinguish location, orientation, movement, environmental boundaries, and the order of events. This chapter introduces the **hippocampal–entorhinal system** and six experimentally identified response classes: **place cells, grid cells, head-direction cells, border cells, speed cells, and time cells**. The last two supply movement and temporal information rather than location alone. Most response classes are paired with interpretable mathematical models, while **Section 4.6 emphasizes biological border-cell observations and evidence**; its LiDAR-to-LIF engineering model and interactive robot demonstrations are in Chapter 8. The place-cell section contains the grid-to-place readout and interactive experiment; the grid-cell section derives the input fields used by that readout.
+Spatial navigation requires information about location, heading, movement, boundaries, and time. This chapter introduces the **hippocampal–entorhinal system** and the evidence and computational models for **place, grid, head-direction, border, speed, and time cells**. It also develops a grid-to-place readout with an interactive example. **Section 4.6** focuses on biological border-cell observations; the LiDAR-to-LIF boundary-response model and robot experiments are developed in Chapter 7.
 
 By the end of this chapter, you should be able to:
 
 - Identify the hippocampus, dentate gyrus, CA3, CA1, subiculum, and medial and lateral entorhinal cortex, and trace their principal connections.
 - Distinguish the experimental signatures of place, grid, head-direction, border, speed, and time cells.
 - Read spatial rate maps, polar tuning curves, speed-response curves, and trial-aligned temporal activity plots.
-- Construct place, grid, head-direction, speed, and time tuning functions with explicit variables and units; interpret the biological evidence for boundary-selective firing. The LiDAR-based border-response implementation is taught in Chapter 8.
+- Construct place, grid, head-direction, speed, and time tuning functions with explicit variables and units; interpret the biological evidence for boundary-selective firing. The LiDAR-based border-response implementation is taught in Chapter 7.
 - Implement a weighted grid-to-place readout and explain how spacing, orientation, phase, normalization, and threshold affect its output.
 - Explain how self-motion and environmental cues can jointly support navigation, and design controls for competing explanations of neural tuning.
 - Relate these representations to neuromorphic robots without treating sensor measurements or simulator ground truth as evidence of biological equivalence.
@@ -104,21 +104,29 @@ This equation **imposes** a field. It does not explain learning, remapping, or t
 
 ### 4.3.4 From a place-field rate to spike events
 
-For a simulation time step $\Delta t$ in seconds, assume conditionally independent, inhomogeneous Poisson firing. The number of spikes in a bin has distribution
+For a simulation time step \(\Delta t\) in seconds, assume conditionally independent, inhomogeneous Poisson firing. Using the rate evaluated at one position to represent the **entire** time bin assumes that the position-dependent rate changes little during that bin:
 
-$$
-N_i[t]\sim\mathrm{Poisson}\left(r_i(\mathbf{x}_t)\Delta t\right).
-$$
+$
+N_i[t]\sim\operatorname{Poisson}\!\bigl(r_i(\mathbf{x}_t)\Delta t\bigr)
+\quad\text{(approximately constant rate within the bin).}
+$
 
-For bins small enough that multiple events are rare, a binary event can be drawn with probability $1-\exp[-r_i(\mathbf{x}_t)\Delta t]$. In this notebook we sample Poisson counts, which allow multiple spikes per bin. Using $r_i(\mathbf{x}_t)\Delta t$ assumes the firing rate stays approximately constant within that bin. Larger bins are suitable when this approximation remains reasonable; if movement changes the rate substantially, use smaller bins or integrate the changing rate over the bin.
+More generally, if the robot moves appreciably or the rate varies during the bin, use the **integrated intensity**
 
-This assumption generates stochastic events from a specified rate; it does not implement membrane dynamics, refractoriness, or learning [[22]](#spatial-ref-22). Reconstruct the rate with the occupancy-normalized estimator in [Section 4.8](#spatial-tuning-estimation), and compare it with the imposed field on sufficiently visited bins.
+$
+\Lambda_i[t]=\int_t^{t+\Delta t}r_i(\mathbf{x}(s))\,ds,
+\qquad N_i[t]\sim\operatorname{Poisson}(\Lambda_i[t]).
+$
+
+The Poisson **count** model is valid for larger bins when this integrated intensity is correctly evaluated; multiplying one instantaneous rate by a large bin width may be inaccurate. For bins small enough that multiple events are rare, a binary event can be drawn with probability \(1-e^{-\Lambda_i[t]}\) (or \(1-e^{-r_i(\mathbf{x}_t)\Delta t}\) under the constant-rate approximation). Lab 6 compares different bin widths using the same underlying synthetic trajectory to isolate this approximation from changes in movement.
+
+This assumption generates stochastic events from a specified rate; it does not implement membrane dynamics, refractoriness, or learning [[7]](#spatial-ref-22). Reconstruct the rate with the occupancy-normalized estimator in [Section 4.8](#spatial-tuning-estimation), and compare it with the imposed field on sufficiently visited bins.
 
 (grid-place-readout)=
 
 ### 4.3.5 A place-like readout from grid inputs
 
-The threshold-sum construction in Liu et al. [[20]](#spatial-ref-20) becomes executable only after scaling and threshold are specified. Here $g_j$ denotes a grid-rate input; its complete formula is developed in [Section 4.4](#grid-cell-models). A general weighted construction is
+The threshold-sum construction in Liu et al. [[8]](#spatial-ref-20) becomes executable only after scaling and threshold are specified. Here $g_j$ denotes a grid-rate input; its complete formula is developed in [Section 4.4](#grid-cell-models). A general weighted construction is
 
 $$
 z_\ell(\mathbf r)=\sum_j w_{\ell j}g_j(\mathbf r),\qquad
@@ -151,25 +159,24 @@ $$
 
 Use $0\leq\tau<1$ and $r_{P,\max}=25\ \mathrm{Hz}$. If the total weight is zero, define $S=0$. Then $0\leq S\leq1$ and $0\leq r_P\leq25$ Hz. The associated binary activation is $\mathbf1[S>\tau]$. Both numerator and denominator of $S$ use the selected first $N$ inputs; excluded grids contribute nothing.
 
-**Worked example with two grid inputs.** At one position, suppose $g_1=24$ Hz and $g_2=15$ Hz, with theoretical maxima of 30 Hz each. Normalization gives $h_1=24/30=0.8$ and $h_2=15/30=0.5$. With weights $w_1=2$ and $w_2=1$, the weighted mean is
+**Worked numerical example — two grid inputs, one place-like output.** At one illustrative position, suppose both grid cells have \(g_{j,\max}=30\) Hz, with observed model rates \(g_1=27\) Hz and \(g_2=24\) Hz. Such theoretical maxima are consistent with the chapter's \(r_G=20\) Hz, \(\kappa=0.5\), and \(\zeta=0\), because \(20(3\times0.5)=30\) Hz. Choose weights \(w_1=2\), \(w_2=1\), threshold \(\tau=0.78\), and \(r_{P,\max}=25\) Hz.
 
-$$
-S=\frac{2(0.8)+1(0.5)}{2+1}=0.7.
-$$
+$
+\begin{aligned}
+h_1&=\frac{27}{30}=0.90,\qquad h_2=\frac{24}{30}=0.80,\\
+S&=\frac{2(0.90)+1(0.80)}{2+1}=\frac{2.60}{3}\approx0.8667,\\
+r_P&=25\left[\frac{0.8667-0.78}{1-0.78}\right]_+
+\approx\boxed{9.85\ \mathrm{Hz}}.
+\end{aligned}
+$
 
-For a chosen threshold $\tau=0.6$ and maximum output of 25 Hz,
+The binary activation is \(\mathbf1[S>\tau]=1\), but the 9.85 Hz value is a **continuous rate proxy**, not a generated spike train. These input rates and weights are a small **teaching calculation**, not a claimed measurement or a reproduction of the six-grid preset.
 
-$$
-r_P=25\max\left(0,\frac{0.7-0.6}{1-0.6}\right)=6.25\ \mathrm{Hz}.
-$$
-
-The binary activation is 1 because $S>\tau$. If $S\leq\tau$, both the binary activation and the output rate proxy are zero. These are illustrative teaching values; this calculation at one position does not establish a localized place field.
-
-This normalization deliberately removes pure multiplicative gain changes when $\zeta=0$. Increasing $\kappa$ changes the raw grid-rate panels but leaves this normalized readout unchanged. A model using the unnormalized sum $z$ would behave differently. The browser reports both kinds of quantities so that display normalization cannot be mistaken for a biological gain mechanism.
+This normalization deliberately removes pure multiplicative gain changes when \(\zeta=0\). Increasing \(\kappa\) changes the raw grid-rate panels but leaves this normalized readout unchanged. A model using the unnormalized sum \(z\) would behave differently. The browser reports both kinds of quantities so that display normalization cannot be mistaken for a biological gain mechanism.
 
 **Why diversity and threshold matter.**
 
-A single periodic grid retains repeated peaks after thresholding. Six identical grids averaged together give exactly the same normalized field. Inputs with different spacings and orientations can have a strong common peak while other peaks overlap less well; thresholding can isolate that common region **within a particular arena**. This does not guarantee a unique location over arbitrary space [[19]](#spatial-ref-19).
+A single periodic grid retains repeated peaks after thresholding. Six identical grids averaged together give exactly the same normalized field. Inputs with different spacings and orientations can have a strong common peak while other peaks overlap less well; thresholding can isolate that common region **within a particular arena**. This does not guarantee a unique location over arbitrary space [[9]](#spatial-ref-19).
 
 The presets deliberately align each grid's phase anchor at $(0.12,-0.08)$ m with fixed weights of 1. They are a designed coincidence example. No Gaussian place field or target-shaped image is inserted into the output. Different output neurons would need different connectivity, thresholds, or learned representations; copying the same weight row produces the same output.
 
@@ -196,12 +203,12 @@ At the default settings and resolution, the diverse preset has one half-peak pat
 
 ### 4.3.7 Editable Python experiments
 
-[Laboratory 2](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The [laboratory guide](04-place-cells.md) supplies the execution sequence and parameter-change tasks, rather than a second copy of the model derivation.
+[Lab 6](../notebooks/place_cells.ipynb) implements the Gaussian rate field, a reproducible trajectory, Poisson spike counts, and occupancy-normalized maps. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/place_cells.ipynb), or {download}`download the Place Cell notebook <../notebooks/place_cells.ipynb>`. The notebook includes the execution sequence and parameter-change exercises.
 
-[Laboratory 8](../notebooks/grid_to_place.ipynb) provides the full equations and parameter dictionaries, two executed figures, and geometry checks. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb), or {download}`download the notebook <../notebooks/grid_to_place.ipynb>`.
+[Lab 7](../notebooks/grid_to_place.ipynb) provides the full equations and parameter dictionaries, two executed figures, and geometry checks. [Run it in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb), or {download}`download the notebook <../notebooks/grid_to_place.ipynb>`.
 
 ```python
-# Run the definitions in Laboratory 8 first.
+# Run the definitions in Lab 7 first.
 cells = make_cells()
 cells[0]['spacing'] = 0.76
 cells[0]['orientation'] = 30
@@ -216,7 +223,7 @@ Compare current maps, rather than relying on the attractiveness of a hexagonal i
 
 This experiment evaluates a fixed feedforward function of supplied position. A learned mapping additionally needs an input trajectory, an output/competition mechanism, an explicit update rule, and held-out evaluation. A dimensionless discrete Oja example is $\Delta w_j=\eta y(x_j-yw_j)$; [Chapter 3](04-hebbian-learning.md) explains its stabilization and its difference from STDP. Choosing a rule does not demonstrate that a stable place field will emerge.
 
-Evaluate stability across independent exploration trajectories, remote responses, field position/width, cue changes, and frozen-weight recall. Avoid selecting a desired center and then presenting that imposed center as unsupervised discovery. Similarly, grid-to-place mapping is not synonymous with CA3-to-CA1 mapping: canonical grid activity is associated with entorhinal circuits, while multiple hippocampal regions can contain place-related responses. Biological spatial representations involve interacting pathways and sensory signals [[19]](#spatial-ref-19).
+Evaluate stability across independent exploration trajectories, remote responses, field position/width, cue changes, and frozen-weight recall. Avoid selecting a desired center and then presenting that imposed center as unsupervised discovery. Similarly, grid-to-place mapping is not synonymous with CA3-to-CA1 mapping: canonical grid activity is associated with entorhinal circuits, while multiple hippocampal regions can contain place-related responses. Biological spatial representations involve interacting pathways and sensory signals [[9]](#spatial-ref-19).
 
 (grid-cell-models)=
 
@@ -224,7 +231,7 @@ Evaluate stability across independent exploration trajectories, remote responses
 
 ### 4.4.1 The hexagonal firing pattern
 
-Hafting and colleagues described MEC neurons with multiple firing fields arranged in an approximately triangular lattice, giving a hexagonal pattern of neighbors around a field [[7]](#spatial-ref-7). Three properties characterize an idealized grid: **spacing** is the distance between neighboring peaks, **orientation** is the lattice rotation, and **phase** is its translation in space. Spatial phase here is not the phase of a theta oscillation.
+Hafting and colleagues described MEC neurons with multiple firing fields arranged in an approximately triangular lattice, giving a hexagonal pattern of neighbors around a field [[10]](#spatial-ref-7). Three properties characterize an idealized grid: **spacing** is the distance between neighboring peaks, **orientation** is the lattice rotation, and **phase** is its translation in space. Spatial phase here is not the phase of a theta oscillation.
 
 A grid pattern is normally visible only after combining activity over a trajectory. An animal does not activate every field of one cell simultaneously. Nor does a repeated pattern uniquely determine absolute position: several locations share a similar phase within a single grid. Different phases, spatial scales, and additional cues can help distinguish them.
 
@@ -233,7 +240,7 @@ A grid pattern is normally visible only after combining activity over a trajecto
 :alt: Published grid-cell rate maps in light and darkness, together with spatial periodicity, information, and stability analyses
 :width: 100%
 
-**Grid patterns are regular but depend on experimental conditions.** Begin with panel A: repeated hotspots are clearer in the illuminated trials than in the dark trials of this experiment. Other panels quantify periodicity, information, and stability. This does not imply that every grid cell immediately loses all spatial information in every dark environment. Reproduced from Pérez-Escobar et al., Fig. 2 [[8]](#spatial-ref-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
+**Grid patterns are regular but depend on experimental conditions.** Begin with panel A: repeated hotspots are clearer in the illuminated trials than in the dark trials of this experiment. Other panels quantify periodicity, information, and stability. This does not imply that every grid cell immediately loses all spatial information in every dark environment. Reproduced from Pérez-Escobar et al., Fig. 2 [[11]](#spatial-ref-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
 ```
 
 A spatial autocorrelogram asks how well a map resembles a shifted copy of itself. An ideal grid produces six surrounding peaks. **Gridness** compares rotational symmetry, but a sixfold-looking plot alone is insufficient: field sampling, occupancy, smoothing, arena shape, and shuffled controls matter. Spatial autocorrelation is not the same as spike-time autocorrelation.
@@ -242,14 +249,14 @@ A spatial autocorrelogram asks how well a map resembles a shifted copy of itself
 
 ### 4.4.2 Source models and parameter conventions
 
-Liu, Bai, and An's 2025 paper parameterizes a grid cell by spacing, orientation, and two phases, and describes a thresholded sum for the grid-to-place interaction [[20]](#spatial-ref-20). Its Figure 2 varies scale, angle, $\kappa$, and $\zeta$. The available 2026 author manuscript gives a rectified cosine-interference equation explicitly [[21]](#spatial-ref-21). These sources motivate the experiment below; the normalization, fixed weights, physical units, and threshold used here are specified teaching choices.
+Liu, Bai, and An's 2025 paper parameterizes a grid cell by spacing, orientation, and two phases, and describes a thresholded sum for the grid-to-place interaction [[8]](#spatial-ref-20). Its Figure 2 varies scale, angle, $\kappa$, and $\zeta$. The available 2026 author manuscript gives a rectified cosine-interference equation explicitly [[12]](#spatial-ref-21). These sources motivate the experiment below; the normalization, fixed weights, physical units, and threshold used here are specified teaching choices.
 
 | Source | Reported expression or convention | What needs to be explicit in executable teaching code |
 |---|---|---|
-| 2025, sec. 2.1.1, eq. (1) [[20]](#spatial-ref-20) | $G_j=[s_j,\theta_j,\phi_j^1,\phi_j^2]$; $s_j$ is called spacing | Units and the conversion from physical distance to periodic phase |
+| 2025, sec. 2.1.1, eq. (1) [[8]](#spatial-ref-20) | $G_j=[s_j,\theta_j,\phi_j^1,\phi_j^2]$; $s_j$ is called spacing | Units and the conversion from physical distance to periodic phase |
 | 2025, eq. (3) | $\sigma=\tan^{-1}\!\left[\kappa(d_i/s_j-\zeta)\right]$ | The periodic definition of $d_i$ and a nonnegative, unit-bearing rate conversion; the arctangent alone is not a complete hexagonal rate map |
 | 2025, sec. 2.1.2, eq. (7) | $P_c(t)=\Theta\!\left(\sum_{i=1}^N G_{C_i}(t)\right)$ | The threshold inside $\Theta$, input scaling, connectivity, and whether outputs are events, binary states, or rates |
-| 2026 author manuscript, sec. III-D, eq. (8) [[21]](#spatial-ref-21) | $g_i(x,y)=\max\{0,\kappa[\cos(s_i d_1)+\cos(s_i d_2)+\cos(s_i d_3)]+b\}$ | Here $s_i$ controls **spatial frequency**; $d_m$ are projections along three axes separated by 60° |
+| 2026 author manuscript, sec. III-D, eq. (8) [[12]](#spatial-ref-21) | $g_i(x,y)=\max\{0,\kappa[\cos(s_i d_1)+\cos(s_i d_2)+\cos(s_i d_3)]+b\}$ | Here $s_i$ controls **spatial frequency**; $d_m$ are projections along three axes separated by 60° |
 
 The same letter $s$ therefore must not silently mean both a distance and its inverse. We use **$\lambda$ for nearest-neighbor grid spacing in metres**, and **$k$ for angular spatial frequency in rad/m**. The 2026 equation was checked against the available author manuscript; the linked DOI identifies the published article. The interactive example is an explicit extension of this model family, not a reproduction of every parameter or robot experiment in either paper.
 
@@ -318,9 +325,9 @@ The browser therefore exposes two physical translations, $p_x$ and $p_y$, in met
 
 ### 4.4.7 From a tuning field to path integration
 
-A **path-integration model** must instead update internal state using self-motion over time. Continuous-attractor grid models are one explicit approach [[9]](#spatial-ref-9). Noise can accumulate, so landmark corrections and boundary information become important. The mathematical ability to integrate velocity is distinct from evidence that a particular biological population implements one proposed algorithm.
+A **path-integration model** must instead update internal state using self-motion over time. Continuous-attractor grid models are one explicit approach [[13]](#spatial-ref-9). Noise can accumulate, so landmark corrections and boundary information become important. The mathematical ability to integrate velocity is distinct from evidence that a particular biological population implements one proposed algorithm.
 
-The [place-cell readout in Section 4.3.5](#grid-place-readout) combines these grid inputs. Use the [interactive experiment in Section 4.3.6](#grid-place-live-example) to test the parameter predictions here, then reproduce the calculations in [Laboratory 8](../notebooks/grid_to_place.ipynb).
+The [place-cell readout in Section 4.3.5](#grid-place-readout) combines these grid inputs. Use the [interactive experiment in Section 4.3.6](#grid-place-live-example) to test the parameter predictions here, then reproduce the calculations in [Lab 7](../notebooks/grid_to_place.ipynb).
 
 (head-direction-models)=
 
@@ -328,7 +335,7 @@ The [place-cell readout in Section 4.3.5](#grid-place-readout) combines these gr
 
 ### 4.5.1 Heading is not position or movement direction
 
-Head-direction cells fire preferentially when the animal faces a particular direction relative to an environmental reference. Classical recordings characterized this tuning in the rat postsubiculum, also called the dorsal presubiculum [[10]](#spatial-ref-10). Directional signals also occur in a wider network, including thalamic and parahippocampal regions; they are not confined to the hippocampus.
+Head-direction cells fire preferentially when the animal faces a particular direction relative to an environmental reference. Classical recordings characterized this tuning in the rat postsubiculum, also called the dorsal presubiculum [[14]](#spatial-ref-10). Directional signals also occur in a wider network, including thalamic and parahippocampal regions; they are not confined to the hippocampus.
 
 A cell can retain a preferred heading while the animal occupies different locations. Conversely, an animal at one location can face many directions. Head orientation must also be separated from travel direction: a rat can move backward or turn its head independently of its trajectory.
 
@@ -337,7 +344,7 @@ A cell can retain a preferred heading while the animal occupies different locati
 :alt: Anatomically identified presubicular neurons with head-angle traces, spike locations, and polar head-direction tuning curves
 :width: 100%
 
-**Directional tuning and identified neurons.** Compare the spike marks on the heading traces with the polar curves: high firing is concentrated around a preferred angle. Panels C/G summarize tuning; D/H compare recording halves. These recordings used passive rotation of awake rats, so the figure is not a free-navigation trajectory experiment. Reproduced from Preston-Ferrer et al., Fig. 3 [[11]](#spatial-ref-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
+**Directional tuning and identified neurons.** Compare the spike marks on the heading traces with the polar curves: high firing is concentrated around a preferred angle. Panels C/G summarize tuning; D/H compare recording halves. These recordings used passive rotation of awake rats, so the figure is not a free-navigation trajectory experiment. Reproduced from Preston-Ferrer et al., Fig. 3 [[15]](#spatial-ref-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
 ```
 
 ### 4.5.2 Circular tuning model and robot coordinates
@@ -352,35 +359,39 @@ $\theta$ and preferred angle $\theta_i$ are in radians, $A_i$ is the peak increm
 
 For a robot, define body yaw, camera/LiDAR mounting angle, and velocity direction separately. A ring-attractor implementation adds recurrent dynamics that maintain and update an angular population state; the tuning curve alone does not create that memory.
 
+Drive a robot in a circular maze and inspect its directional population in [Lab 8 — Head-Direction Cells](../notebooks/head_direction_cells.ipynb#lab-8-round-maze). The notebook also estimates preferred yaw from unevenly sampled headings.
+
 (border-cell-models)=
 
 ## 4.6 Border cells: biological signatures
 
 ### 4.6.1 Firing near environmental limits
 
-Entorhinal **border cells** show activity concentrated near particular environmental boundaries [[12]](#spatial-ref-12). A cell may respond along one side of an enclosure rather than near every wall. Boundaries can be physical walls or other limits, depending on the task and preparation.
+Entorhinal **border cells** show activity concentrated near particular environmental boundaries [[16]](#spatial-ref-12). A cell may respond along one side of an enclosure rather than near every wall. Boundaries can be physical walls or other limits, depending on the task and preparation.
 
-Related **boundary-vector cells** were reported in the subiculum [[13]](#spatial-ref-13). Boundary-vector accounts describe sensitivity to a boundary at a preferred distance and allocentric direction. These concepts overlap, but “border cell,” “boundary-vector cell,” and “nearest-obstacle sensor” are not interchangeable labels.
+Related **boundary-vector cells** were reported in the subiculum [[17]](#spatial-ref-13). Boundary-vector accounts describe sensitivity to a boundary at a preferred distance and allocentric direction. These concepts overlap, but “border cell,” “boundary-vector cell,” and “nearest-obstacle sensor” are not interchangeable labels.
 
 ```{figure} ../assets/spatial-literature/border-fields.jpg
 :label: fig-spatial-border-recordings
 :alt: Five recorded border-cell spatial maps compared between illuminated and dark trials, with summary measures of boundary confinement and polarity
 :width: 100%
 
-**Boundary-related firing in recorded neurons.** In panel A, identify the active arc near the arena perimeter and compare light/dark conditions for the same cell. The plots quantify how strongly firing remains boundary-associated. Reproduced from Pérez-Escobar et al., Fig. 5 [[8]](#spatial-ref-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
+**Boundary-related firing in recorded neurons.** In panel A, identify the active arc near the arena perimeter and compare light/dark conditions for the same cell. The plots quantify how strongly firing remains boundary-associated. Reproduced from Pérez-Escobar et al., Fig. 5 [[11]](#spatial-ref-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
 ```
 
 ### 4.6.2 Biological interpretation and experimental controls
 
-A boundary-associated firing pattern is a **measured spatial response**, not simply the output of a short-range obstacle detector. The original entorhinal border-cell observations describe firing associated with specific environmental limits [[12]](#spatial-ref-12). The related subicular boundary-vector cells can reflect the distance and allocentric direction of a boundary [[13]](#spatial-ref-13). These labels describe experimentally observed tuning; they do not establish that one Gaussian equation or a particular sensor explains the neural circuit.
+A boundary-associated firing pattern is a **measured spatial response**, not simply the output of a short-range obstacle detector. The original entorhinal border-cell observations describe firing associated with specific environmental limits [[16]](#spatial-ref-12). The related subicular boundary-vector cells can reflect the distance and allocentric direction of a boundary [[17]](#spatial-ref-13). These labels describe experimentally observed tuning; they do not establish that one Gaussian equation or a particular sensor explains the neural circuit.
 
-When interpreting a border-cell rate map, examine **occupancy-normalized activity**, track which boundary is associated with the firing field, and control for the animal's heading, locomotor speed, and visual access. Compare the same cell when boundaries or enclosure geometry change, and ask whether an apparent wall response can be explained by where and how the animal sampled the arena. The light/dark recordings illustrated above provide a biological comparison [[8]](#spatial-ref-8), not a robot simulation.
+When interpreting a border-cell rate map, examine **occupancy-normalized activity**, track which boundary is associated with the firing field, and control for the animal's heading, locomotor speed, and visual access. Compare the same cell when boundaries or enclosure geometry change, and ask whether an apparent wall response can be explained by where and how the animal sampled the arena. The light/dark recordings illustrated above provide a biological comparison [[11]](#spatial-ref-8), not a robot simulation.
+
+Compare a room-fixed wall response and a forward-range response at matched positions in [Lab 9 — Border Cells](../notebooks/border_cells.ipynb).
 
 (interactive-border-maze)=
 
-### Further study: engineering model in Chapter 8
+### Further study: engineering model in Chapter 7
 
-**Engineering model and interactive maze laboratory:** The selected-wall distance equations, LiDAR coordinate transformations, LIF calculations, worked rotation example, and both square/circular robot demonstrations have moved to [Chapter 8, Section 8.9.6](08-lidar-encoding.md#lidar-complete-parameter-derivation) and [Section 8.9.7](08-lidar-encoding.md#lidar-interactive-border-maze). This pointer also preserves the former link to the interactive lab.
+**Engineering model and interactive maze laboratory:** The selected-wall distance equations, LiDAR coordinate transformations, LIF calculations, worked rotation example, and both square/circular robot demonstrations have moved to [Chapter 7, Section 7.9.6](08-lidar-encoding.md#lidar-complete-parameter-derivation) and [Section 7.9.7](08-lidar-encoding.md#lidar-interactive-border-maze). This pointer also preserves the former link to the interactive lab.
 
 ## 4.7 Speed cells, time cells, and their models
 
@@ -388,16 +399,16 @@ When interpreting a border-cell rate map, examine **occupancy-normalized activit
 
 ### 4.7.1 Speed cells: activity, model, and self-motion updating
 
-**Speed cells** show systematic modulation of activity with running speed. Kropff and colleagues characterized a population of speed-modulated neurons in MEC [[14]](#spatial-ref-14). A speed signal can supply the magnitude needed for self-motion updating, but a firing-rate correlation is not by itself proof that the neuron causally integrates distance.
+**Speed cells** show systematic modulation of activity with running speed. Kropff and colleagues characterized a population of speed-modulated neurons in MEC [[18]](#spatial-ref-14). A speed signal can supply the magnitude needed for self-motion updating, but a firing-rate correlation is not by itself proof that the neuron causally integrates distance.
 
-Linear speed $v=\|\dot{\mathbf{x}}\|$ is nonnegative and has units such as m/s. Angular velocity $\omega=\dot\theta$ has units such as rad/s and can distinguish clockwise from counterclockwise motion. These are separate quantities. Recordings across MEC, presubiculum, and parasubiculum reveal linear and angular speed modulation, including mixed selectivity [[15]](#spatial-ref-15).
+Linear speed $v=\|\dot{\mathbf{x}}\|$ is nonnegative and has units such as m/s. Angular velocity $\omega=\dot\theta$ has units such as rad/s and can distinguish clockwise from counterclockwise motion. These are separate quantities. Recordings across MEC, presubiculum, and parasubiculum reveal linear and angular speed modulation, including mixed selectivity [[19]](#spatial-ref-15).
 
 ```{figure} ../assets/spatial-literature/speed-cells.jpg
 :label: fig-spatial-speed-recordings
 :alt: Published linear-speed coding figure with speed schematics, rate-versus-speed tuning, shuffled controls, and firing-rate and running-speed time courses
 :width: 100%
 
-**Reading a speed code.** The tuning curves relate firing rate to linear speed; the time-series comparison shows whether activity covaries with movement over a session. Shuffled distributions help assess whether the association exceeds chance. A speed curve is neither a place field nor a head-direction polar plot. Reproduced from Spalla, Treves, and Boccara, Fig. 2 [[15]](#spatial-ref-15), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
+**Reading a speed code.** The tuning curves relate firing rate to linear speed; the time-series comparison shows whether activity covaries with movement over a session. Shuffled distributions help assess whether the association exceeds chance. A speed curve is neither a place field nor a head-direction polar plot. Reproduced from Spalla, Treves, and Boccara, Fig. 2 [[19]](#spatial-ref-15), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only.
 ```
 
 An elementary rate approximation is $r(v)=[b+kv]_+$. With $v$ in m/s, $b$ is in Hz and $k$ in Hz/(m/s). For the teaching values $b=3$ Hz and $k=40$ Hz/(m/s), $v=0.25$ m/s gives 13 Hz. This linear response is an assumption over a chosen range, not a law obeyed by all speed-sensitive neurons.
@@ -412,11 +423,13 @@ $$
 
 where $\psi$ is **travel direction**, not necessarily head direction. For a nonholonomic robot moving forward, body yaw may approximate it; that relationship must be stated rather than silently assumed.
 
+Test whether heading-speed correlations can create apparent speed tuning in [Lab 10 — Speed Cells](../notebooks/speed_cells.ipynb).
+
 (time-cell-models)=
 
 ### 4.7.2 Time cells: temporal fields and their model
 
-**Time cells** show activity concentrated around particular moments relative to a defined event or task interval. MacDonald and colleagues demonstrated hippocampal temporal sequences that bridge separated events [[16]](#spatial-ref-16); internally generated hippocampal sequences during a delay also motivated this research [[17]](#spatial-ref-17). These responses help describe temporal organization, but are not evidence for a neuron reading an absolute wall clock.
+**Time cells** show activity concentrated around particular moments relative to a defined event or task interval. MacDonald and colleagues demonstrated hippocampal temporal sequences that bridge separated events [[20]](#spatial-ref-16); internally generated hippocampal sequences during a delay also motivated this research [[21]](#spatial-ref-17). These responses help describe temporal organization, but are not evidence for a neuron reading an absolute wall clock.
 
 The reference event matters. The same number of seconds after entering a maze, receiving a cue, or starting a treadmill are different variables. Position, traveled distance, speed, and task expectation may covary with elapsed time. A sequence of peak times is therefore not enough to identify pure time coding.
 
@@ -425,7 +438,7 @@ The reference event matters. The same number of seconds after entering a maze, r
 :alt: Published examples comparing time-coding and distance-coding hippocampal neurons across different treadmill velocities and analysis coordinates
 :width: 100%
 
-**Distinguishing elapsed time from traveled distance.** Compare the first two example columns with the next two, then inspect whether response timing or traveled distance remains more consistent when speed changes. These are experimental-data analyses, not a synthetic sequence of Gaussian fields. Reproduced from Abramson et al., Fig. 2 [[18]](#spatial-ref-18), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only. The separately restricted apparatus panel in that paper's Fig. 1 is not reproduced.
+**Distinguishing elapsed time from traveled distance.** Compare the first two example columns with the next two, then inspect whether response timing or traveled distance remains more consistent when speed changes. These are experimental-data analyses, not a synthetic sequence of Gaussian fields. Reproduced from Abramson et al., Fig. 2 [[22]](#spatial-ref-18), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized and format-converted only. The separately restricted apparatus panel in that paper's Fig. 1 is not reproduced.
 ```
 
 A teaching temporal field can be written
@@ -437,7 +450,7 @@ $$
 
 $\tau_i$ and $\sigma_{t,i}$ are preferred elapsed time and temporal width in seconds. This is an imposed timing profile, not a learned sequence or a complete time-cell mechanism. To display a population sequence, sort cells by peak time using training trials, and test that ordering on separate trials; sorting the same noisy data used for display can manufacture an apparent sequence.
 
-A practical control varies treadmill speed. Under idealized time coding, a cell fires near the same elapsed time; under idealized distance coding, its response time changes approximately as $d/v$. Actual neurons can mix both variables, and task requirements affect their expression [[18]](#spatial-ref-18). Time cells belong in this chapter because spatial experience unfolds in time, not because temporal selectivity is itself spatial tuning.
+A practical control varies treadmill speed. Under idealized time coding, a cell fires near the same elapsed time; under idealized distance coding, its response time changes approximately as $d/v$. Actual neurons can mix both variables, and task requirements affect their expression [[22]](#spatial-ref-18). Time cells belong in this chapter because spatial experience unfolds in time, not because temporal selectivity is itself spatial tuning.
 
 (spatial-tuning-estimation)=
 
@@ -482,23 +495,23 @@ The following compact comparison uses synthetic functions, unlike the published 
 
 Consider a robot at $(0.5,0.4)$ m, facing north near an eastern wall, initially stationary. Place-like activity can specify location, head-direction-like activity orientation, and boundary-related activity environmental geometry. Speed-dependent activity can change when it starts moving, whereas a temporal sequence may track time since a cue even before movement begins. No single population needs to carry the entire state.
 
-This is a useful engineering decomposition, **not a settled biological wiring diagram**. The hippocampal–entorhinal network has parallel pathways, recurrent interactions, and mixed selectivity. Grid-to-place conversion is one family of models, not an established universal one-way transformation; the literature also examines contributions in the reverse direction and from non-grid inputs [[19]](#spatial-ref-19).
+This is a useful engineering decomposition, **not a settled biological wiring diagram**. The hippocampal–entorhinal network has parallel pathways, recurrent interactions, and mixed selectivity. Grid-to-place conversion is one family of models, not an established universal one-way transformation; the literature also examines contributions in the reverse direction and from non-grid inputs [[9]](#spatial-ref-19).
 
 For a biologically inspired robot, keep three levels distinct: measured inputs such as LiDAR and odometry; estimated internal variables such as pose or event-relative time; and neural dynamics that encode, retain, or learn from those variables. A tuning function evaluated at the true simulator pose bypasses the estimation problem. A place representation also does not itself specify an action: navigation requires a policy or readout, a goal definition, and an experimentally testable learning mechanism.
 
 ### 4.9.2 Laboratories and a research bridge
 
-Continue with the [Place Cell laboratory guide](04-place-cells.md) and [Place Cell notebook](../notebooks/place_cells.ipynb), which use a one-meter-square arena, a 300 s synthetic trajectory, and Poisson spike counts. They measure occupancy coverage and error relative to an imposed field. Then use the [Grid-to-Place laboratory](../notebooks/grid_to_place.ipynb) to explore combinations of periodic inputs.
+Continue with the [Place Cell notebook](../notebooks/place_cells.ipynb), which uses a one-meter-square arena, a 300 s synthetic trajectory, and Poisson spike counts. It measures occupancy coverage and error relative to an imposed field. Then use the [Grid-to-Place laboratory](../notebooks/grid_to_place.ipynb) to explore combinations of periodic inputs.
 
-Liu, Bai, and An provide a published example linking spatial-cell-inspired modeling to associative learning in an open-field neuromorphic robot [[20]](#spatial-ref-20). It is an engineering case study rather than proof that its modeled units are biologically identical to the cell classes reviewed here. Keep learning, frozen post-learning evaluation, and sensory-control conditions separate.
+Liu, Bai, and An provide a published example linking spatial-cell-inspired modeling to associative learning in an open-field neuromorphic robot [[8]](#spatial-ref-20). It is an engineering case study rather than proof that its modeled units are biologically identical to the cell classes reviewed here. Keep learning, frozen post-learning evaluation, and sensory-control conditions separate.
 
 ## Additional Reading Materials
 
-For the computational models, read Liu et al. [[20]](#spatial-ref-20), secs. 2.1.1-2.1.2, eqs. (1)-(7), and Fig. 2, alongside the explicit conventions in Section 4.4.2. Compare the 2026 cosine formulation [[21]](#spatial-ref-21), sec. III-D, eq. (8), before transferring parameters between versions. The browser and notebook are specified teaching models, not reproductions of the complete published robot.
+For the computational models, read Liu et al. [[8]](#spatial-ref-20), secs. 2.1.1-2.1.2, eqs. (1)-(7), and Fig. 2, alongside the explicit conventions in Section 4.4.2. Compare the 2026 cosine formulation [[12]](#spatial-ref-21), sec. III-D, eq. (8), before transferring parameters between versions. The browser and notebook are specified teaching models, not reproductions of the complete published robot.
 
 For biological context, read *Principles of Neural Science* [[1]](#spatial-ref-1) alongside the hippocampal anatomy and memory discussion in *Computational Cognitive Neuroscience* [[2]](#spatial-ref-2). O'Keefe and Nadel's *The Hippocampus as a Cognitive Map* [[3]](#spatial-ref-3) provides the historical theoretical foundation; the authors have made a readable copy available through UCL.
 
-For primary discoveries, begin with place cells [[4]](#spatial-ref-4), grid cells [[7]](#spatial-ref-7), head-direction cells [[10]](#spatial-ref-10), border cells [[12]](#spatial-ref-12), speed cells [[14]](#spatial-ref-14), and time cells [[16]](#spatial-ref-16). Use the illustrated studies in this chapter to connect those definitions to real experimental measurements. The [grid-to-place model in Section 4.3.5](#grid-place-readout) and [Chapter 8 LiDAR encoder](08-lidar-encoding.md) supply the computational bridge.
+For primary discoveries, begin with place cells [[4]](#spatial-ref-4), grid cells [[10]](#spatial-ref-7), head-direction cells [[14]](#spatial-ref-10), border cells [[16]](#spatial-ref-12), speed cells [[18]](#spatial-ref-14), and time cells [[20]](#spatial-ref-16). Use the illustrated studies in this chapter to connect those definitions to real experimental measurements. The [grid-to-place model in Section 4.3.5](#grid-place-readout) and [Chapter 7 LiDAR encoder](08-lidar-encoding.md) supply the computational bridge.
 
 (spatial-exercises)=
 
@@ -540,76 +553,76 @@ See the [worked solutions at the end of the book](solutions-foundations.md#spati
 
 (spatial-ref-4)=
 
-[4] J. O'Keefe and J. O. Dostrovsky, “The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat,” *Brain Res.*, vol. 34, no. 1, pp. 171–175, 1971, doi: [10.1016/0006-8993(71)90358-1](https://doi.org/10.1016/0006-8993%2871%2990358-1).
+[4] J. O'Keefe and J. O. Dostrovsky, “The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat,” *Brain Res.*, vol. 34, no. 1, pp. 171–175, 1971, doi: [10.1016/0006-8993(71)90358-1](https://pubmed.ncbi.nlm.nih.gov/5124915/).
 
 (spatial-ref-5)=
 
-[5] R. U. Muller and J. L. Kubie, “The effects of changes in the environment on the spatial firing of hippocampal complex-spike cells,” *J. Neurosci.*, vol. 7, no. 7, pp. 1951–1968, 1987, doi: [10.1523/JNEUROSCI.07-07-01951.1987](https://doi.org/10.1523/JNEUROSCI.07-07-01951.1987).
+[5] R. U. Muller and J. L. Kubie, “The effects of changes in the environment on the spatial firing of hippocampal complex-spike cells,” *J. Neurosci.*, vol. 7, no. 7, pp. 1951–1968, 1987, doi: [10.1523/JNEUROSCI.07-07-01951.1987](https://www.jneurosci.org/lookup/doi/10.1523/JNEUROSCI.07-07-01951.1987).
 
 (spatial-ref-6)=
 
-[6] M. A. Go, J. Rogers, G. P. Gava, C. E. Davey, S. Prado, Y. Liu, and S. R. Schultz, “Place cells in head-fixed mice navigating a floating real-world environment,” *Front. Cell. Neurosci.*, vol. 15, Art. no. 618658, 2021, doi: [10.3389/fncel.2021.618658](https://doi.org/10.3389/fncel.2021.618658).
-
-(spatial-ref-7)=
-
-[7] T. Hafting, M. Fyhn, S. Molden, M.-B. Moser, and E. I. Moser, “Microstructure of a spatial map in the entorhinal cortex,” *Nature*, vol. 436, pp. 801–806, 2005, doi: [10.1038/nature03721](https://doi.org/10.1038/nature03721).
-
-(spatial-ref-8)=
-
-[8] J. A. Pérez-Escobar, O. Kornienko, P. Latuske, L. Kohler, and K. Allen, “Visual landmarks sharpen grid cell metric and confer context specificity to neurons of the medial entorhinal cortex,” *eLife*, vol. 5, Art. no. e16937, 2016, doi: [10.7554/eLife.16937](https://doi.org/10.7554/eLife.16937).
-
-(spatial-ref-9)=
-
-[9] Y. Burak and I. R. Fiete, “Accurate path integration in continuous attractor network models of grid cells,” *PLoS Comput. Biol.*, vol. 5, no. 2, Art. no. e1000291, 2009, doi: [10.1371/journal.pcbi.1000291](https://doi.org/10.1371/journal.pcbi.1000291).
-
-(spatial-ref-10)=
-
-[10] J. S. Taube, R. U. Muller, and J. B. Ranck, Jr., “Head-direction cells recorded from the postsubiculum in freely moving rats. I. Description and quantitative analysis,” *J. Neurosci.*, vol. 10, no. 2, pp. 420–435, 1990, doi: [10.1523/JNEUROSCI.10-02-00420.1990](https://doi.org/10.1523/JNEUROSCI.10-02-00420.1990).
-
-(spatial-ref-11)=
-
-[11] P. Preston-Ferrer, S. Coletta, M. Frey, and A. Burgalossi, “Anatomical organization of presubicular head-direction circuits,” *eLife*, vol. 5, Art. no. e14592, 2016, doi: [10.7554/eLife.14592](https://doi.org/10.7554/eLife.14592).
-
-(spatial-ref-12)=
-
-[12] T. Solstad, C. N. Boccara, E. Kropff, M.-B. Moser, and E. I. Moser, “Representation of geometric borders in the entorhinal cortex,” *Science*, vol. 322, no. 5909, pp. 1865–1868, 2008, doi: [10.1126/science.1166466](https://doi.org/10.1126/science.1166466).
-
-(spatial-ref-13)=
-
-[13] C. Lever, S. Burton, A. Jeewajee, J. O'Keefe, and N. Burgess, “Boundary vector cells in the subiculum of the hippocampal formation,” *J. Neurosci.*, vol. 29, no. 31, pp. 9771–9777, 2009, doi: [10.1523/JNEUROSCI.1319-09.2009](https://doi.org/10.1523/JNEUROSCI.1319-09.2009).
-
-(spatial-ref-14)=
-
-[14] E. Kropff, J. E. Carmichael, M.-B. Moser, and E. I. Moser, “Speed cells in the medial entorhinal cortex,” *Nature*, vol. 523, pp. 419–424, 2015, doi: [10.1038/nature14622](https://doi.org/10.1038/nature14622).
-
-(spatial-ref-15)=
-
-[15] D. Spalla, A. Treves, and C. N. Boccara, “Angular and linear speed cells in the parahippocampal circuits,” *Nat. Commun.*, vol. 13, Art. no. 1907, 2022, doi: [10.1038/s41467-022-29583-z](https://doi.org/10.1038/s41467-022-29583-z).
-
-(spatial-ref-16)=
-
-[16] C. J. MacDonald, K. Q. Lepage, U. T. Eden, and H. Eichenbaum, “Hippocampal ‘time cells’ bridge the gap in memory for discontiguous events,” *Neuron*, vol. 71, no. 4, pp. 737–749, 2011, doi: [10.1016/j.neuron.2011.07.012](https://doi.org/10.1016/j.neuron.2011.07.012).
-
-(spatial-ref-17)=
-
-[17] E. Pastalkova, V. Itskov, A. Amarasingham, and G. Buzsáki, “Internally generated cell assembly sequences in the rat hippocampus,” *Science*, vol. 321, no. 5894, pp. 1322–1327, 2008, doi: [10.1126/science.1159775](https://doi.org/10.1126/science.1159775).
-
-(spatial-ref-18)=
-
-[18] S. Abramson, B. J. Kraus, J. A. White, M. E. Hasselmo, D. Derdikman, and G. Morris, “Flexible coding of time or distance in hippocampal cells,” *eLife*, vol. 12, Art. no. e83930, 2023, doi: [10.7554/eLife.83930](https://doi.org/10.7554/eLife.83930).
-
-(spatial-ref-19)=
-
-[19] D. Bush, C. Barry, and N. Burgess, “What do grid cells contribute to place cell firing?,” *Trends Neurosci.*, vol. 37, no. 3, pp. 136–145, 2014, doi: [10.1016/j.tins.2013.12.003](https://doi.org/10.1016/j.tins.2013.12.003).
-
-(spatial-ref-20)=
-
-[20] T. Liu, K. J. Bai, and H. An, “Replicating associative learning of rodents with a neuromorphic robot in an open-field arena,” *Front. Neurosci.*, vol. 19, Art. no. 1565780, 2025, doi: [10.3389/fnins.2025.1565780](https://doi.org/10.3389/fnins.2025.1565780).
-
-(spatial-ref-21)=
-
-[21] T. Liu, Z. Jin, D. Song, and H. An, “A Neuromorphic Robot as a Digital Twin for Rodent Spatial Representation in Dynamic Environment Navigation,” *IEEE J. Emerg. Sel. Topics Circuits Syst.*, 2026, doi: [10.1109/JETCAS.2026.3733540](https://doi.org/10.1109/JETCAS.2026.3733540).
+[6] M. A. Go et al., “Place cells in head-fixed mice navigating a floating real-world environment,” *Front. Cell. Neurosci.*, vol. 15, Art. no. 618658, 2021, doi: [10.3389/fncel.2021.618658](https://www.frontiersin.org/articles/10.3389/fncel.2021.618658/full).
 
 (spatial-ref-22)=
 
-[22] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, ch. 7. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/Ch7.html).
+[7] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, ch. 7. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/Ch7.html).
+
+(spatial-ref-20)=
+
+[8] T. Liu, K. J. Bai, and H. An, “Replicating associative learning of rodents with a neuromorphic robot in an open-field arena,” *Front. Neurosci.*, vol. 19, Art. no. 1565780, 2025, doi: [10.3389/fnins.2025.1565780](https://www.frontiersin.org/articles/10.3389/fnins.2025.1565780/full).
+
+(spatial-ref-19)=
+
+[9] D. Bush, C. Barry, and N. Burgess, “What do grid cells contribute to place cell firing?,” *Trends Neurosci.*, vol. 37, no. 3, pp. 136–145, 2014, doi: [10.1016/j.tins.2013.12.003](https://linkinghub.elsevier.com/retrieve/pii/S0166223613002427).
+
+(spatial-ref-7)=
+
+[10] T. Hafting, M. Fyhn, S. Molden, M.-B. Moser, and E. I. Moser, “Microstructure of a spatial map in the entorhinal cortex,” *Nature*, vol. 436, pp. 801–806, 2005, doi: [10.1038/nature03721](https://www.nature.com/articles/nature03721).
+
+(spatial-ref-8)=
+
+[11] J. A. Pérez-Escobar, O. Kornienko, P. Latuske, L. Kohler, and K. Allen, “Visual landmarks sharpen grid cell metric and confer context specificity to neurons of the medial entorhinal cortex,” *eLife*, vol. 5, Art. no. e16937, 2016, doi: [10.7554/eLife.16937](https://elifesciences.org/articles/16937).
+
+(spatial-ref-21)=
+
+[12] T. Liu, Z. Jin, D. Song, and H. An, “A Neuromorphic Robot as a Digital Twin for Rodent Spatial Representation in Dynamic Environment Navigation,” *IEEE J. Emerg. Sel. Topics Circuits Syst.*, 2026, doi: [10.1109/JETCAS.2026.3733540](https://ieeexplore.ieee.org/document/11690552/).
+
+(spatial-ref-9)=
+
+[13] Y. Burak and I. R. Fiete, “Accurate path integration in continuous attractor network models of grid cells,” *PLoS Comput. Biol.*, vol. 5, no. 2, Art. no. e1000291, 2009, doi: [10.1371/journal.pcbi.1000291](https://dx.plos.org/10.1371/journal.pcbi.1000291).
+
+(spatial-ref-10)=
+
+[14] J. S. Taube, R. U. Muller, and J. B. Ranck Jr., “Head-direction cells recorded from the postsubiculum in freely moving rats. I. Description and quantitative analysis,” *J. Neurosci.*, vol. 10, no. 2, pp. 420–435, 1990, doi: [10.1523/JNEUROSCI.10-02-00420.1990](https://pubmed.ncbi.nlm.nih.gov/2303851/).
+
+(spatial-ref-11)=
+
+[15] P. Preston-Ferrer, S. Coletta, M. Frey, and A. Burgalossi, “Anatomical organization of presubicular head-direction circuits,” *eLife*, vol. 5, Art. no. e14592, 2016, doi: [10.7554/eLife.14592](https://elifesciences.org/articles/14592).
+
+(spatial-ref-12)=
+
+[16] T. Solstad, C. N. Boccara, E. Kropff, M.-B. Moser, and E. I. Moser, “Representation of geometric borders in the entorhinal cortex,” *Science*, vol. 322, no. 5909, pp. 1865–1868, 2008, doi: [10.1126/science.1166466](https://www.science.org/doi/10.1126/science.1166466).
+
+(spatial-ref-13)=
+
+[17] C. Lever, S. Burton, A. Jeewajee, J. O'Keefe, and N. Burgess, “Boundary vector cells in the subiculum of the hippocampal formation,” *J. Neurosci.*, vol. 29, no. 31, pp. 9771–9777, 2009, doi: [10.1523/JNEUROSCI.1319-09.2009](https://www.jneurosci.org/lookup/doi/10.1523/JNEUROSCI.1319-09.2009).
+
+(spatial-ref-14)=
+
+[18] E. Kropff, J. E. Carmichael, M.-B. Moser, and E. I. Moser, “Speed cells in the medial entorhinal cortex,” *Nature*, vol. 523, pp. 419–424, 2015, doi: [10.1038/nature14622](https://www.nature.com/articles/nature14622).
+
+(spatial-ref-15)=
+
+[19] D. Spalla, A. Treves, and C. N. Boccara, “Angular and linear speed cells in the parahippocampal circuits,” *Nat. Commun.*, vol. 13, Art. no. 1907, 2022, doi: [10.1038/s41467-022-29583-z](https://www.nature.com/articles/s41467-022-29583-z).
+
+(spatial-ref-16)=
+
+[20] C. J. MacDonald, K. Q. Lepage, U. T. Eden, and H. Eichenbaum, “Hippocampal ‘time cells’ bridge the gap in memory for discontiguous events,” *Neuron*, vol. 71, no. 4, pp. 737–749, 2011, doi: [10.1016/j.neuron.2011.07.012](https://linkinghub.elsevier.com/retrieve/pii/S089662731100609X).
+
+(spatial-ref-17)=
+
+[21] E. Pastalkova, V. Itskov, A. Amarasingham, and G. Buzsáki, “Internally generated cell assembly sequences in the rat hippocampus,” *Science*, vol. 321, no. 5894, pp. 1322–1327, 2008, doi: [10.1126/science.1159775](https://www.science.org/doi/10.1126/science.1159775).
+
+(spatial-ref-18)=
+
+[22] S. Abramson, B. J. Kraus, J. A. White, M. E. Hasselmo, D. Derdikman, and G. Morris, “Flexible coding of time or distance in hippocampal cells,” *eLife*, vol. 12, Art. no. e83930, 2023, doi: [10.7554/eLife.83930](https://elifesciences.org/articles/83930).

@@ -1,12 +1,9 @@
-"""Reproduce Chapter 2's original RC diagram, worked plots, and LIF notebook.
+"""Reproduce Chapter 2's original RC diagram and worked plots.
 
 Run from any directory: python tools/build_lif_examples.py
-The notebook embeds all simulation code; Colab needs no repository imports.
+Lab 1 uses its checked-in notebook source.
 """
 from pathlib import Path
-import textwrap
-import inspect
-import nbformat
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -232,97 +229,7 @@ print(f'Default first spike: {coarse[0]:.2f} ms; analytical: {crossing:.5f} ms')
 print(f'Default interval rate: {1000 / np.diff(coarse).mean():.2f} Hz; analytical: {analytical_rate(200):.2f} Hz')
 '''
 
-def markdown(text):
-    return nbformat.v4.new_markdown_cell(inspect.cleandoc(text))
-
-def code(text):
-    return nbformat.v4.new_code_cell(textwrap.dedent(text).strip())
-
-def build_notebook_and_plots():
-    nb = nbformat.v4.new_notebook(cells=[
-        markdown(r'''# Laboratory 1 — Leaky Integrate-and-Fire Neuron
-
-        Four worked examples accompany Chapter 2: current/rate, RC charging,
-        temporal integration, and multisource integration. **Run all cells once.
-        Then edit one parameter cell and rerun its example.** Code is self-contained
-        and uses NumPy and Matplotlib (available in Colab). All values are teaching
-        assumptions, not fitted biological measurements.
-
-        [Run in Google Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/lif_neuron.ipynb)
-
-        Units: pA, mV, pF, nS, ms. Stored voltage resets at spike detection;
-        short vertical markers indicate separate spike events, not ionic waveforms.
-        The dotted curves in integration plots show the passive RC prediction
-        with threshold and reset disabled.'''),
-        markdown(r'''## 1. Model and plotting helpers
-
-        A current array specifies one value per interval. The returned voltage
-        includes the initial state, so it is one sample longer. The exponential
-        step is exact for a constant current within an interval; threshold detection
-        is at interval endpoints. Refractory duration rounds upward to a full step.
-        Use smaller steps to check timing convergence.'''), code(MODEL),
-        markdown(r'''## 2. Example 1 — Change one neuron parameter
-
-        Predict first, then run. At the defaults, $R_m=100$ MΩ, $\tau_m=20$ ms,
-        first crossing is 27.73 ms, and the long-run rate is about 33.64 Hz.
-        Try current 100/200/300 pA; capacitance 100/200/400 pF; leak 5/10/20 nS;
-        threshold −55/−50/−45 mV; refractory 0/2/5 ms.
-        Change one value at a time. Capacitance changes timing without changing
-        the passive steady voltage; changing leak changes both.'''),
-        code(PARAMETERS), code(EXAMPLE1),
-        markdown(r'''## 3. Example 2 — Charge the membrane capacitor
-
-        The 100 pA step has a passive equilibrium of −55 mV at 10 nS leak.
-        Different capacitances approach the **same** equilibrium at different rates.
-        At one time constant after onset, the voltage completes about 63.2% of its
-        final shift. No threshold/reset is applied in this RC-only example.
-        Edit the capacitance list and the pulse amplitude or width.'''), code(RC_EXAMPLE),
-        markdown(r'''## 4. Example 3 — Temporal integration
-
-        The same input source sends two 600 pA, 4 ms pulses. At 6 ms onset
-        separation (2 ms quiet gap), their residual voltages combine and trigger
-        one event; at 40 ms separation, neither pulse triggers an event.
-        Pulse charge is unchanged. Only arrival timing differs.
-        Try separation 6/12/20/40 ms, then change capacitance.
-        If pulses overlap, their currents add: that is a different stimulus.'''), code(TEMPORAL),
-        markdown(r'''## 5. Example 4 — Multiple sources: point-neuron spatial summation
-
-        A and B are distinct presynaptic input channels, each 250 pA for 8 ms.
-        One channel alone is subthreshold; their synchronous sum triggers one
-        event. Adding −150 pA during the pulse prevents that event at defaults.
-        Change B's weight or delay and observe coincidence sensitivity.
-
-        This is **multisource summation into one isopotential compartment**.
-        It does not model synaptic positions, dendritic distance, or cable filtering.
-        Negative current is a current-based inhibitory approximation; it does not
-        implement conductance-dependent shunting or an inhibitory reversal potential.
-        The weights are fixed inputs to this experiment, not learned synaptic weights.'''),
-        code(SPATIAL), markdown(r'''## 6. Reference checks
-
-        These checks always use the documented baseline values, independently
-        of your edits. They test numerical behavior, not biological validity.'''), code(CHECKS),
-        markdown(r'''## Explain what changed
-
-        For each example, record the parameter value and unit, a prediction,
-        the voltage/input plot, spike count or first-spike time, and an explanation
-        in terms of charge, leak, time constant, and threshold. These are guided
-        worked examples; the chapter exercises ask you to transfer the ideas.
-
-        ## References
-
-        [1] Wulfram Gerstner, Werner M. Kistler, Richard Naud, and Liam Paninski,
-        *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*.
-        Cambridge, U.K.: Cambridge University Press, 2014, secs. 1.3–1.4.
-        [RC circuit and integration](https://neuronaldynamics.epfl.ch/online/Ch1.S3.html);
-        [limitations](https://neuronaldynamics.epfl.ch/online/Ch1.S4.html).
-        Circuit and plots in this textbook are original teaching illustrations.''')
-    ])
-    nb.metadata.kernelspec = {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}
-    nb.metadata.language_info = {'name': 'python'}
-    nb.metadata.myst = {'downloads': [
-        {'file': 'lif_neuron.ipynb', 'title': 'Download this notebook'},
-        {'url': 'https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/lif_neuron.ipynb', 'title': 'Run in Google Colab'}]}
-    nbformat.write(nb, ROOT / 'notebooks/lif_neuron.ipynb')
+def build_example_plots():
     scope = {}
     original_show = plt.show
     plt.show = lambda: None
@@ -400,6 +307,6 @@ def build_circuit():
     plt.close(fig)
 
 if __name__ == '__main__':
-    build_notebook_and_plots()
+    build_example_plots()
     build_circuit()
-    print('Generated the self-contained LIF notebook, four plots, and original RC schematic.')
+    print('Generated four LIF plots and the original RC schematic.')

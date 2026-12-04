@@ -32,6 +32,8 @@ jobs:
         run: python tools/fetch_spatial_figures.py
       - name: Execute Place Cell notebook
         run: python tests/execute_notebook.py
+      - name: Verify student-editable laboratory experiments
+        run: python tests/check_editable_labs.py
       - name: Build Jupyter Book
         env:
           BASE_URL: /${{ github.event.repository.name }}
@@ -40,6 +42,7 @@ jobs:
           jupyter book build --html --strict
           python tools/publish_spatial_redirects.py
           python tools/build_exercise_center.py --post-build
+          python tools/publish_session_navigation.py
       - name: Check generated pages and links
         run: |
           python tests/check_build.py
@@ -50,6 +53,7 @@ jobs:
         run: |
           node tests/test_border_cell_maze.cjs
           node tests/test_border_cell_guided.cjs
+          node tests/test_border_cells_lidar.cjs
       - name: Test Chapter 6 RF shape classifier
         run: node tests/test_visual_ensemble.cjs
       - name: Test interactive questions in Chromium

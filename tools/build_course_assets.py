@@ -1,4 +1,4 @@
-"""Reproduce original course-aligned examples and four self-contained notebooks."""
+"""Reproduce original course-aligned notebooks and figures."""
 from pathlib import Path
 import inspect
 import runpy
@@ -153,16 +153,20 @@ print('Association checks passed: paired/unpaired/frozen controls and learning-d
 print('Final paired weight:', histories['paired'][-1])
 '''
 
-SENSORS = r'''
+RED_FEATURE = r'''
 def red_feature(rgb):
     rgb = np.asarray(rgb, dtype=float)
     if rgb.ndim < 1 or rgb.shape[-1] != 3 or not np.isfinite(rgb).all() or np.any((rgb < 0) | (rgb > 1)):
         raise ValueError('RGB values must be normalized into [0,1].')
     return np.clip(rgb[...,0] - .5*(rgb[...,1]+rgb[...,2]), 0, 1).mean()
+'''
 
+CAUSAL_RMS = r'''
 def causal_rms(signal, window):
     return np.sqrt(np.convolve(np.asarray(signal)**2, np.ones(window)/window, mode='valid'))
+'''
 
+LIDAR_SECTORS = r'''
 def sector_encode(ranges, angles, range_min=.05, range_max=5., sectors=36):
     ranges, angles = np.asarray(ranges), np.asarray(angles)
     good = np.isfinite(ranges) & np.isfinite(angles) & (ranges >= range_min) & (ranges <= range_max)
@@ -178,7 +182,7 @@ def sector_encode(ranges, angles, range_min=.05, range_max=5., sectors=36):
     return distance, rates, valid
 '''
 
-SENSOR_PLOTS = [r'''
+VISION_DEMO = r'''
 patches = {'Red': [.9,.1,.1], 'White': [.8,.8,.8], 'Blue': [.1,.1,.9], 'Dim red': [.45,.05,.05]}
 features = [red_feature(np.tile(rgb, (12,12,1))) for rgb in patches.values()]
 counts = [len(simulate_lif(np.full(5000, 50+250*x))[2]) for x in features]
@@ -188,7 +192,9 @@ ax[1].bar(list(patches), counts, color='#24628a'); ax[1].set(ylabel='LIF spikes 
 plt.show()
 assert features[0] > features[3] > features[1] == features[2] == 0
 assert counts[0] > 0 and counts[1] == counts[2] == 0
-''', r'''
+'''
+
+VIBRATION_DEMO = r'''
 rng = np.random.default_rng(2026)
 time = np.arange(600) / 200
 active = (time >= .8) & (time < 1.6)
@@ -204,7 +210,9 @@ ax[1].set(xlabel='Time (s)',ylabel='Trailing RMS (m/s²)',title='B. Causal 100 m
 plt.show()
 assert np.median(rms[(tr>1)&(tr<1.4)]) > .6
 assert np.median(rms[tr<.6]) < .05
-''', r'''
+'''
+
+LIDAR_DEMO = r'''
 angles = np.linspace(-np.pi,np.pi,360,endpoint=False)
 ranges = np.full(360,3.0); ranges[np.abs(angles)<np.deg2rad(15)] = .8
 ranges[100:110] = np.nan  # an entire sector is missing, not free space
@@ -217,8 +225,8 @@ plt.show()
 assert len(distance)==36 and (~valid).any()
 assert rates[valid & (distance<1)].min() > rates[valid & (distance>2)].max()
 assert np.all(rates[~valid]==0)
-print('Sensor checks passed: RGB mapping, causal RMS, 36-sector mask and monotone range encoding.')
-''']
+print('LiDAR checks passed: 36-sector mask and monotone range encoding.')
+'''
 
 NENGO = r'''
 import numpy as np
@@ -259,16 +267,18 @@ else:
 def md(text): return nbformat.v4.new_markdown_cell(inspect.cleandoc(text))
 def code(text): return nbformat.v4.new_code_cell(inspect.cleandoc(text))
 
-def notebook(name,title,intro,sources,figures,reference):
+def notebook(name,title,intro,sources,figures,closing):
     cells=[md('# '+title+'\n\n'+intro+'\n\nRun all cells, then change one parameter at a time. Figures are synthetic teaching outputs.\n\n[Run in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/'+name+'.ipynb)')]
     for heading,source in sources:
         cells.extend([md(heading),code(source)])
-    cells.append(md(reference))
+    cells.append(md(closing))
     nb=nbformat.v4.new_notebook(cells=cells)
     nb.metadata.kernelspec={'display_name':'Python 3','language':'python','name':'python3'}
     nb.metadata.language_info={'name':'python'}
     nb.metadata.myst={'downloads':[{'file':name+'.ipynb','title':'Download this notebook'}]}
     nbformat.write(nb,ROOT/'notebooks'/f'{name}.ipynb')
+    if figures is None:
+        return
     scope={}
     original=plt.show;plt.show=lambda:None
     try:
@@ -280,26 +290,54 @@ def notebook(name,title,intro,sources,figures,reference):
                 plt.close('all')
     finally: plt.show=original
 
+
+def write_sensor_labs():
+    # Lab 4 is maintained in its notebook with the interactive speed bump experiment.
+    imports = 'import numpy as np\nimport matplotlib.pyplot as plt\n'
+    notebook(
+        'visual_perception', 'Lab 2 — Visual Perception',
+        'Turn a red-excess feature from synthetic RGB patches into a current, then use the Lab 1 LIF model to compare spike counts. Read the [visual encoding model](../chapters/06-visual-perception.md#vision-pipeline).',
+        [('## 1. LIF model', LIF),
+         ('## 2. Define the visual feature', RED_FEATURE),
+         ('## 3. Compare feature values and spikes', VISION_DEMO)],
+        None,
+        '## Try a new color patch\n\nAdd a test cell that evaluates `red_feature` on a normalized RGB patch of your choice. Use the same current mapping to calculate its spike count. Compare dark red and bright red at the same color balance. For a separate experiment on shape, open the [3D visual ensemble in Chapter 5](../chapters/06-visual-perception.md#id-6-10-5-interactive-experiment-3d-receptive-fields-and-shape-ensembles).',
+    )
+    notebook(
+        'lidar_encoding', 'Lab 3 — LiDAR Encoding',
+        'Group a synthetic planar scan into 36 sectors. Compare the nearest valid range, the prescribed firing rate, and the validity mask. See [Chapter 7’s neural encoder](../chapters/08-lidar-encoding.md#id-8-9-worked-neural-encoder-36-angular-sectors).',
+        [('## 1. Define the sector encoder', imports + LIDAR_SECTORS),
+         ('## 2. Encode a scan with a missing sector', LIDAR_DEMO)],
+        None,
+        '## Compare a new scan\n\nMake a copy of `ranges` and move the frontal obstacle farther away. Run `sector_encode` again and compare the rate and validity mask with the baseline. Then use the [interactive LiDAR maze in Chapter 7](../chapters/08-lidar-encoding.md#lidar-interactive-border-maze) to compare robot-relative scan responses with a world-fixed boundary response.',
+    )
+
+
 if __name__=='__main__':
     plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False})
-    notebook('hodgkin_huxley','Laboratory 4 — Hodgkin–Huxley Mechanisms',
+    notebook('hodgkin_huxley','Hodgkin–Huxley Mechanisms',
       'Companion to Chapter 2. Uses mV, ms, current density µA/cm², conductance density mS/cm², and capacitance density µF/cm². Classical squid-axon kinetics are used without temperature scaling (6.3 °C). No threshold/reset generates the voltage waveform.',
       [('## 1. Model and numerical convention',HH),('## 2. Change the applied current and channel conductances',HH_PLOT),('## 3. Sodium ablation and numerical checks',HH_CONTROL)],
       iter(['hh-course-dynamics.png','hh-course-ablation.png']),
-      '## References\n\n[1] Alan L. Hodgkin and Andrew F. Huxley, “A quantitative description of membrane current and its application to conduction and excitation in nerve,” *The Journal of Physiology*, vol. 117, no. 4, pp. 500–544, 1952, doi: [10.1113/jphysiol.1952.sp004764](https://doi.org/10.1113/jphysiol.1952.sp004764).\n\n[2] Brian 2 developers, “Hodgkin–Huxley equations (1952).” [Reference implementation](https://brian2.readthedocs.io/en/stable/examples/compartmental.hodgkin_huxley_1952.html).\n\n**Model scope.** This notebook shifts the voltage origin by −65 mV, uses one compartment, initializes gates at equilibrium, and uses RK4; it is not a reproduction of the Brian cable experiment.')
-    notebook('conditioning','Laboratory 5 — From Paired Cues to a Motor Response',
-      'Companion to Chapters 4 and 10. CS = a visual cue; US = a vibration cue. A bounded trial-based coactivity rule changes the CS connection. A separate physical-unit LIF neuron reads out the learned drive. Ideal motor distance is an explicit controller assumption; this is not a Gazebo or hardware run.',
+      '## References\n\n[1] A. L. Hodgkin and A. F. Huxley, “A quantitative description of membrane current and its application to conduction and excitation in nerve,” *J. Physiol.*, vol. 117, no. 4, pp. 500–544, 1952, doi: [10.1113/jphysiol.1952.sp004764](https://pubmed.ncbi.nlm.nih.gov/12991237/).\n\n[2] Brian 2 developers, “Hodgkin–Huxley equations (1952),” *Brian 2 Documentation*. [Online]. Available: [Reference implementation](https://brian2.readthedocs.io/en/stable/examples/compartmental.hodgkin_huxley_1952.html).\n\n**Model scope.** This notebook shifts the voltage origin by −65 mV, uses one compartment, initializes gates at equilibrium, and uses RK4; it is not a reproduction of the Brian cable experiment.')
+    notebook('conditioning','Associative Learning Companion — Paired Cues and LIF Readout',
+      'Continue [Lab 5](hebbian_learning.ipynb) with this companion to Chapters 3 and 9. CS = a visual cue; US = a vibration cue. A bounded trial-based coactivity rule changes the CS connection. A separate physical-unit LIF neuron reads out the learned drive. Ideal motor distance is an explicit controller assumption for this synthetic experiment.',
       [('## 1. LIF readout (pA, mV, pF, nS, ms)',LIF),('## 2. Bounded coactivity learning and frozen probes',CONDITION),('## 3. Paired, unpaired, and frozen-learning controls',COND_PLOT),('## 4. Separate voltage, event, and motor panels',COND_RESPONSE)],
       iter(['conditioning-course-learning.png','conditioning-course-response.png']),
-      '## References\n\n[1] Donald O. Hebb, *The Organization of Behavior: A Neuropsychological Theory*. New York, NY, USA: Wiley, 1949. [Catalog](https://wellcomecollection.org/works/g4sfzum4).\n\n[2] Noah Zins, Yan Zhang, and Hongyu An, “Implementation of Associative Memory Learning in Mobile Robots Using Neuromorphic Computing,” in *Neuromorphic Computing*, 2023, doi: [10.5772/intechopen.110364](https://www.intechopen.com/chapters/86265).\n\n**Model scope.** The teaching model here differs from that publication in sensory processing, learning rule, neuron count, and deployment platform. It illustrates controls and does not reproduce the published experiment.')
-    notebook('sensory_encoding','Laboratory 6 — RGB, Vibration, and LiDAR Encoding',
-      'Companion to Chapters 5–8. All input data are generated here. No camera, IMU, LiDAR, ROS, or Gazebo is required. The examples test numerical mappings, not real-world detector accuracy.',
-      [('## 1. Physical-unit LIF helper',LIF),('## 2. Feature definitions and validity masks',SENSORS)]+list(zip(['## 3. Synthetic color patches','## 4. Causal vibration detection','## 5. Thirty-six LiDAR sectors'],SENSOR_PLOTS)),
+      '## References\n\n[1] D. O. Hebb, *The Organization of Behavior: A Neuropsychological Theory*. New York, NY, USA: Wiley, 1949. [Online]. Available: [Catalog](https://wellcomecollection.org/works/g4sfzum4).\n\n[2] N. Zins, Y. Zhang, and H. An, “Implementation of Associative Memory Learning in Mobile Robots Using Neuromorphic Computing,” in *Neuromorphic Computing*, 2023, doi: [10.5772/intechopen.110364](https://www.intechopen.com/chapters/86265).\n\n**Model scope.** The teaching model here differs from that publication in sensory processing, learning rule, neuron count, and deployment platform. It illustrates controls and does not reproduce the published experiment.')
+    notebook('sensory_encoding','Integrated Sensory Encoding — RGB, Vibration, and LiDAR',
+      'Companion to Chapters 5–7. For focused experiments, start with [Lab 2](visual_perception.ipynb), [Lab 3](lidar_encoding.ipynb), and [Lab 4](vibration_encoding.ipynb). All input data in this integrated demonstration are synthetic.',
+      [('## 1. Physical-unit LIF helper',LIF),
+       ('## 2. Feature definitions and validity masks','\n'.join((RED_FEATURE, CAUSAL_RMS, LIDAR_SECTORS))),
+       ('## 3. Synthetic color patches', VISION_DEMO),
+       ('## 4. Causal vibration detection', VIBRATION_DEMO),
+       ('## 5. Thirty-six LiDAR sectors', LIDAR_DEMO)],
       iter(['sensor-course-vision.png','sensor-course-imu.png','sensor-course-lidar.png']),
-      '## References\n\n[1] Peter Corke, *Robotics, Vision and Control: Fundamental Algorithms in Python*, 3rd ed. Cham, Switzerland: Springer, 2023, doi: [10.1007/978-3-031-06469-2](https://doi.org/10.1007/978-3-031-06469-2).\n\n[2] ROS 2 contributors, “LaserScan message.” [Message contract](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg).\n\n**Model scope.** All feature functions and numerical examples in this notebook are original teaching choices.')
-    notebook('nengo_single_neuron','Laboratory 7 — One LIF Neuron in Nengo',
-      'Companion to Chapter 9. Use the repository environment (Nengo 4.0.0 and NumPy 1.26.4). In Colab, run `%pip install numpy==1.26.4 nengo==4.0.0 contourpy==1.3.3` before imports and restart the runtime if NumPy was already imported. Nengo current and voltage here are normalized values, not pA or mV.',
+      '## References\n\n[1] P. Corke, *Robotics, Vision and Control: Fundamental Algorithms in Python*, 3rd ed. Cham, Switzerland: Springer, 2023, doi: [10.1007/978-3-031-06469-2](https://link.springer.com/book/10.1007/978-3-031-06469-2).\n\n[2] ROS 2 contributors, “LaserScan message,” *sensor_msgs*, ROS 2 Jazzy. [Online]. Available: [Message contract](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg).\n\n**Model scope.** All feature functions and numerical examples in this notebook are original teaching choices.')
+    notebook('nengo_single_neuron','One LIF Neuron in Nengo',
+      'Companion to Chapter 8. Use the repository environment (Nengo 4.0.0 and NumPy 1.26.4). In Colab, run `%pip install numpy==1.26.4 nengo==4.0.0 contourpy==1.3.3` before imports and restart the runtime if NumPy was already imported. Nengo current and voltage here are normalized values, not pA or mV.',
       [('## One neuron, a direct current connection, and two separate output plots',NENGO)],
       iter(['nengo-course-neuron.png']),
-      '## References\n\n[1] Nengo developers, “Frontend API,” ver. 4.0.0. [LIF, Ensemble, Connection, and Probe](https://www.nengo.ai/nengo/v4.0.0/frontend-api.html).\n\n**Model scope.** This is a single-neuron API check, not a learned robot or a Nengo Oja implementation.')
-    print('Generated four course notebooks and eight original figures.')
+      '## References\n\n[1] Nengo developers, “Frontend API,” ver. 4.0.0. [Online]. Available: [LIF, Ensemble, Connection, and Probe](https://www.nengo.ai/nengo/v4.0.0/frontend-api.html).\n\n**Model scope.** This is a single-neuron API check, not a learned robot or a Nengo Oja implementation.')
+    write_sensor_labs()
+    print('Generated six course notebooks and eight original figures.')

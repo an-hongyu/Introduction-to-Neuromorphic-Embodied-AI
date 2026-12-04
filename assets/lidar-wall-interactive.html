@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-beam LiDAR wall experiment</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #182f45;
+    --muted: #4c6378;
+    --line: #d5e1ec;
+    --blue: #185f9d;
+    --beam: #a44b0b;
+    font: 16px/1.45 system-ui, sans-serif;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; }
+  main { max-width: 820px; margin: auto; padding: 16px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; clip-path: inset(50%); white-space: nowrap; }
+  h2 { margin: 0; font-size: 1rem; line-height: 1.3; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--ink); font-family: system-ui, sans-serif; }
+  .track { background: #f6f9fc; border: 1px solid var(--line); border-radius: 10px; }
+  .track text { font-size: 19px; }
+  .track .beam-label { fill: var(--beam); font-weight: 700; }
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 12px 0; }
+  .position label { display: block; font-weight: 650; }
+  .position output { float: right; color: var(--blue); font-variant-numeric: tabular-nums; }
+  input[type=range] { display: block; width: 100%; margin: 4px 0 0; min-height: 30px; accent-color: var(--blue); }
+  .buttons { display: flex; gap: 8px; }
+  button {
+    min-height: 44px; padding: 8px 12px; border: 1px solid #a7bfd5; border-radius: 7px;
+    font: inherit; font-size: .92rem; font-weight: 650; white-space: nowrap; color: var(--ink);
+    background: #fff; cursor: pointer;
+  }
+  button.primary { border-color: var(--blue); background: var(--blue); color: white; }
+  button:hover { box-shadow: 0 0 0 2px #bbd4ea; }
+  :focus-visible { outline: 3px solid #a44b0b; outline-offset: 3px; }
+  .calculation { display: grid; grid-template-columns: .85fr 1fr 1.55fr; gap: 10px 16px; padding: 10px 12px; background: #edf5fb; border-radius: 8px; }
+  .calculation p { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .calculation strong { color: var(--blue); font-size: 1.15rem; white-space: nowrap; }
+  .calculation .timing { color: var(--muted); font-size: .87rem; }
+  .plots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 15px; align-items: start; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { font-weight: 650; }
+  figcaption span { display: block; color: var(--muted); font-size: .87rem; font-weight: 500; }
+  .plot text { font-size: 15px; fill: var(--muted); }
+  .spike-train { margin-top: 6px; }
+  .spike-train figcaption span { display: inline; margin-left: 8px; }
+  .spike-train .plot { max-height: 82px; }
+  .spike-train text { font-size: 21px; }
+  @media (max-width: 510px) {
+    main { padding: 12px; }
+    .controls { grid-template-columns: 1fr; gap: 6px; }
+    .buttons button { flex: 1; }
+    .calculation, .plots { grid-template-columns: 1fr; gap: 10px; }
+    .plot { max-height: 149px; }
+    .spike-train text { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">One-beam LiDAR wall experiment with a LIF neuron</h1>
+  <svg class="track" viewBox="0 0 660 136" role="img" aria-labelledby="track-title">
+    <title id="track-title">Robot and one forward LiDAR ray facing a wall at 4 meters</title>
+    <defs>
+      <pattern id="wall-hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+        <rect width="7" height="7" fill="#d5e1ec"/>
+        <path d="M-1 1 L1 -1 M0 7 L7 0 M6 8 L8 6" stroke="#829ab0" stroke-width="1.3"/>
+      </pattern>
+    </defs>
+    <rect x="24" y="39" width="612" height="60" rx="11" fill="#eaf1f7" stroke="#b8c9d8"/>
+    <path d="M24 91H636" stroke="#9ab0c3" stroke-width="2"/>
+    <text x="39" y="28">Forward LiDAR ray</text>
+    <text x="614" y="28" text-anchor="end">Wall at 4 m</text>
+    <line id="beam" x1="60" x2="588" y1="67" y2="67" stroke="#a44b0b" stroke-width="3" stroke-dasharray="7 4"/>
+    <rect x="588" y="40" width="27" height="59" fill="url(#wall-hatch)" />
+    <line x1="588" x2="588" y1="40" y2="99" stroke="#435c73" stroke-width="2"/>
+    <circle cx="588" cy="67" r="3.7" fill="#a44b0b"/>
+    <text id="beam-label" class="beam-label" x="324" y="60" text-anchor="middle">d = 4.00 m</text>
+    <g id="robot" transform="translate(60 0)">
+      <rect x="-29" y="70" width="30" height="13" rx="4" fill="#185f9d" stroke="#153c5e"/>
+      <rect x="-18" y="62" width="18" height="9" rx="3" fill="#a7c8e4" stroke="#153c5e"/>
+      <circle cx="-22" cy="86" r="4.9" fill="#223a50"/>
+      <circle cx="-5" cy="86" r="4.9" fill="#223a50"/>
+      <circle cx="0" cy="67" r="3.4" fill="#185f9d" stroke="#fff"/>
+    </g>
+    <path d="M60 99v7 M192 99v7 M324 99v7 M456 99v7 M588 99v7" stroke="#526d84" stroke-width="1.5"/>
+    <g text-anchor="middle">
+      <text x="60" y="127">0 m</text><text x="192" y="127">1 m</text><text x="324" y="127">2 m</text>
+      <text x="456" y="127">3 m</text><text x="588" y="127">4 m</text>
+    </g>
+  </svg>
+  <div class="controls">
+    <div class="position">
+      <label for="robot-position">Robot position <output id="position-value" for="robot-position">0.00 m</output></label>
+      <input id="robot-position" type="range" min="0" max="3" step="0.001" value="0" aria-valuetext="0.00 meters">
+    </div>
+    <div class="buttons">
+      <button class="primary" id="play" type="button">Play approach</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </div>
+  <p id="motion-status" role="status" class="sr-only"></p>
+  <div class="calculation">
+    <section>
+      <h2>Wall distance</h2>
+      <p id="distance-math">4.00 − 0.00 = 4.00 m</p>
+    </section>
+    <section>
+      <h2>Injected current</h2>
+      <p><strong id="current-value">154.81 pA</strong></p>
+    </section>
+    <section>
+      <h2>LIF firing rate</h2>
+      <p><strong id="rate-value">14.00 Hz</strong></p>
+      <p class="timing" id="period-math">69.43 ms charge + 2 ms refractory</p>
+    </section>
+  </div>
+  <div class="plots">
+    <figure>
+      <figcaption>Firing rate (Hz) by distance <span>Steady rate with the distance held fixed</span></figcaption>
+      <svg class="plot" viewBox="0 0 330 149" role="img" aria-label="Firing rate decreases as wall distance increases">
+        <path d="M51 17H307 M51 65H307 M136.33 17V113 M221.67 17V113 M307 17V113" fill="none" stroke="#dce7ef"/>
+        <path d="M51 17V113H307" fill="none" stroke="#6c859b"/>
+        <g text-anchor="end">
+          <text x="42" y="22">50</text><text x="42" y="70">25</text><text x="42" y="118">0</text>
+        </g>
+        <g text-anchor="middle">
+          <text x="51" y="133">1</text><text x="136.33" y="133">2</text>
+          <text x="221.67" y="133">3</text><text x="307" y="133">4 m</text>
+        </g>
+        <line id="rate-curve" x1="51" x2="307" stroke="#185f9d" stroke-width="2.6"/>
+        <circle id="operating-point" r="5.8" fill="#a44b0b" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </figure>
+    <figure>
+      <figcaption>Membrane voltage (mV) <span>Charging and reset at the selected distance</span></figcaption>
+      <svg class="plot" viewBox="0 0 330 149" role="img" aria-label="LIF membrane charging toward the threshold, then resetting at each spike">
+        <path d="M51 28H307" fill="none" stroke="#a44b0b" stroke-dasharray="5 3"/>
+        <path d="M51 103H307 M179 18V118" fill="none" stroke="#dce7ef"/>
+        <path d="M51 18V118H307" fill="none" stroke="#6c859b"/>
+        <g text-anchor="end">
+          <text x="42" y="33">−50</text><text x="42" y="108">−65</text>
+        </g>
+        <g text-anchor="middle">
+          <text x="51" y="139">0</text><text x="179" y="139">125</text><text x="300" y="139">250 ms</text>
+        </g>
+        <path id="voltage-trace" fill="none" stroke="#185f9d" stroke-width="2.3" stroke-linejoin="round"/>
+      </svg>
+    </figure>
+  </div>
+  <figure class="spike-train">
+    <figcaption>LIF spike train <span id="spike-count">14 events in 1 second</span></figcaption>
+    <svg id="raster" class="plot" viewBox="0 0 660 74" role="img" aria-label="14 threshold crossings over one second">
+      <path d="M32 48H628 M32 48v5 M330 48v5 M628 48v5" fill="none" stroke="#6c859b"/>
+      <g id="spikes" stroke="#185f9d" stroke-width="2.1"/>
+      <g text-anchor="middle">
+        <text x="32" y="72">0 s</text><text x="330" y="72">0.5 s</text><text x="628" y="72">1 s</text>
+      </g>
+    </svg>
+  </figure>
+</main>
+<script src="border-cell-model.js"></script>
+<script>
+  const model = BorderCellModel;
+  const wallPositionM = 4;
+  const sensorMaxM = 5;
+  const speedMPerSecond = 0.5;
+  const voltageWindowS = 0.25;
+  const slider = document.getElementById("robot-position");
+  const play = document.getElementById("play");
+  const rateCurve = document.getElementById("rate-curve");
+  const spikeMarks = document.getElementById("spikes");
+  const motionStatus = document.getElementById("motion-status");
+  const endPositionM = Number(slider.max);
+  let frameId = null;
+  let startTimeMs = null;
+  let startPositionM = 0;
+
+  function neuronAtDistance(distanceM) {
+    const targetHz = 5 + 45 * (1 - distanceM / sensorMaxM);
+    const targetChargeS = 1 / targetHz - model.REFRACTORY;
+    const chargingFraction = -Math.expm1(-targetChargeS / model.TAU);
+    const infinityV = model.RESET + (model.THRESHOLD - model.RESET) / chargingFraction;
+    const currentA = model.G_LEAK * (infinityV - model.EL);
+
+    // Solve the forward LIF model from the calibrated current.
+    const rateHz = model.lifRate(currentA);
+    const periodS = 1 / rateHz;
+    const chargeS = periodS - model.REFRACTORY;
+    return {currentA, infinityV, rateHz, periodS, chargeS};
+  }
+
+  function rateY(rateHz) {
+    return 113 - 96 * rateHz / 50;
+  }
+
+  function voltagePoint(timeS, voltageV) {
+    const x = 51 + 256 * timeS / voltageWindowS;
+    const y = 18 + 100 * (-0.048 - voltageV) / 0.020;
+    return x.toFixed(2) + " " + y.toFixed(2);
+  }
+
+  function drawVoltage(infinityV, spikeTimes) {
+    const points = [voltagePoint(0, model.RESET)];
+    let chargeStartS = 0;
+
+    function addChargingSegment(endS) {
+      const durationS = endS - chargeStartS;
+      const segments = Math.ceil(durationS / 0.003);
+      for (let i = 1; i <= segments; i++) {
+        const elapsedS = durationS * i / segments;
+        const voltageV = model.RESET - (infinityV - model.RESET) * Math.expm1(-elapsedS / model.TAU);
+        points.push(voltagePoint(chargeStartS + elapsedS, voltageV));
+      }
+    }
+
+    for (const spikeS of spikeTimes) {
+      if (spikeS > voltageWindowS) break;
+      addChargingSegment(spikeS);
+      points.push(voltagePoint(spikeS, model.RESET));
+      chargeStartS = Math.min(spikeS + model.REFRACTORY, voltageWindowS);
+      points.push(voltagePoint(chargeStartS, model.RESET));
+    }
+    addChargingSegment(voltageWindowS);
+    document.getElementById("voltage-trace").setAttribute("d", "M" + points.join(" L"));
+  }
+
+  function drawSpikes(times) {
+    const events = document.createDocumentFragment();
+    for (const timeS of times) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      const timeX = 32 + 596 * timeS;
+      line.setAttribute("x1", timeX);
+      line.setAttribute("x2", timeX);
+      line.setAttribute("y1", 10);
+      line.setAttribute("y2", 43);
+      events.append(line);
+    }
+    spikeMarks.replaceChildren(events);
+    document.getElementById("spike-count").textContent = times.length + " events in the first second";
+    document.getElementById("raster").setAttribute("aria-label", times.length + " threshold crossings in the first second");
+  }
+
+  function render() {
+    const positionM = slider.valueAsNumber;
+    const distanceM = wallPositionM - positionM;
+    const neuron = neuronAtDistance(distanceM);
+    const position = positionM.toFixed(2);
+    const distance = distanceM.toFixed(2);
+    const sensorX = 60 + 132 * positionM;
+
+    document.getElementById("position-value").textContent = position + " m";
+    slider.setAttribute("aria-valuetext", position + " meters");
+    document.getElementById("robot").setAttribute("transform", "translate(" + sensorX + " 0)");
+    document.getElementById("beam").setAttribute("x1", sensorX);
+    const beamLabel = document.getElementById("beam-label");
+    beamLabel.setAttribute("x", (sensorX + 588) / 2);
+    beamLabel.textContent = "d = " + distance + " m";
+
+    document.getElementById("distance-math").textContent = wallPositionM.toFixed(2) + " − " + position + " = " + distance + " m";
+    document.getElementById("current-value").textContent = (neuron.currentA * 1e12).toFixed(2) + " pA";
+    document.getElementById("rate-value").textContent = neuron.rateHz.toFixed(2) + " Hz";
+    document.getElementById("period-math").textContent = (neuron.chargeS * 1000).toFixed(2)
+      + " + " + (model.REFRACTORY * 1000).toFixed(2) + " = " + (neuron.periodS * 1000).toFixed(2) + " ms per cycle";
+
+    const point = document.getElementById("operating-point");
+    point.setAttribute("cx", 51 + 256 * (distanceM - 1) / 3);
+    point.setAttribute("cy", rateY(neuron.rateHz));
+
+    // The first spike charges from reset. Each later spike also follows a refractory pause.
+    const spikeTimes = [];
+    for (let t = neuron.chargeS; t <= 1 + 1e-12; t += neuron.periodS) spikeTimes.push(t);
+    drawVoltage(neuron.infinityV, spikeTimes);
+    drawSpikes(spikeTimes);
+  }
+
+  function stopPlayback(message) {
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    play.textContent = slider.valueAsNumber >= endPositionM ? "Replay approach" : "Play approach";
+    motionStatus.textContent = message;
+  }
+
+  function advanceFrame(nowMs) {
+    if (startTimeMs === null) startTimeMs = nowMs;
+    const positionM = Math.min(endPositionM, startPositionM + speedMPerSecond * (nowMs - startTimeMs) / 1000);
+    slider.valueAsNumber = positionM;
+    render();
+    if (positionM >= endPositionM) {
+      stopPlayback("The robot stopped one meter from the wall.");
+    } else {
+      frameId = requestAnimationFrame(advanceFrame);
+    }
+  }
+
+  slider.addEventListener("input", () => {
+    stopPlayback("");
+    render();
+  });
+  play.addEventListener("click", () => {
+    if (frameId !== null) {
+      stopPlayback("Approach paused.");
+      return;
+    }
+    if (slider.valueAsNumber >= endPositionM) slider.value = slider.min;
+    startPositionM = slider.valueAsNumber;
+    startTimeMs = null;
+    play.textContent = "Pause";
+    motionStatus.textContent = "Approaching the wall.";
+    frameId = requestAnimationFrame(advanceFrame);
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    slider.value = slider.min;
+    stopPlayback("Robot reset to the start.");
+    render();
+  });
+
+  rateCurve.setAttribute("y1", rateY(neuronAtDistance(1).rateHz));
+  rateCurve.setAttribute("y2", rateY(neuronAtDistance(wallPositionM).rateHz));
+  render();
+</script>
+</body>
+</html>

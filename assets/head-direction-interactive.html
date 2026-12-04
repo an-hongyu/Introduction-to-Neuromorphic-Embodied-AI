@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head-direction ring attractor in a round maze</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #18334a;
+    --muted: #456176;
+    --line: #cedde8;
+    --blue: #185f9d;
+    --teal: #13746b;
+    --amber: #9b4e16;
+    --cue: #743ea6;
+    color: var(--ink);
+    font: 16px/1.45 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: white; }
+  main { max-width: 910px; margin: auto; padding: 12px; }
+  figure, p { margin: 0; }
+  h2 { margin: 0 0 6px; font-size: 1.06rem; }
+  .panels { display: grid; gap: 14px; }
+  .panel { min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+  .map, .circuit { display: block; width: 100%; height: auto; margin-inline: auto; }
+  .map { max-width: 390px; background: #f6fafd; border: 1px solid var(--line); border-radius: 7px; }
+  svg text { font: 600 12px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+  .circuit { max-width: 380px; }
+  .circuit text { font-size: 14px; fill: var(--ink); }
+  .circuit .ahv-label { fill: var(--blue); text-anchor: start; }
+  .circuit .landmark-label { fill: #137054; text-anchor: end; }
+  .circuit .hd-label { fill: var(--cue); text-anchor: end; }
+  .circuit .left-label { fill: var(--teal); }
+  .circuit .right-label { fill: var(--amber); }
+  .circuit .input-wire { opacity: .52; }
+  .circuit .input-node { fill: #35434e; }
+  .circuit [data-active="true"] .input-wire { opacity: 1; stroke-width: 2.1; }
+  .circuit [data-active="true"] .input-node { fill: currentColor; }
+  .robot-data, .ring-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+  .readout { background: #eff5fa; padding: 5px 7px; font-size: .84rem; border-radius: 5px; }
+  output { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout output { display: block; font-size: 1.04rem; }
+  .estimate output { color: var(--teal); }
+  label, legend { font-weight: 650; }
+  .control, fieldset, .note, .position, .status { font-size: .88rem; }
+  .position, .note, .status { color: var(--muted); }
+  .status { min-height: 1.5em; margin-top: 6px; }
+  .position { margin-bottom: 6px; }
+  input[type="range"] { display: block; width: 100%; min-height: 27px; margin: 0 0 6px; accent-color: var(--blue); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
+  .buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  button { min-height: 42px; border: 1px solid #abc1d4; border-radius: 6px; padding: 6px; color: var(--ink); background: white; font: 650 .85rem/1.2 system-ui, sans-serif; cursor: pointer; }
+  button:hover { background: #edf5fb; }
+  #play { background: var(--blue); color: white; border-color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  fieldset { margin: 0 0 6px; padding: 3px 8px 5px; border: 1px solid var(--line); border-radius: 6px; }
+  .model-controls { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .sensors { display: grid; gap: 2px; margin: 8px 0 0; }
+  .spike-panel { margin-top: 14px; }
+  .spike-panel figure { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 6px; }
+  .raster-labels { display: grid; grid-template-rows: repeat(3, 1fr); align-items: center; font-size: .83rem; font-weight: 650; }
+  .ccw { color: var(--teal); }
+  .cw { color: var(--amber); }
+  #raster { display: block; width: 100%; height: 138px; border: 1px solid var(--line); border-radius: 4px; }
+  .raster-time { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; }
+  @media (min-width: 600px) {
+    .panels { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  }
+  @media (min-width: 750px) {
+    .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main aria-label="Three-ring head-direction model">
+  <div class="panels">
+    <section class="panel" aria-labelledby="maze-heading">
+      <h2 id="maze-heading">Round maze</h2>
+      <svg class="map" viewBox="0 0 300 296" role="img" aria-labelledby="maze-title">
+        <title id="maze-title">Top view of the circular maze. The robot's blue nose shows its true yaw, and the dashed teal arrow shows the network estimate.</title>
+        <defs>
+          <marker id="arrow-est" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#13746b"/>
+          </marker>
+        </defs>
+        <circle id="outer-wall" cx="150" cy="150" r="116" fill="#edf5fb" stroke="#597991" stroke-width="2.3"/>
+        <path d="M34 150H266M150 34V266" stroke="#c9dbe9"/>
+        <text x="150" y="22">N · 90°</text>
+        <text x="282" y="134">E · 0°</text>
+        <text x="18" y="145">W</text><text x="18" y="159">180°</text>
+        <text x="150" y="286">S · −90°</text>
+        <path id="cue-ray" stroke="#743ea6" stroke-width="1.5" stroke-dasharray="4 4" visibility="hidden"/>
+        <g id="landmark" opacity=".35">
+          <path d="M269 142l8 8-8 8-8-8Z" fill="#743ea6"/>
+          <title>Mapped visual landmark, observed by an ideal panoramic bearing sensor when enabled.</title>
+        </g>
+        <polyline id="trail" fill="none" stroke="#7eabc5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="robot">
+          <rect x="-8" y="-8" width="13" height="3" rx="1.4" fill="#243d54"/>
+          <rect x="-8" y="5" width="13" height="3" rx="1.4" fill="#243d54"/>
+          <path d="M-9 -5H5L11 0L5 5H-9Z" fill="#267aaf" stroke="#163f60" stroke-width="1.1"/>
+          <path d="M11 0H27M22 -4l5 4-5 4" fill="none" stroke="#185f9d" stroke-width="2"/>
+        </g>
+        <g id="estimated-arrow"><path d="M12 0H43" fill="none" stroke="#13746b" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arrow-est)"/></g>
+      </svg>
+      <div class="robot-data">
+        <div class="readout">True yaw <output id="pose-yaw">0.0°</output></div>
+        <div class="readout estimate">Decoded yaw <output id="decoded-yaw">0.0°</output></div>
+      </div>
+      <p class="position" id="position"></p>
+      <label class="control" for="yaw-control">Turn in place to <output id="target-yaw" for="yaw-control">0°</output></label>
+      <input id="yaw-control" type="range" min="-180" max="180" step="1" value="0">
+      <div class="buttons">
+        <button type="button" id="left">Turn left 90°</button>
+        <button type="button" id="right">Turn right 90°</button>
+        <button type="button" id="forward">Forward 0.25 m</button>
+        <button type="button" id="reverse">Backward 0.25 m</button>
+        <button type="button" id="play">Explore maze</button>
+        <button type="button" id="reset">Reset trial</button>
+      </div>
+      <p class="status" id="motion-status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">Three-ring network</h2>
+      <fieldset>
+        <legend>Network display</legend>
+        <div class="model-controls">
+          <label><input type="radio" name="model" value="rate" checked> Firing rates</label>
+          <label><input type="radio" name="model" value="lif"> LIF spikes</label>
+        </div>
+      </fieldset>
+      <div class="ring-data">
+        <div class="readout">Gyroscope <output id="gyro-rate">0.0°/s</output></div>
+        <div class="readout">Heading error <output id="heading-error">0.0°</output></div>
+      </div>
+      <svg id="population" class="circuit" viewBox="0 0 380 344" role="img" aria-labelledby="ring-title ring-description">
+        <title id="ring-title">Three concentric rings of individual neurons</title>
+        <desc id="ring-description">Filled outer dots are head-direction cells. The two close rows of hollow dots are left and right rotation cells. The two vestibular input cells drive their respective rotation rings. The landmark input and neighboring recurrent connections drive the outer ring. Arrows show example connections.</desc>
+        <defs>
+          <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#185f9d"/>
+          </marker>
+          <marker id="arrow-hd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#485761"/>
+          </marker>
+          <marker id="arrow-ccw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#13746b"/>
+          </marker>
+          <marker id="arrow-cw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#9b4e16"/>
+          </marker>
+          <marker id="arrow-cue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#137054"/>
+          </marker>
+          <marker id="arrow-hd-label" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1L8 4L0 7Z" fill="#743ea6"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke-width="1.35" stroke-linecap="round">
+          <g stroke="#485761" marker-end="url(#arrow-hd)">
+            <path d="M165 95C156 66 139 70 133 101"/>
+            <path d="M173 95C180 67 200 71 205 101"/>
+            <path d="M149 97Q151 83 166 95"/>
+            <path d="M189 97Q187 83 172 95"/>
+            <path d="M268 172L251 178"/>
+            <path d="M267 175L238 184"/>
+          </g>
+          <path d="M173 290C230 291 270 254 277 214" stroke="#13746b" marker-end="url(#arrow-ccw)" opacity=".7"/>
+          <path d="M165 279C117 294 68 257 61 214" stroke="#9b4e16" marker-end="url(#arrow-cw)" opacity=".7"/>
+        </g>
+        <g id="ahv-right" color="#9b4e16" data-active="false">
+          <path class="input-wire" d="M56 55C45 102 65 145 99 192" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-cw)"/>
+          <circle class="input-node" cx="57" cy="51" r="4.7"/>
+        </g>
+        <g id="ahv-left" color="#13746b" data-active="false">
+          <path class="input-wire" d="M42 80C35 129 55 172 84 204" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-ccw)"/>
+          <circle class="input-node" cx="43" cy="76" r="4.7"/>
+        </g>
+        <g id="cue-input" color="#137054" data-active="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arrow-cue)">
+            <path class="input-wire" d="M273 57C270 80 269 108 255 134"/>
+            <path class="input-wire" d="M280 56C289 86 281 115 266 149"/>
+          </g>
+          <circle class="input-node" cx="276" cy="52" r="4.7"/>
+        </g>
+        <g id="hd-cells" data-radius="109"></g>
+        <g id="ccw-cells" data-radius="82"></g>
+        <g id="cw-cells" data-radius="69"></g>
+        <g fill="none" stroke-width="1.3" stroke-linecap="round">
+          <path d="M82 45L63 50" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path d="M69 71L49 75" stroke="#185f9d" marker-end="url(#arrow-blue)"/>
+          <path d="M314 39L282 50" stroke="#137054" marker-end="url(#arrow-cue)"/>
+          <path d="M111 183L97 180" stroke="#13746b" marker-end="url(#arrow-ccw)"/>
+          <path d="M111 223L110 238" stroke="#9b4e16" marker-end="url(#arrow-cw)"/>
+          <path d="M261 316L244 296" stroke="#743ea6" marker-end="url(#arrow-hd-label)"/>
+        </g>
+        <text class="ahv-label" x="15" y="22">Vestibular AHV cells</text>
+        <text class="ahv-label" x="89" y="49">Right</text>
+        <text class="ahv-label" x="76" y="75">Left</text>
+        <text class="landmark-label" x="371" y="35">Landmark cell</text>
+        <text class="left-label" x="169" y="187">Left rotation cells</text>
+        <text class="right-label" x="169" y="226">Right rotation cells</text>
+        <text class="hd-label" x="372" y="328">Head direction cells</text>
+      </svg>
+      <p class="note">Larger, colored nodes show higher activity. Positive gyro drives left rotation (CCW), and negative gyro drives right rotation (CW).</p>
+      <div class="sensors">
+        <label class="control"><input id="cue-enabled" type="checkbox"> Visual landmark</label>
+        <label class="control" for="gyro-bias">Gyro bias <output id="bias-value" for="gyro-bias">0°/s</output></label>
+        <input id="gyro-bias" type="range" min="-12" max="12" step="1" value="0">
+      </div>
+    </section>
+  </div>
+  <section class="panel spike-panel" id="spike-panel" aria-labelledby="spike-title" hidden>
+    <h2 id="spike-title">LIF spike raster</h2>
+    <figure>
+      <div class="raster-labels" aria-hidden="true"><span>HD</span><span class="ccw">CCW</span><span class="cw">CW</span></div>
+      <canvas id="raster" role="img" aria-label="Spike raster for the head-direction, counterclockwise and clockwise populations over the last 1.5 seconds"></canvas>
+      <div class="raster-time" aria-hidden="true"><span>−1.5 s</span><span>Now</span></div>
+    </figure>
+    <p class="note">One LIF cell per heading is plotted. Within a group, rows run from 0° at the top to 350° at the bottom.</p>
+  </section>
+</main>
+<script src="border-cell-model.js"></script>
+<script src="head-direction-model.js"></script>
+<script>
+  const {R: outerRadius, wrap} = BorderCellModel;
+  const {dt, headings, createRing} = HeadDirectionModel;
+  const deg = Math.PI / 180;
+  const robotRadius = 0.20;
+  const startingY = -1.15;
+  const stepDistance = 0.25;
+  const pixelsPerMeter = 58;
+  const landmarkX = 119 / pixelsPerMeter;
+  const byId = id => document.getElementById(id);
+  const main = document.querySelector("main");
+  const slider = byId("yaw-control");
+  const play = byId("play");
+  const status = byId("motion-status");
+  const cueSwitch = byId("cue-enabled");
+  const bias = byId("gyro-bias");
+  const spikePanel = byId("spike-panel");
+  const raster = byId("raster");
+  const ink = ["#185f9d", "#13746b", "#9b4e16"];
+  const dots = ["hd", "ccw", "cw"].map((group, index) => {
+    const layer = byId(group + "-cells");
+    const radius = Number(layer.dataset.radius);
+    return headings.map((angle, i) => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      node.setAttribute("class", group + "-cell");
+      node.setAttribute("cx", 169 + radius * Math.cos(angle));
+      node.setAttribute("cy", 208 - radius * Math.sin(angle));
+      node.setAttribute("fill", index === 0 ? "#69747e" : "white");
+      node.setAttribute("data-preferred", i * 10);
+      layer.append(node);
+      return node;
+    });
+  });
+
+  const network = {rate: createRing("rate"), lif: createRing("lif")};
+  const trail = [];
+  const spikes = [];
+  let mode = "rate";
+  let motion = null;
+  let pose;
+  let pausedExploration = null;
+  let lastGyro = 0;
+
+  function signedFixed(value, precision) {
+    return Number(value.toFixed(precision)).toFixed(precision).replace("-", "−");
+  }
+
+  function angleLabel(angle, precision = 1) {
+    return signedFixed(angle / deg, precision) + "°";
+  }
+
+  function showAngle(id, angle, suffix = "") {
+    byId(id).textContent = angleLabel(angle) + suffix;
+    byId(id).dataset.degrees = angle / deg;
+  }
+
+  function cueHeading() {
+    // The mapped marker and known robot position give its world bearing.
+    // Rotate its sightline into the body frame to simulate a panoramic sensor.
+    const dx = landmarkX - pose.x;
+    const dy = -pose.y;
+    const cx = Math.cos(pose.yaw);
+    const sy = Math.sin(pose.yaw);
+    const bodyBearing = Math.atan2(-sy * dx + cx * dy, cx * dx + sy * dy);
+    return wrap(Math.atan2(dy, dx) - bodyBearing);
+  }
+
+  function updateRobot() {
+    if (!motion) return 0;
+    if (motion.type === "turn") {
+      const change = Math.sign(motion.remaining) * Math.min(Math.abs(motion.remaining), motion.speed * dt);
+      pose.yaw = wrap(pose.yaw + change);
+      motion.remaining -= change;
+      if (Math.abs(motion.remaining) <= 1e-10) completeMotion();
+      return change / dt;
+    }
+    const distance = Math.min(motion.remaining, motion.speed * dt);
+    pose.x += distance * motion.dx;
+    pose.y += distance * motion.dy;
+    motion.remaining -= distance;
+    if (motion.remaining <= 1e-10) completeMotion();
+    return 0;
+  }
+
+  function completeMotion() {
+    const onComplete = motion.onComplete;
+    motion = null;
+    onComplete();
+  }
+
+  function recordSpike(time, group, heading, copy) {
+    if (copy === 0) spikes.push({time, group, heading});
+  }
+
+  function tick() {
+    const turnSpeed = updateRobot();
+    lastGyro = turnSpeed + bias.valueAsNumber * deg;
+    const cue = cueSwitch.checked ? cueHeading() : null;
+    network.rate.step(lastGyro, cue);
+    network.lif.step(lastGyro, cue, recordSpike);
+  }
+
+  function drawRaster() {
+    const history = 1.5;
+    const latestTime = network.lif.time;
+    const firstActive = spikes.findIndex(spike => spike.time >= latestTime - history);
+    if (firstActive < 0) spikes.length = 0;
+    else if (firstActive > 0) spikes.splice(0, firstActive);
+    if (spikePanel.hidden) return;
+
+    const width = Math.max(1, raster.clientWidth);
+    const height = Math.max(1, raster.clientHeight);
+    const pixelRatio = window.devicePixelRatio;
+    const pixelWidth = Math.round(width * pixelRatio);
+    const pixelHeight = Math.round(height * pixelRatio);
+    if (raster.width !== pixelWidth || raster.height !== pixelHeight) {
+      raster.width = pixelWidth;
+      raster.height = pixelHeight;
+    }
+    const ctx = raster.getContext("2d");
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const groupHeight = height / 3;
+    ctx.fillStyle = "#edf5fb";
+    ctx.fillRect(0, groupHeight, width, groupHeight);
+    const counts = [0, 0, 0];
+    for (const {time, group, heading} of spikes) {
+      const x = width * (1 - (latestTime - time) / history);
+      const y = groupHeight * (group + (heading + 0.5) / headings.length);
+      ctx.fillStyle = ink[group];
+      ctx.fillRect(x, y, 1.5, 2.1);
+      counts[group]++;
+    }
+    raster.dataset.spikeCounts = counts.join(",");
+  }
+
+  function draw() {
+    const decoded = network[mode].decode();
+    const x = 150 + pixelsPerMeter * pose.x;
+    const y = 150 - pixelsPerMeter * pose.y;
+    const last = trail.at(-1);
+    if (!last || Math.hypot(x - last[0], y - last[1]) >= 2) {
+      trail.push([x, y]);
+      if (trail.length > 250) trail.shift();
+      byId("trail").setAttribute("points", trail.map(point => point.join(",")).join(" "));
+    }
+    byId("robot").setAttribute("transform", `translate(${x} ${y}) rotate(${-pose.yaw / deg})`);
+    byId("estimated-arrow").setAttribute("transform", `translate(${x} ${y}) rotate(${-decoded / deg})`);
+    byId("cue-ray").setAttribute("d", `M${x} ${y}L269 150`);
+    byId("cue-ray").setAttribute("visibility", cueSwitch.checked ? "visible" : "hidden");
+    byId("landmark").setAttribute("opacity", cueSwitch.checked ? "1" : ".35");
+    byId("cue-input").dataset.active = String(cueSwitch.checked);
+    byId("ahv-left").dataset.active = String(lastGyro > 0);
+    byId("ahv-right").dataset.active = String(lastGyro < 0);
+    if (motion?.type !== "turn") slider.value = Math.round(pose.yaw / deg);
+    byId("target-yaw").textContent = angleLabel(slider.valueAsNumber * deg, 0);
+    byId("position").textContent = `x ${signedFixed(pose.x, 2)} m, y ${signedFixed(pose.y, 2)} m`;
+    byId("bias-value").textContent = angleLabel(bias.valueAsNumber * deg, 0) + "/s";
+    showAngle("pose-yaw", pose.yaw);
+    showAngle("decoded-yaw", decoded);
+    showAngle("gyro-rate", lastGyro, "/s");
+    showAngle("heading-error", wrap(decoded - pose.yaw));
+    for (const [group, cells] of dots.entries()) {
+      const rates = network[mode].rates[group];
+      for (const [i, cell] of cells.entries()) {
+        const activity = Math.min(1, rates[i] / 35);
+        if (group === 0) {
+          cell.setAttribute("r", 3.2 + 1.55 * activity);
+          cell.setAttribute("fill", activity > .1 ? ink[group] : "#69747e");
+        } else {
+          cell.setAttribute("r", 2.25 + .8 * activity);
+          cell.setAttribute("stroke", activity > .1 ? ink[group] : "#73808a");
+          cell.setAttribute("stroke-width", .95 + .9 * activity);
+        }
+        cell.dataset.rate = rates[i].toFixed(3);
+      }
+    }
+    drawRaster();
+  }
+
+  function resetTrial() {
+    motion = null;
+    pose = {x: 0, y: startingY, yaw: 0};
+    lastGyro = 0;
+    trail.length = 0;
+    spikes.length = 0;
+    network.rate.reset();
+    network.lif.reset();
+    clearExploration();
+    status.textContent = "";
+    draw();
+  }
+
+  function clearExploration() {
+    pausedExploration = null;
+    play.textContent = "Explore maze";
+  }
+
+  function startTurn(delta, speed, onComplete, autonomous = false) {
+    motion = {type: "turn", remaining: delta, speed, onComplete, autonomous};
+    slider.value = Math.round(wrap(pose.yaw + delta) / deg);
+  }
+
+  function requestTurn(delta) {
+    clearExploration();
+    if (Math.abs(delta) <= 1e-10) {
+      motion = null;
+      status.textContent = "";
+      return;
+    }
+    startTurn(delta, 30 * deg, () => { status.textContent = "Turn complete."; });
+    status.textContent = delta > 0 ? "Turning counterclockwise." : "Turning clockwise.";
+  }
+
+  function wallClearance(x, y, dx, dy) {
+    const along = x * dx + y * dy;
+    const radiusSquared = x ** 2 + y ** 2;
+    const outerLimit = outerRadius - robotRadius;
+    const discriminant = along ** 2 + outerLimit ** 2 - radiusSquared;
+    return Math.max(0, -along + Math.sqrt(Math.max(0, discriminant)));
+  }
+
+  function startTranslation(dx, dy, distance, speed, onComplete, autonomous = false) {
+    motion = {type: "translation", dx, dy, remaining: distance, speed, onComplete, autonomous};
+  }
+
+  function moveStep(direction) {
+    clearExploration();
+    const dx = direction * Math.cos(pose.yaw);
+    const dy = direction * Math.sin(pose.yaw);
+    const distance = Math.min(stepDistance, wallClearance(pose.x, pose.y, dx, dy));
+    startTranslation(dx, dy, distance, 1, () => {
+      status.textContent = distance < stepDistance - 1e-6 ? "Wall reached." : "Step complete.";
+    });
+    status.textContent = direction > 0 ? "Driving forward." : "Reversing.";
+  }
+
+  function planExplorationLeg({x, y, yaw}, random = Math.random) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const heading = wrap(yaw + (2 * random() - 1) * 105 * deg);
+      const distance = 0.36 + 0.50 * random();
+      if (wallClearance(x, y, Math.cos(heading), Math.sin(heading)) >= distance + 0.06) {
+        return {heading, distance};
+      }
+    }
+    // A short move toward the center gives the robot room to turn.
+    return {heading: Math.atan2(-y, -x), distance: 0.45};
+  }
+
+  function startExplorationLeg() {
+    const {heading, distance} = planExplorationLeg(pose);
+    const turnSpeed = (40 + 12 * Math.random()) * deg;
+    const travelSpeed = 0.45 + 0.17 * Math.random();
+    startTurn(wrap(heading - pose.yaw), turnSpeed, () => {
+      const dx = Math.cos(pose.yaw);
+      const dy = Math.sin(pose.yaw);
+      const clearance = wallClearance(pose.x, pose.y, dx, dy);
+      startTranslation(dx, dy, Math.min(distance, clearance), travelSpeed, startExplorationLeg, true);
+    }, true);
+  }
+
+  document.querySelectorAll('input[name="model"]').forEach(input => input.addEventListener("change", () => {
+    mode = input.value;
+    spikePanel.hidden = mode !== "lif";
+    draw();
+  }));
+  byId("forward").addEventListener("click", () => moveStep(1));
+  byId("reverse").addEventListener("click", () => moveStep(-1));
+  byId("left").addEventListener("click", () => requestTurn(Math.PI / 2));
+  byId("right").addEventListener("click", () => requestTurn(-Math.PI / 2));
+  slider.addEventListener("input", () => requestTurn(wrap(slider.valueAsNumber * deg - pose.yaw)));
+  byId("reset").addEventListener("click", () => {
+    bias.value = 0;
+    cueSwitch.checked = false;
+    resetTrial();
+  });
+  play.addEventListener("click", () => {
+    if (motion?.autonomous) {
+      pausedExploration = motion;
+      motion = null;
+      play.textContent = "Resume exploration";
+      status.textContent = "Exploration paused.";
+      return;
+    }
+    if (pausedExploration) {
+      motion = pausedExploration;
+      pausedExploration = null;
+      if (motion.type === "turn") slider.value = Math.round(wrap(pose.yaw + motion.remaining) / deg);
+    } else {
+      startExplorationLeg();
+    }
+    status.textContent = "Exploring the maze.";
+    play.textContent = "Pause exploration";
+  });
+
+  resetTrial();
+  let previous = performance.now();
+  let available = 0;
+  function frame(now) {
+    available += Math.min(.05, (now - previous) / 1000);
+    previous = now;
+    while (available >= dt) {
+      tick();
+      available -= dt;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  new ResizeObserver(() => {
+    const iframe = window.frameElement;
+    if (iframe?.closest(".head-direction-playground")) {
+      iframe.parentElement.style.height = Math.ceil(main.getBoundingClientRect().height + 2) + "px";
+    }
+  }).observe(main);
+</script>
+</body>
+</html>

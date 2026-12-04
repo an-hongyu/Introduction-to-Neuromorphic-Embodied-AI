@@ -40,11 +40,30 @@ h2#references ~ h3 ~ p {
   text-indent: 0;
 }
 
-/* Scoped player sizing for the Chapter 8 lecture videos. */
+/* Scoped player sizing for the Chapter 7 lecture videos. */
 .lidar-video-player > div {width:100% !important;padding-bottom:0 !important;height:550px}
 .lidar-video-player iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
 @media(max-width:767px){.lidar-video-player > div{height:440px}}
 @media(max-width:480px){.lidar-video-player > div{height:360px}}
+
+.lidar-wall-playground {container-type:inline-size}
+.lidar-wall-playground > div {width:100% !important;padding-bottom:0 !important;height:730px}
+.lidar-wall-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+@container (max-width:512px){.lidar-wall-playground > div{height:985px}}
+
+.vibration-bumps-playground > div {width:100% !important;padding-bottom:0 !important;height:990px}
+.vibration-bumps-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+
+.fear-conditioning-playground > div {width:100% !important;padding-bottom:0 !important;height:1030px}
+.fear-conditioning-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+
+.head-direction-playground > div {width:100% !important;padding-bottom:0 !important;height:1030px}
+.head-direction-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+
+/* Lab 9 sizes itself to its content; these are initial-load fallbacks. */
+.border-cells-playground > div {width:100% !important;padding-bottom:0 !important;height:1450px}
+.border-cells-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
+@media(max-width:650px){.border-cells-playground > div{height:1950px}}
 
 /* The theme's translated zero-width heading permalink can exceed a narrow viewport. */
 @media(max-width:480px){
@@ -66,8 +85,37 @@ h2#references ~ h3 ~ p {
 @media(max-width:780px){.border-guided-playground > div{height:3050px}}
 @media(max-width:480px){.border-guided-playground > div{height:3350px}}
 
-/* Chapter 6 visual ensemble laboratory: prevent clipped iframe rendering. */
+/* Chapter 5 visual ensemble laboratory: prevent clipped iframe rendering. */
 .visual-ensemble-playground > div {width:100% !important;padding-bottom:0 !important;height:1200px}
 .visual-ensemble-playground iframe {width:100% !important;height:100% !important;border:1px solid #d9e4eb !important;border-radius:10px;background:#fff}
 @media(max-width:690px){.visual-ensemble-playground > div{height:1700px}}
 @media(max-width:420px){.visual-ensemble-playground > div{height:2500px}}
+
+/* Chapter 10's public access panel resizes this wrapper after the protected
+   chapter reports its height. The fallback keeps sign-in controls visible. */
+.private-lif-chapter > div {
+  width: 100% !important;
+  padding-bottom: 0 !important;
+  height: 900px;
+}
+.private-lif-chapter iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 1px solid #dbe4e9 !important;
+  border-radius: 10px;
+  background: white;
+}
+
+/* Public introductory Stage 1 research lab: tall enough to display the simulation and table. */
+.research-stage1-playground > div {width:100% !important;padding-bottom:0 !important;height:1000px}
+.research-stage1-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#fff}
+@media(max-width:680px){.research-stage1-playground > div{height:1270px}}
+
+
+
+/* Research Chapter 2 is now a Chapter 10-style in-book private reader. The
+   iframe wrapper receives height updates from its protected Vercel child. */
+.research-chapter2-private-access > div{width:100% !important;padding-bottom:0 !important;height:1090px}
+.research-chapter2-private-access iframe{width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#fff}
+@media(max-width:600px){.research-chapter2-private-access > div{height:1350px}}
+@media(max-width:420px){.research-chapter2-private-access > div{height:1500px}}

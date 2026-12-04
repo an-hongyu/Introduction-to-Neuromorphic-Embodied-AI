@@ -12,6 +12,11 @@ project:
   github: https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI
   static_files:
   - assets/lidar-lecture-media.html
+  - assets/lidar-wall-interactive.html
+  - assets/vibration-bumps-interactive.html
+  - assets/fear-conditioning-interactive.html
+  - assets/head-direction-interactive.html
+  - assets/head-direction-model.js
   - assets/lif-interactive.html
   - assets/grid-place-interactive.html
   - assets/visual-ensemble-model.js
@@ -19,12 +24,21 @@ project:
   - assets/border-cell-model.js
   - assets/border-cell-maze.html
   - assets/border-cell-guided.html
+  - assets/border-cells-interactive.html
+  - assets/border-cells-lidar-model.js
+  - assets/private-chapter-access.html
+  - assets/research-chapter-2-stage1.html
+  - assets/research-chapter-2-access.html
+  - assets/book-session-nav.js
   toc:
   - file: index.md
+  - file: chapters/preface.md
   - title: Foundations
     children:
     - file: chapters/01-neuroscience-background.md
     - file: chapters/03-computational-neuron-models.md
+      children:
+      - file: notebooks/hodgkin_huxley.ipynb
     - file: chapters/04-hebbian-learning.md
     - file: chapters/02-spatial-cells.md
   - title: Encoding, Sensing, and Embodied Learning
@@ -33,24 +47,34 @@ project:
     - file: chapters/07-inertial-sensing.md
     - file: chapters/08-lidar-encoding.md
     - file: chapters/09-nengo-ros-gazebo.md
+      children:
+      - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
   - title: Computational Laboratories
     children:
-    - file: chapters/computational-neuron-models-lab.md
     - file: notebooks/lif_neuron.ipynb
-    - file: chapters/04-place-cells.md
-    - file: notebooks/place_cells.ipynb
+    - file: notebooks/visual_perception.ipynb
+    - file: notebooks/lidar_encoding.ipynb
+    - file: notebooks/vibration_encoding.ipynb
     - file: notebooks/hebbian_learning.ipynb
-    - file: notebooks/hodgkin_huxley.ipynb
-    - file: notebooks/conditioning.ipynb
-    - file: notebooks/sensory_encoding.ipynb
-    - file: notebooks/nengo_single_neuron.ipynb
+    - file: notebooks/place_cells.ipynb
     - file: notebooks/grid_to_place.ipynb
+    - file: notebooks/head_direction_cells.ipynb
+    - file: notebooks/border_cells.ipynb
+    - file: notebooks/speed_cells.ipynb
   - title: Context and Roadmap
     children:
     - file: chapters/course-reading-map.md
     - file: chapters/01-introduction.md
     - file: chapters/roadmap.md
+  - title: Research
+    children:
+    - file: chapters/research.md
+    - file: chapters/11-lif-probability-multiplication.md
+    - file: chapters/12-private-research-chapter-2.md
+      children:
+      - file: chapters/research-chapter-2-stage1.md
+    - file: chapters/13-private-research-chapter-3.md
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

@@ -19,6 +19,8 @@ How can a robot form a spatial representation, remember where it has been, and l
 
 Each computational chapter links **biological evidence**, **explicit assumptions**, **mathematical models**, **executable Python**, and **experiments**. No biological claim should be inferred solely from the behavior of a simulation.
 
+**Before you begin:** [Read the Preface — Toward Robots That Learn from Experience](chapters/preface.md) for the author's three-year teaching perspective, the motivation for reliable on-device learning, and guidance on using the book.
+
 :::{card} Start here
 Begin with [Chapter 1: Neurons and Synapses](chapters/01-neuroscience-background.md), then study [Chapter 2: Computational Models of Neurons](chapters/03-computational-neuron-models.md), [Chapter 3: Hebbian Learning and Synaptic Plasticity](chapters/04-hebbian-learning.md), and [Chapter 4: Spatial Cells and Their Models](chapters/02-spatial-cells.md).
 :::
@@ -40,11 +42,11 @@ The [course-to-book reading map](chapters/course-reading-map.md) connects lectur
 
 | Chapter | What you build or evaluate |
 |---|---|
-| [6. Visual Perception](chapters/06-visual-perception.md) | RGB cue features and LIF responses |
-| [7. Inertial Sensing](chapters/07-inertial-sensing.md) | A causal vibration detector with units and timing |
-| [8. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
-| [9. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One executable Nengo neuron and a staged simulator integration guide |
-| [10. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
+| [5. Visual Perception](chapters/06-visual-perception.md) | RGB cue features and LIF responses |
+| [6. Inertial Sensing](chapters/07-inertial-sensing.md) | A causal vibration detector with units and timing |
+| [7. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
+| [8. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One executable Nengo neuron and a staged simulator integration guide |
+| [9. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
 
 ## Explore models within Chapter 4
 
@@ -52,17 +54,16 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 
 ## Computational laboratories
 
-- [Computational Models of Neurons: laboratory guide](chapters/computational-neuron-models-lab.md): begin with model choice, units, simulation steps, and validation.
-- [Laboratory 1: LIF Neuron](notebooks/lif_neuron.ipynb): membrane integration, threshold, reset, and analytical checks.
-- [Laboratory 2: Place Cells](notebooks/place_cells.ipynb): trajectory, stochastic spikes, and occupancy-normalized maps. See the [Place Cell laboratory guide](chapters/04-place-cells.md).
-- [Laboratory 3: Hebbian Learning](notebooks/hebbian_learning.ipynb): paired-pattern association, ambiguous cues, and an illustrative STDP window.
-
-- [Laboratory 4: Hodgkin–Huxley](notebooks/hodgkin_huxley.ipynb): gates, ionic currents, sodium ablation, and numerical checks.
-- [Laboratory 5: Conditioning](notebooks/conditioning.ipynb): paired/unpaired/frozen schedules and separate LIF recall.
-- [Laboratory 6: Sensory Encoding](notebooks/sensory_encoding.ipynb): synthetic RGB, vibration, and 36-channel LiDAR.
-- [Laboratory 7: One Neuron in Nengo](notebooks/nengo_single_neuron.ipynb): normalized-current API example and analytical firing-rate check.
-
-- [Laboratory 8: Grid Cells to Place-Like Fields](notebooks/grid_to_place.ipynb): grid geometry, periodic ambiguity, and explicit weighted threshold mapping.
+- [Lab 1 · Leaky Integrate-and-Fire Neuron](notebooks/lif_neuron.ipynb) explores membrane integration, threshold, and reset.
+- [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
+- [Lab 3 · LiDAR Encoding](notebooks/lidar_encoding.ipynb) maps scan ranges to 36 sensory channels with validity masks.
+- [Lab 4 · Vibration Encoding](notebooks/vibration_encoding.ipynb) detects vibration using a trailing RMS window.
+- [Lab 5 · Fear Conditioning with a Mobile Robot](notebooks/hebbian_learning.ipynb) pairs light and vibration, then tests whether light alone triggers the robot to reverse.
+- [Lab 6 · Spatial Cell Models — Place Cells](notebooks/place_cells.ipynb) estimates a firing field from simulated trajectories and spikes.
+- [Lab 7 · Spatial Cell Models — Grid-to-Place Mapping](notebooks/grid_to_place.ipynb) explores grid geometry and a weighted place-like readout.
+- [Lab 8 · Spatial Cell Models — Head-Direction Cells](notebooks/head_direction_cells.ipynb) recovers preferred yaw under uneven heading exposure.
+- [Lab 9 · Spatial Cell Models — Border Cells](notebooks/border_cells.ipynb) tests a world-fixed wall response against a forward-range control.
+- [Lab 10 · Spatial Cell Models — Speed Cells](notebooks/speed_cells.ipynb) uses heading-balanced trials to test apparent speed tuning.
 
 Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
 
@@ -76,9 +77,9 @@ Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for th
 
 ## For students and researchers
 
-Prerequisites: introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. The laboratories use NumPy and Matplotlib and run on a standard laptop or Google Colab. Laboratory 7 also uses Nengo; installation instructions and pinned dependencies are provided.
+The labs assume introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. They use NumPy and Matplotlib and run on a standard laptop or Google Colab. The [Nengo companion notebook](notebooks/nengo_single_neuron.ipynb) includes installation instructions.
 
-> **Project status.** Nine numbered chapters with spatial-cell models integrated into Chapter 4, and eight executable laboratories are available. The ROS 2/Gazebo chapters provide integration and evaluation guides; a complete simulated robot has not been validated in this release. Advanced topics listed in the roadmap remain planned. The Spike Flow Networks material will be labeled as a research framework and separated from established neuroscience.
+> **Project status.** The book has nine chapters and ten numbered labs. Chapter 4 covers spatial-cell models. The ROS 2/Gazebo material provides integration and evaluation guides for future validation of a complete simulated robot. The roadmap lists advanced topics and plans for presenting Spike Flow Networks as a research framework.
 
 ## Citation
 

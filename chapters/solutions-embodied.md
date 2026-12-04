@@ -7,7 +7,7 @@ title: "Solutions II — Sensors and Embodied Learning"
 Worked answers use the chapter's specified units and model conventions. Suggested experiments are protocols to run, not unverified numerical outcomes.
 
 (vision-solutions)=
-## Chapter 6 — 6.12 Exercises
+## Chapter 5 — 5.12 Exercises
 
 [Original exercises](06-visual-perception.md#66-exercises)
 
@@ -30,9 +30,10 @@ Worked answers use the chapter's specified units and model conventions. Suggeste
 15. **Masking.** With $M=1$, $Z=F$; with $M=0$, $Z=B$. For $F=(1,0,0)$ and $B=(0,0,1)$, these are red and blue. An incorrect mask selects the wrong source, even when the compositing arithmetic is correct.
 16. **Failure localization.** Log frame, ROI, preprocessing, feature, current, spikes, weights, and action. A visible target with a missing feature indicates acquisition/perception trouble. A correct feature but unexpected current or neural response points to encoding or neuron-model implementation. Verified cue activity without the learned response points to association/readout. Keep parameters frozen in held-out trials and separate these outcomes from actuation failure.
 
-## Chapter 7 — 7.5 Exercises
+(chapter-7-7-5-exercises)=
+## Chapter 6 — 6.5 Exercises
 
-[Original exercises](07-inertial-sensing.md#75-exercises)
+[Original exercises](07-inertial-sensing.md#id-7-5-exercises)
 
 1. **Window $W=40$.** At $f_s=200$ Hz, $W=20$ covers 100 ms and $W=40$ covers 200 ms. The longer trailing window smooths fluctuations but usually increases response/recovery time. Exact onset delay depends on threshold, signal, and phase, not only window length.
 2. **100 ms at 100 Hz.** $W=f_sT=100(0.1)=10$ samples.
@@ -40,7 +41,7 @@ Worked answers use the chapter's specified units and model conventions. Suggeste
 4. **Synthetic tilt control.** Add a slow time-varying gravity projection to the original signal, preserve the known vibration interval, and count detections outside it with the unmodified algorithm. Compare raw and detrended filters on the same noise seed. A numerical false-positive count requires running the altered experiment.
 
 (lidar-solutions)=
-## Chapter 8 - 8.12 Exercises
+## Chapter 7 - 7.12 Exercises
 
 [Original exercises](08-lidar-encoding.md#85-exercises)
 
@@ -61,18 +62,20 @@ Worked answers use the chapter's specified units and model conventions. Suggeste
 15. **World endpoint.** For the stated pose, $x_w=1+\cos90^\circ=1$ m and $y_w=2+\sin90^\circ=3$ m. With a mounting offset, apply $T_{bs}$ before the time-dependent body-to-world transform. Translation can change bearing and distance relative to the body origin, so adding only a yaw offset is not generally enough.
 16. **Simulated-scan replay protocol.** Freeze preprocessing, validity policy, sector aggregation, and neural parameters before replaying a fixed sequence of simulated scans. Log range measurements, timestamps, validity masks, sector minima, prescribed rates, spike counts, and decisions. Evaluate missing-sector frequency separately from unexpected near returns; check the encoder against known synthetic inputs. The simulator's true obstacle positions can be used to evaluate performance, but are not supplied as hidden encoder inputs. Quantitative results require running the replay under stated conditions.
 
-## Chapter 9 — 9.6 Exercises
+(chapter-9-9-6-exercises)=
+## Chapter 8 — 8.6 Exercises
 
-[Original exercises](09-nengo-ros-gazebo.md#96-exercises)
+[Original exercises](09-nengo-ros-gazebo.md#id-9-6-exercises)
 
 1. **Remove gain compensation.** The 2× gain with 0.5 connection transform originally delivers normalized $J=1.5$. Without compensation $J=3$. For $f(J)=[\tau_{\mathrm{ref}}+\tau_{\mathrm{RC}}\ln(J/(J-1))]^{-1}$ with $0.002$ s and $0.02$ s, rate increases from about 41.71 Hz to $[0.002+0.02\ln(3/2)]^{-1}\approx98.92$ Hz.
 2. **Update rates and staleness.** For illustration choose LiDAR 10 Hz, camera 20 Hz, neural simulation 1000 Hz, and controller 20 Hz. Timestamp each sensor message, hold or reject values only under a documented age rule (e.g., stale after 200 ms), and report dropped messages and update jitter. These rates are design examples, not recorded platform measurements.
 3. **Failure classification.** Log raw image/ROI red feature, cue detection, US detection, neural current, connection weight, spikes, and motor command. Red present but cue absent indicates vision/encoding failure; verified cue present but learned response absent points to neural association/readout; command without movement points to actuation or simulator state.
 4. **Independent reset.** Reset simulator pose/velocity, sensor queues and timestamps, neural membrane/synaptic/refractory state, motor commands, and stochastic seeds as appropriate. For training decide explicitly whether weights persist; for testing load a fixed weight checkpoint and disable updates.
 
-## Chapter 10 — 10.7 Exercises
+(chapter-10-10-7-exercises)=
+## Chapter 9 — 9.7 Exercises
 
-[Original exercises](10-associative-learning-robot.md#107-exercises)
+[Original exercises](10-associative-learning-robot.md#id-10-7-exercises)
 
 1. **Weight for firing.** In CS-only recall, $I=50+200w$ pA. Passive rheobase is 150 pA, hence $50+200w>150$ requires **$w>0.5$**; equality does not cross in finite time in the ideal constant-current model. Three spikes within 500 ms require sufficient first-spike time plus two further interspike intervals including refractoriness, so this inequality alone is not sufficient.
 2. **Pairing controls.** With a filtered CS, recent CS activity can persist after its visible offset. Non-overlapping presentations must be separated by delays exceeding the relevant synaptic/eligibility memory. Also shuffle pairings independently while matching cue counts, US counts, and timing statistics; compare frozen CS-only probes.

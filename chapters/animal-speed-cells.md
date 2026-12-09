@@ -35,6 +35,26 @@ Open-field example from the Sargolini recording. The position smoother uses a Ga
 
 Compute speed in physical units from consecutive positions, rejecting tracking jumps, missing samples, and turns or stops according to the declared analysis. Report the occupied speed range and the threshold for each bin. For each unit compare rate-versus-speed slope, goodness of fit and saturation. Compare models with and without speed on held-out runs, then test whether speed adds prediction after conditioning on position, head direction, acceleration or route. Sample reverse directions and low-speed periods so the model sees the range it will use on the robot.
 
+(speed-calibration-lab)=
+## Interactive experiment · Match the rat's speed tuning
+
+Use the rectified linear model from [Lab 10](../notebooks/speed_cells.ipynb), $r(v)=\max(0,b+kv)$, where $v$ is in m/s. Adjust the baseline $b$ and speed gain $k$ to match the measured firing-rate points. The optional firing-rate ceiling adds a plateau and lets you test whether saturation improves the match.
+
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html
+:label: speed-calibration-interactive
+:class: speed-calibration-lab
+:title: Compare a speed-cell model with measured rat firing rates
+:width: 100%
+```
+
+[Open the experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html).
+
+1. **Find the baseline.** Set the gain to zero. Adjust the baseline to match the lowest-speed measurements, then look at the mismatch at higher speeds.
+2. **Find the gain.** Increase the gain until the model follows the calibration points. Select **Fit Lab 10 model** to compare with an occupancy-weighted linear fit. Compare calibration and validation errors at the same settings.
+3. **Test saturation.** Turn on the firing-rate ceiling and lower it. Check whether a lower calibration error also lowers validation error. Use the tracked-time bars to see where the rat data have enough exposure to support the comparison.
+
+The experiment uses MEC unit 0 from Sargolini session `10073-17010302` [[3]](#animal-speed-cells-ref-3). The first 60% of tracking samples supplies the calibration block and the remaining 40% supplies validation. Positions within each block are smoothed independently with a Gaussian of approximately 0.10 s standard deviation. Within each 5 cm/s bin, firing rate is the recorded spike count divided by the tracked time. Both error scores use bins with at least 5 s in each block and weight the squared errors by that block's tracked time. This is a within-session calibration of an example MEC unit. [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_speed_calibration_data.py).
+
 ## What the authors found
 
 Kropff et al. described a population of MEC neurons whose firing rate increased approximately linearly with running speed and was relatively stable across contexts. The population result and the behavior of individual units should both guide model choice [[1]](#animal-speed-cells-ref-1). In [Lab 10](../notebooks/speed_cells.ipynb), calibrate gain and speed range by comparing a heading-balanced sample and the same occupancy rule across recorded and simulated activity.

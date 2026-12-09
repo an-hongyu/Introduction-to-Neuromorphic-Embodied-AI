@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibrate a speed-cell model</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.45 system-ui, sans-serif;
+      --ink: #182b3b;
+      --muted: #465a6f;
+      --line: #d9e3eb;
+      --recording: #0b6371;
+      --validation: #6740a1;
+      --model: #a63d25;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #f3f6f9; }
+    main { max-width: 1050px; margin: auto; padding: 12px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: 12px; }
+    .panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(20px, 4vw, 25px); line-height: 1.16; letter-spacing: -.025em; }
+    h2 { font-size: 16px; }
+    .source, .hint { color: var(--muted); font-size: 13px; }
+    .source { margin-top: 5px; }
+    a { color: #105d8a; }
+    .legend { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 14px 0 4px; font-size: 13px; }
+    .legend span::before { display: inline-block; width: 15px; margin-right: 5px; font-weight: bold; text-align: center; }
+    .calibration-key::before { content: "●"; color: var(--recording); }
+    .validation-key::before { content: "◇"; color: var(--validation); }
+    .model-key::before { content: "━"; color: var(--model); }
+    svg { display: block; width: 100%; height: 335px; overflow: hidden; }
+    svg text { font: 11px system-ui, sans-serif; fill: var(--muted); }
+    svg .axis-label { font-size: 12px; font-weight: 550; }
+    .scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 7px 0; }
+    .score { padding: 8px 10px; border-radius: 7px; background: #f2f6fa; }
+    .score span { display: block; font-size: 12px; color: var(--muted); }
+    .score output { display: block; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; margin-top: 1px; }
+    .formula { margin: 5px 0 16px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 13px; }
+    .parameter { margin: 0 0 16px; }
+    .parameter label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: 650; font-size: 14px; }
+    .parameter output { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    input[type="range"] { display: block; width: 100%; margin: 7px 0 0; accent-color: var(--recording); cursor: pointer; }
+    input[type="range"]:disabled { opacity: .5; cursor: default; }
+    .toggle { display: flex; align-items: baseline; gap: 6px; font-size: 14px; margin-bottom: 7px; }
+    .toggle input { accent-color: var(--recording); }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    button { font: inherit; font-weight: 650; font-size: 13px; border-radius: 6px; padding: 7px 9px; cursor: pointer; border: 1px solid #9babb8; color: var(--ink); background: white; }
+    button.primary { color: white; background: var(--recording); border-color: var(--recording); }
+    :focus-visible { outline: 2px solid #205890; outline-offset: 3px; }
+    .download { margin-top: 10px; font-size: 13px; }
+    @media (max-width: 610px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      main { padding: 8px; }
+      .panel { padding: 12px; }
+      svg { height: 292px; }
+    }
+    @media (max-width: 380px) {
+      .score output { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="layout">
+    <section class="panel" aria-labelledby="exercise-title">
+      <h1 id="exercise-title">Fit the rat’s speed tuning</h1>
+      <p class="source">Real rat recording · MEC unit 0 · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
+      <div class="legend" aria-label="Legend">
+        <span class="calibration-key">Rat · calibration</span>
+        <span class="validation-key">Rat · validation</span>
+        <span class="model-key">Model</span>
+      </div>
+      <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
+      <div class="scores" aria-label="Model error">
+        <div class="score"><span id="calibration-label">Calibration RMSE</span><output id="calibration-error" aria-labelledby="calibration-label">—</output></div>
+        <div class="score"><span id="validation-label">Validation RMSE</span><output id="validation-error" aria-labelledby="validation-label">—</output></div>
+      </div>
+      <p class="hint">Lower error means a closer match. Each score weights shared bins by their recorded time. Firing-rate points require at least 5 s of tracking in that block.</p>
+      <a id="csv" class="download" href="#" download="rat-speed-tuning.csv">Download binned data and model rates (CSV)</a>
+    </section>
+    <section class="panel" aria-labelledby="model-title">
+      <h2 id="model-title">Lab 10 model</h2>
+      <p id="formula" class="formula">r = max(0, b + kv)</p>
+      <div class="parameter">
+        <label for="baseline">Baseline <output id="baseline-value" for="baseline"></output></label>
+        <input id="baseline" type="range" min="0" max="10" step="0.01" value="3" aria-describedby="baseline-note">
+        <p id="baseline-note" class="hint">Sets the firing rate at zero speed.</p>
+      </div>
+      <div class="parameter">
+        <label for="gain">Speed gain <output id="gain-value" for="gain"></output></label>
+        <input id="gain" type="range" min="-20" max="50" step="0.01" value="40" aria-describedby="gain-note">
+        <p id="gain-note" class="hint">Tilts the curve as running speed rises. The model uses m/s.</p>
+      </div>
+      <label class="toggle"><input id="limit" type="checkbox"> Add a firing-rate ceiling</label>
+      <div class="parameter">
+        <label for="ceiling">Maximum rate <output id="ceiling-value" for="ceiling"></output></label>
+        <input id="ceiling" type="range" min="1" max="25" step="0.1" value="6" disabled aria-describedby="ceiling-note">
+        <p id="ceiling-note" class="hint">Optional extension that flattens the curve above this rate.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="fit">Fit Lab 10 model</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p class="hint">Fit uses the first 60% of the recording. The last 40% checks the same settings.</p>
+    </section>
+  </div>
+  <noscript><p>Enable JavaScript to compare the model with the recorded curve.</p></noscript>
+</main>
+<script src="speed-calibration-data.js"></script>
+<script>
+  const byId = id => document.getElementById(id);
+  const chart = byId("chart");
+  const baseline = byId("baseline");
+  const gain = byId("gain");
+  const ceiling = byId("ceiling");
+  const limit = byId("limit");
+  const { speed_edges_cm_s: edges, min_occupancy_s: minTime, calibration, validation } = speedCellRecording;
+  const bins = edges.slice(0, -1).map((low, i) => ({
+    low,
+    high: edges[i + 1],
+    speed: (low + edges[i + 1]) / 2,
+    aTime: calibration.occupancy_s[i],
+    bTime: validation.occupancy_s[i],
+    aSpikes: calibration.spikes[i],
+    bSpikes: validation.spikes[i],
+  }));
+  for (const bin of bins) {
+    bin.aRate = bin.aTime >= minTime ? bin.aSpikes / bin.aTime : null;
+    bin.bRate = bin.bTime >= minTime ? bin.bSpikes / bin.bTime : null;
+  }
+  const shared = bins.filter(bin => bin.aRate !== null && bin.bRate !== null);
+  const colors = { a: "#0b6371", b: "#6740a1", model: "#a63d25", grid: "#d9e3eb", axis: "#748699" };
+  let downloadUrl;
+
+  function modelRate(speedCmS) {
+    const raw = Math.max(0, baseline.valueAsNumber + gain.valueAsNumber * speedCmS / 100);
+    return limit.checked ? Math.min(raw, ceiling.valueAsNumber) : raw;
+  }
+
+  function weightedError(rateKey, timeKey) {
+    const numerator = shared.reduce((sum, bin) => sum + bin[timeKey] * (modelRate(bin.speed) - bin[rateKey]) ** 2, 0);
+    const time = shared.reduce((sum, bin) => sum + bin[timeKey], 0);
+    return Math.sqrt(numerator / time);
+  }
+
+  function fitCalibration() {
+    const samples = bins.filter(bin => bin.aRate !== null);
+    const total = samples.reduce((sum, bin) => sum + bin.aTime, 0);
+    const meanSpeed = samples.reduce((sum, bin) => sum + bin.aTime * bin.speed / 100, 0) / total;
+    const meanRate = samples.reduce((sum, bin) => sum + bin.aTime * bin.aRate, 0) / total;
+    const covariance = samples.reduce((sum, bin) => sum + bin.aTime * (bin.speed / 100 - meanSpeed) * (bin.aRate - meanRate), 0);
+    const variance = samples.reduce((sum, bin) => sum + bin.aTime * (bin.speed / 100 - meanSpeed) ** 2, 0);
+    const slope = covariance / variance;
+    baseline.value = (meanRate - slope * meanSpeed).toFixed(2);
+    gain.value = slope.toFixed(2);
+    limit.checked = false;
+    update();
+  }
+
+  function draw() {
+    const width = Math.max(240, Math.round(chart.clientWidth));
+    const height = chart.clientHeight;
+    const left = 46;
+    const right = width - 14;
+    const rateTop = 13;
+    const rateBottom = height - 128;
+    const timeTop = height - 90;
+    const timeBottom = height - 37;
+    const tick = Math.max(1, Math.ceil(Math.max(modelRate(0), modelRate(50), ...bins.flatMap(b => [b.aRate, b.bRate])) / 4));
+    const topTime = Math.ceil(Math.max(...bins.flatMap(b => [b.aTime, b.bTime])) / 20) * 20;
+    const x = speed => left + speed / 50 * (right - left);
+    const y = hz => rateBottom - hz / (4 * tick) * (rateBottom - rateTop);
+    const ty = seconds => timeBottom - seconds / topTime * (timeBottom - timeTop);
+    const line = (x1, y1, x2, y2, color) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}"/>`;
+    const label = (px, py, value, anchor = "middle") => `<text x="${px}" y="${py}" text-anchor="${anchor}">${value}</text>`;
+    const parts = [
+      '<title id="chart-title">Rat speed tuning and model fit</title>',
+      '<desc id="chart-description">Firing rate against running speed, with model and two recorded blocks. Paired bars below show tracked time in each speed bin. The exact values are available in the CSV.</desc>',
+    ];
+    for (let i = 0; i <= 4; i++) {
+      parts.push(line(left, y(i * tick), right, y(i * tick), colors.grid), label(left - 6, y(i * tick) + 4, i * tick, "end"));
+    }
+    for (const seconds of [0, topTime / 2, topTime]) {
+      parts.push(line(left, ty(seconds), right, ty(seconds), colors.grid), label(left - 6, ty(seconds) + 4, seconds, "end"));
+    }
+    parts.push(line(left, rateTop, left, rateBottom, colors.axis), line(left, timeTop, left, timeBottom, colors.axis));
+    parts.push('<text class="axis-label" transform="rotate(-90)" x="' + -(rateTop + rateBottom) / 2 + '" y="13" text-anchor="middle">Firing rate (Hz)</text>');
+    parts.push('<text class="axis-label" transform="rotate(-90)" x="' + -(timeTop + timeBottom) / 2 + '" y="13" text-anchor="middle">Time (s)</text>');
+    for (let v = 0; v <= 50; v += 10) {
+      parts.push(label(x(v), timeBottom + 16, v));
+    }
+    parts.push(`<text class="axis-label" x="${(left + right) / 2}" y="${height - 4}" text-anchor="middle">Running speed (cm/s)</text>`);
+
+    const model = Array.from({ length: 101 }, (_, i) => `${x(i / 2)},${y(modelRate(i / 2))}`).join(" ");
+    parts.push(`<polyline data-series="model" points="${model}" fill="none" stroke="${colors.model}" stroke-width="2.4"/>`);
+    const barWidth = (right - left) / 27;
+    for (const bin of bins) {
+      const pos = x(bin.speed);
+      parts.push(`<rect x="${pos - barWidth - 1}" y="${ty(bin.aTime)}" width="${barWidth}" height="${timeBottom - ty(bin.aTime)}" fill="${colors.a}" opacity=".78"/>`);
+      parts.push(`<rect x="${pos + 1}" y="${ty(bin.bTime)}" width="${barWidth}" height="${timeBottom - ty(bin.bTime)}" fill="${colors.b}" opacity=".6"/>`);
+      const binLabel = `${bin.low}–${bin.high} cm/s`;
+      if (bin.aRate !== null) {
+        parts.push(`<circle data-series="calibration" cx="${pos}" cy="${y(bin.aRate)}" r="4.3" fill="${colors.a}"><title>Calibration, ${binLabel}: ${bin.aRate.toFixed(2)} Hz in ${bin.aTime.toFixed(1)} s</title></circle>`);
+      }
+      if (bin.bRate !== null) {
+        const row = y(bin.bRate);
+        parts.push(`<path data-series="validation" d="M${pos},${row - 5} L${pos + 5},${row} L${pos},${row + 5} L${pos - 5},${row} Z" fill="white" stroke="${colors.b}" stroke-width="1.75"><title>Validation, ${binLabel}: ${bin.bRate.toFixed(2)} Hz in ${bin.bTime.toFixed(1)} s</title></path>`);
+      }
+    }
+    chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    chart.innerHTML = parts.join("");
+  }
+
+  function update() {
+    ceiling.disabled = !limit.checked;
+    byId("baseline-value").value = `${baseline.valueAsNumber.toFixed(2)} Hz`;
+    byId("gain-value").value = `${gain.valueAsNumber.toFixed(2)} Hz/(m/s)`;
+    byId("ceiling-value").value = limit.checked ? `${ceiling.valueAsNumber.toFixed(1)} Hz` : "Off";
+    byId("formula").textContent = limit.checked ? "r = min(cap, max(0, b + kv))" : "r = max(0, b + kv)";
+    byId("calibration-error").value = `${weightedError("aRate", "aTime").toFixed(2)} Hz`;
+    byId("validation-error").value = `${weightedError("bRate", "bTime").toFixed(2)} Hz`;
+    draw();
+  }
+
+  for (const input of [baseline, gain, ceiling, limit]) input.addEventListener("input", update);
+  byId("fit").addEventListener("click", fitCalibration);
+  byId("reset").addEventListener("click", () => {
+    baseline.value = baseline.defaultValue;
+    gain.value = gain.defaultValue;
+    ceiling.value = ceiling.defaultValue;
+    limit.checked = false;
+    update();
+  });
+  byId("csv").addEventListener("click", event => {
+    const rows = ["speed_low_cm_s,speed_high_cm_s,calibration_s,calibration_spikes,calibration_hz,validation_s,validation_spikes,validation_hz,model_hz"];
+    for (const b of bins) rows.push([b.low, b.high, b.aTime, b.aSpikes, b.aRate, b.bTime, b.bSpikes, b.bRate, modelRate(b.speed)].join(","));
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
+    event.currentTarget.href = downloadUrl;
+  });
+  new ResizeObserver(draw).observe(chart);
+  const frame = window.frameElement;
+  if (frame?.closest(".speed-calibration-lab")) {
+    const main = document.querySelector("main");
+    new ResizeObserver(() => {
+      frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;
+    }).observe(main);
+  }
+  update();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 ---
-title: "10. Calibrating Embodied AI with Animal Navigation Data"
+title: "Calibrating Embodied AI with Animal Navigation Data"
 ---
 
 # Chapter 10 · Calibrating Embodied AI with Animal Navigation Data

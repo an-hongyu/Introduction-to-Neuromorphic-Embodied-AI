@@ -4,98 +4,53 @@ title: "10. Calibrating Embodied AI with Animal Navigation Data"
 
 # Chapter 10 · Calibrating Embodied AI with Animal Navigation Data
 
-In the spatial-cell labs, we choose how a simulated neuron should fire. Here we estimate those properties from rodent recordings and test how well the resulting models predict held-out data. In the maze experiments, we ask a second question. Does the **robot's search behavior** change with experience in the same way as the animal's? Keep the neural and behavioral comparisons separate when interpreting a result.
+Work from recorded rodent behavior and neural activity. Start with the Barnes maze to study what changes when a goal moves, then use the T-maze to align navigation choices with neural firing. The six cell chapters take the same approach from experiment to recorded data, analysis, biological result and a test in the corresponding robot lab.
 
-## 10.1 Start with a question the recordings can answer
+(id-10-1-start-with-a-question-the-recordings-can-answer)=
+## Choose a calibration target
 
-| Question | Primary animal benchmark | Book activity |
-| --- | --- | --- |
-| Does activity at the same location depend on the animal's previous or next choice? | Rat T-maze alternation and dorsal CA1 recordings | Place cells and the robot T-maze |
-| How quickly does search change when the escape location moves? | Mouse Barnes-maze acquisition, probe and reversal | Associative-learning capstone and Barnes-maze experiment |
-| Do the simulated cells have the right range of tuning and variability? | A collection of hippocampal, entorhinal, thalamic and retrosplenial recordings | Spatial-cell Labs 6–10 and the time-cell model |
+(id-10-3-barnes-maze-acquisition-and-escape-location-reversal)=
+### Barnes maze
 
-The links below point to the original archives. Cite the data release and the corresponding paper when reusing a dataset. The classic papers explain the experimental logic, and the data releases identify which measurements can be reproduced from files. Start with the T-maze for synchronized trajectory and spike analysis and the Barnes maze for goal relocation.
+Measure search order and adaptation after moving the escape location. [Open 10.1 Barnes Maze](animal-barnes-maze.md).
 
-## 10.2 T-maze · Choice, trial history, and CA1 activity
+(worked-example-adjacent-door-searches)=
+[Run the adjacent-door example](animal-barnes-maze.md#worked-example-adjacent-door-movements) using the authors’ MATLAB file.
 
-On the common stem of a T-maze, left- and right-bound trials can share nearly the same position. Wood et al. used continuous alternation to ask whether hippocampal firing distinguishes the two kinds of memory episodes at those shared locations [[1]](#animal-calibration-ref-1). Pastalkova et al. added a wheel-running interval between choices to study hippocampal sequences during a delay [[2]](#animal-calibration-ref-2).
+(id-10-2-t-maze-choice-trial-history-and-ca1-activity)=
+### T-maze
 
-| Dataset | Measurements and task | Calibration use |
-| --- | --- | --- |
-| **CRCNS hc-5**, Pastalkova et al. [[3]](#animal-calibration-ref-3) | A rat performing left/right alternation and wheel running, with bilateral CA1 and right entorhinal sorted spikes, LFP and behavioral files. CRCNS requires a free account. | Compare left and right stem firing on matched runs and align wheel-delay sequences to the relevant event. Check each session's behavioral and tracking files before use. |
-| **MotivationalT**, Carey, Tanaka and van der Meer [[4]](#animal-calibration-ref-4) [[5]](#animal-calibration-ref-5) | Four rats, six sessions per rat. The task offers food on one arm and water on the other. The archive contains timestamped video tracking, sorted dorsal CA1 spikes, events and metadata, and separate LFP files. | Use the same recorded path as input to the place-cell model, compare firing maps along each route, and test held-out arm-choice decoding. Analyze choices by deprivation condition. The reward-preference protocol has a different scoring rule from alternation. |
+Compare choice behavior and neural activity on the shared stem. [Open 10.2 T-Maze](animal-t-maze.md).
 
-### Compare the same part of the maze
+(id-10-4-calibrate-the-six-spatial-and-temporal-cell-models)=
+### Spatial and time cells
 
-1. Define the stem and arm regions from the apparatus, then label each run by the chosen arm, prior arm, trial outcome where defined, and reward condition. Keep outbound, return, reward and rest intervals distinct.
-2. Compare left and right trials over shared stem bins. Match lateral position, speed and travel direction. A classifier for the upcoming arm should be compared with a position-and-speed baseline using entire held-out trials. In a strict alternation task, the previous arm predicts the required next arm, so include error trials where available before interpreting prospective tuning.
-3. In the robot T-maze, track first arm entered, stem time, path length and the task-specific success measure. Compare alternation only when the simulator implements that rule. The current browser simulator can provide pose traces for geometry and movement comparisons. Match the task logic for a learning comparison.
+| Chapter | What to compare with the robot |
+| --- | --- |
+| [10.3 Place Cells](animal-place-cells.md) | Where one cell fires and how the field changes across passes |
+| [10.4 Grid Cells](animal-grid-cells.md) | Periodic firing, spacing and lattice orientation |
+| [10.5 Head-Direction Cells](animal-head-direction-cells.md) | Preferred heading and angular width |
+| [10.6 Border Cells](animal-border-cells.md) | Wall distance, position in the arena and bearing from the animal |
+| [10.7 Speed Cells](animal-speed-cells.md) | Firing rate across measured running speeds |
+| [10.8 Time Cells](animal-time-cells.md) | Time since an event versus distance traveled during the same interval |
 
-In MotivationalT, `.nvt` contains frame timestamps and position in camera pixels. Use each session's `*keys.m` calibration and axis orientation. Zero coordinate entries mark lost tracking. The `.t` and `._t` files contain spike times and the second extension identifies the archive's lower-confidence units. Align those timestamps to the same clock as the position, respect session metadata, and exclude tracking gaps from occupancy. Heading of motion estimated from successive positions is a separate feature from head direction.
+## Follow the data
 
-## 10.3 Barnes maze · Acquisition and escape-location reversal
+The chapter pages link the original public files and explain which measurements the release contains. The [figure script](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_animal_calibration_figures.py) specifies the original archive filenames, the figures’ processing and the deliberately schematic teaching drawings. Run it from the repository with `python tools/build_animal_calibration_figures.py /path/to/data` using NumPy, SciPy, h5py and Matplotlib. Keep the input data in a separate directory.
 
-A Barnes maze is a circular arena with openings around the perimeter. In a conventional version, only the target opening leads to an escape box. Barnes introduced the protocol in a study of aging and spatial memory [[6]](#animal-calibration-ref-6). Harrison et al. showed why the route matters. An animal can go directly to the target or find it through a serial search of neighboring openings [[7]](#animal-calibration-ref-7).
+(id-10-5-use-the-same-analysis-on-animal-traces-and-robot-logs)=
+## Compare measurements on the same footing
 
-| Study and data | What is in the release | What it supports |
-| --- | --- | --- |
-| **Lee, Jung and Royer**, automated Barnes variant [[8]](#animal-calibration-ref-8) [[9]](#animal-calibration-ref-9) | Processed MATLAB tables for a 24-door maze, including ordered vestibule visits, travel segments, lengths and durations. The experiment includes acquisition, probe and goal reversal. | Hole-choice sequences, adjacent-door moves and search changes after reversal. The public MATLAB tables contain segment summaries. Continuous frame-by-frame XY and neural recordings are unavailable in those files. |
-| **Patel et al.**, Barnes tracking video [[10]](#animal-calibration-ref-10) | An annotated supplementary mouse video showing location tracking and nose pokes in a conventional maze. | A short check of the robot-to-video coordinate transform and hole-event definitions. |
-| **Salk Institute videos**, NeuroTrack AI example export [[11]](#animal-calibration-ref-11) | Three real trials on a 20-hole maze, with timestamped XY tracking, hole geometry and event estimates. | Frame-level trajectory and event extraction checks. The clips lack a linked acquisition-and-reversal history. Treat the derived tracking and event calls as estimates and retain censoring and review flags. |
+- **Coordinate system and clock.** Use visible landmarks to register axes and scale. Log subject, session, trial, time, XY, heading and tracking validity. Store trial start, choice, reward, escape and timeout as events. Preserve missing observations. A camera system’s positive y direction often points down.
+- **Firing rate and sample exposure.** Divide spike count in a feature bin by the number of tracked seconds the animal spent in that bin. Use the same bin definitions, occupancy mask and smoothing for animal and model curves. Replay the measured trajectory before moving to closed-loop testing.
+- **Behavior and generalization.** Match the task rule and measurable outcomes across animals and robots. Use whole held-out trials, sessions or animals where possible. Aggregate within subject and across robot seeds. A maze path supports kinematic calibration for the IMU and LiDAR exercises. Measure the robot’s sensor thresholds and light–vibration association independently.
 
-The Lee apparatus varies start locations, uses visual cues inside the arena and has a vestibule at each door. Compare it with the robot using target-relative door indices and protocol-matched trials. In a probe trial the target may be inaccessible, so report target preference and visit counts. In a reversal trial with escape available, measure trials to criterion, first visits to the former goal, target-first choice rate and wrong-door visits before reaching the current goal. If an animal times out, keep that outcome in the success denominator and distinguish it from a completed-trial latency. Compare cumulative path length only over equivalent observation windows.
+The source index retains the original Chapter 10 citations. The experiment pages cite their sources locally and explain how each measurement was obtained.
 
-### Worked example · Adjacent-door searches
-
-Download the authors' [archive](https://codeload.github.com/sebiroyerlab/Vestibule_sequences/zip/dfe178bdc391c7c946d35178c2430eb7ca8b6b93) [[9]](#animal-calibration-ref-9), extract `Juyoung_et_al_Data.mat`, and run the following where that file is available. The authors' `Distributions_days.m` identifies the final column of `MTSBELDG` as the signed gap between consecutive doors and uses 10 trial slots per day. The release has 19 mouse IDs, 3,593 trial-summary rows and 32,101 segment rows. The code first computes a fraction for each animal on each day. It reports a cohort median per day so mice with long sequences do not dominate the estimate.
-
-```python
-import numpy as np
-from scipy.io import loadmat
-
-segments = loadmat("Juyoung_et_al_Data.mat")["MTSBELDG"]
-mouse = segments[:, 0].astype(int)
-day = (segments[:, 1].astype(int) - 1) // 10
-adjacent = np.abs(segments[:, 7]) == 1
-
-for day_id in np.unique(day):
-    day_mask = day == day_id
-    animal_fractions = [
-        adjacent[day_mask & (mouse == mouse_id)].mean()
-        for mouse_id in np.unique(mouse[day_mask])
-    ]
-    print(day_id, len(animal_fractions), np.median(animal_fractions))
-```
-
-This metric describes individual transitions. For a strategy analysis, also measure runs of adjacent moves in the same direction and the fraction of first choices at the target. The paper identifies experimental days 1–15 as training and 16–19 as reversal in this analysis. Use the paper's separate probe protocol for probe trials. Export equivalent robot visit events with a stable hole numbering convention and apply the same scoring rules.
-
-## 10.4 Calibrate the six spatial and temporal cell models
-
-Use a separate tuning estimate for each unit. A fitted cell class is a hypothesis about a firing pattern that must hold on new trials or recording blocks.
-
-| Model and activity | Animal data | Parameters and checks |
-| --- | --- | --- |
-| **Place cells**, [Lab 6](../notebooks/place_cells.ipynb) | MotivationalT dorsal CA1 spikes and XY tracking [[5]](#animal-calibration-ref-5). | Estimate field center, peak and baseline rates, and width with occupancy normalization. For T-maze linearization, keep each arm separate. Test stability across passes and left/right differences on the shared stem. |
-| **Grid cells**, [Lab 7](../notebooks/grid_to_place.ipynb) | Sargolini et al. entorhinal open-field recordings [[12]](#animal-calibration-ref-12) [[13]](#animal-calibration-ref-13). | Estimate spacing, orientation and phase from two-dimensional firing maps and their autocorrelation. Use held-out blocks and a time-shifted null for gridness. This benchmark calibrates grid inputs. Testing a learned grid-to-place projection requires independent hippocampal outputs and an appropriate simultaneous recording. |
-| **Head-direction cells**, [Lab 8](../notebooks/head_direction_cells.ipynb) | Taube et al. established the tuning paradigm [[14]](#animal-calibration-ref-14). Peyrache et al. provide thalamic and postsubicular recordings with head tracking [[15]](#animal-calibration-ref-15) [[16]](#animal-calibration-ref-16). | Fit the preferred angle, circular tuning width and baseline rate. Normalize by time facing each direction, check the sign and angular offset, and estimate stability across blocks. Use the red and blue head LEDs (calibrate which LED defines the front and resolve the image-axis sign), or the archive's ready-to-use angle where supplied. |
-| **Border cells**, [Lab 9](../notebooks/border_cells.ipynb) | Solstad et al. established the entorhinal border-cell paradigm [[17]](#animal-calibration-ref-17). Van Wijngaarden et al. provide public data on world-centered and body-centered boundary coding [[18]](#animal-calibration-ref-18) [[19]](#animal-calibration-ref-19). | Fit distance-to-wall tuning and compare a world-fixed wall model with a body-centered distance-and-bearing model. Test on separately held-out headings. Distinguish the MEC and retrosplenial results and use the barrier condition for any claim about a new wall. A public Hardcastle et al. example [[20]](#animal-calibration-ref-20) supplies XY and per-bin spikes for a single MEC cell, whose border classification must be tested before using it as a positive reference. The Kropff et al. archive [[21]](#animal-calibration-ref-21) independently provides author-labeled border-cell timestamps. For a rate map, match these records to the corresponding raw `.pos` files in the archive by animal, date and session. The processed open-field database contains spike times. |
-| **Speed cells**, [Lab 10](../notebooks/speed_cells.ipynb) | Kropff et al. established the running-speed assay [[22]](#animal-calibration-ref-22). Sargolini's tracking and MEC spikes allow an open-field estimate [[13]](#animal-calibration-ref-13). Ye et al. supply a dedicated open speed-cell dataset [[23]](#animal-calibration-ref-23). | Estimate rate versus speed, slope and possible saturation. Compare predictions with and without speed after accounting for position, heading and acceleration. Report the smoothing of position and the observed speed range. |
-| **Time cells**, [Chapter 4](02-spatial-cells.md#time-cell-models) | Kraus et al.'s rat CA1 treadmill recordings, publicly released with the Abramson et al. reanalysis [[24]](#animal-calibration-ref-24) [[25]](#animal-calibration-ref-25). The authors' processed analysis and code [[26]](#animal-calibration-ref-26) are a smaller reference for population summaries. See also the wheel-delay experiment [[2]](#animal-calibration-ref-2). | Align trials to treadmill onset and estimate peak time, width and across-trial reliability. Use fixed-time and fixed-distance conditions or held-out treadmill speeds to distinguish elapsed-time tuning from distance traveled. Use trial-level recordings for new tuning estimates. |
-
-## 10.5 Use the same analysis on animal traces and robot logs
-
-Define the coordinate frame from visible landmarks and record the transform from camera pixels to centimeters or meters. Export `(subject, session, trial, time_s, x, y, heading_rad)` and a separate event table with trial start, choice, reward or escape, and timeout when present. Preserve the original timestamps and the tracking-validity mask. Use heading for angular velocity and speed from position, with the same declared smoothing window wherever the sampling rate permits it.
-
-For a region or feature bin $b$, estimate firing rate from both the spike count and the tracked exposure:
-
-$$
-\widehat{\lambda}_b = \frac{N_b}{T_b}, \qquad
-T_b = \sum_{i\,\in\,b}\Delta t_i.
-$$
-
-Use seconds for $T_b$ and mark under-sampled bins as missing. Apply the same occupancy threshold and smoothing to biological and simulated rates. Replay the animal trajectory through the relevant model first. This tests tuning while holding the trajectory fixed. Then run the robot closed loop and compare search and learning. Keep trials intact when splitting data, and use a different animal or day for the final biological benchmark where the design permits. Compute summaries per animal and per robot seed, and compare models with uncertainty at that level.
-
-For the associative-learning capstone, compare the first response after a change, the learning curve and retention on a later trial. The maze data can calibrate navigation and goal updating. The [Lab 5](../notebooks/hebbian_learning.ipynb) light–vibration pairing has its own stimulus and response definitions. Likewise, kinematics can calibrate the speed and turn distributions fed into the LiDAR and IMU exercises, while sensor thresholds require measurements from the corresponding robot hardware.
+- T-maze alternation, wheel delay and reward choice [[1]](#animal-calibration-ref-1) [[2]](#animal-calibration-ref-2) [[3]](#animal-calibration-ref-3) [[4]](#animal-calibration-ref-4) [[5]](#animal-calibration-ref-5)
+- Barnes maze apparatus, search strategies and tracking [[6]](#animal-calibration-ref-6) [[7]](#animal-calibration-ref-7) [[8]](#animal-calibration-ref-8) [[9]](#animal-calibration-ref-9) [[10]](#animal-calibration-ref-10) [[11]](#animal-calibration-ref-11)
+- Grid, direction and boundary tuning [[12]](#animal-calibration-ref-12) [[13]](#animal-calibration-ref-13) [[14]](#animal-calibration-ref-14) [[15]](#animal-calibration-ref-15) [[16]](#animal-calibration-ref-16) [[17]](#animal-calibration-ref-17) [[18]](#animal-calibration-ref-18) [[19]](#animal-calibration-ref-19) [[20]](#animal-calibration-ref-20) [[21]](#animal-calibration-ref-21)
+- Running speed and temporal tuning [[22]](#animal-calibration-ref-22) [[23]](#animal-calibration-ref-23) [[24]](#animal-calibration-ref-24) [[25]](#animal-calibration-ref-25) [[26]](#animal-calibration-ref-26)
 
 ## References
 

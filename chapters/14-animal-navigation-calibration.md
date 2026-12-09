@@ -36,7 +36,7 @@ Compare choice behavior and neural activity on the shared stem. [Open 10.2 T-Maz
 
 ## Follow the data
 
-The chapter pages link the original public files and explain which measurements the release contains. The [figure script](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_animal_calibration_figures.py) specifies the original archive filenames, the figures’ processing and the deliberately schematic teaching drawings. Run it from the repository with `python tools/build_animal_calibration_figures.py /path/to/data` using NumPy, SciPy, h5py and Matplotlib. Keep the input data in a separate directory.
+Each experiment page has an apparatus figure and a data table connecting the publication, the authors’ original download and the corresponding Google Drive file where available. [Open the calibration data folder](https://drive.google.com/drive/folders/1Pro96880vMVayrONI5wJmVzOmTB9wVWe). Access uses the folder’s Google Drive permissions. The [figure script](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_animal_calibration_figures.py) specifies the archive filenames and processing for the measured-data plots. The [setup figure script](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_animal_setup_figures.py) regenerates the redrawn apparatus schematics. Run it from the repository with `python tools/build_animal_calibration_figures.py /path/to/data` using NumPy, SciPy, h5py and Matplotlib. Keep the input data in a separate directory.
 
 (id-10-5-use-the-same-analysis-on-animal-traces-and-robot-logs)=
 ## Compare measurements on the same footing

@@ -8,9 +8,22 @@ title: "10.8 Time Cells"
 
 Kraus et al. placed a treadmill on the common stem of a figure-eight maze. Rats ran close to the same position on the apparatus while the treadmill imposed different running speeds, then completed a spatial alternation trial. Some recording sessions held time on the belt fixed and others held distance traveled fixed. The manipulation lets elapsed time and path length change relative to each other [[1]](#animal-time-cells-ref-1).
 
+```{figure} ../assets/animal-navigation/time-cells-setup.webp
+:alt: Figure-eight alternation maze with a treadmill on the shared stem, three water ports, and synchronized CA1, belt-speed and video streams.
+
+Kraus et al. apparatus redrawn from Figure 1 [[1]](#animal-time-cells-ref-1). Each run begins with water on the central stem. The belt runs at the selected speed, then the animal completes the alternation trial. Synchronize spikes and belt motion to the start of the treadmill run.
+```
+
 ## What the instruments produced
 
 The recordings contain hippocampal spike times, treadmill movement and trial information. The Dryad release includes trial-level MATLAB files for reanalysis and the Drive teaching copy contains authors’ processed tables and analysis code. Use a trial-level release to generate new rasters or fits [[2]](#animal-time-cells-ref-2) [[3]](#animal-time-cells-ref-3).
+
+### Data sources and downloads
+
+| Dataset and contents | Associated publication | Original download | Google Drive copy |
+| --- | --- | --- | --- |
+| Trial-level treadmill recordings used in the Kraus analysis and the Abramson reanalysis. | Kraus et al., *Neuron* [[1]](#animal-time-cells-ref-1) and Abramson et al., *eLife* [[3]](#animal-time-cells-ref-3). Dryad release [[2]](#animal-time-cells-ref-2). | [Dryad trial-level MATLAB files](https://datadryad.org/dataset/doi%3A10.5061/dryad.ngf1vhhxp) | Available from Dryad. |
+| Abramson processed results and analysis code. Use these to inspect the reanalysis and its derived outputs. | Abramson et al., *eLife* [[3]](#animal-time-cells-ref-3). | [Download authors’ code and derived outputs](https://codeload.github.com/derdikman/Abramson_code/zip/943dead3e093eea9c105ae83cebdd94b9011268c) | [Processed analysis ZIP](https://drive.google.com/file/d/1Sxrygq5wy3gQDy4eOsbMSvB6OoHNFI8C/view) |
 
 ```{figure} ../assets/animal-navigation/time-distance-alignment.webp
 :alt: Schematic firing curves for time and distance tuning at two treadmill speeds, aligned both ways.

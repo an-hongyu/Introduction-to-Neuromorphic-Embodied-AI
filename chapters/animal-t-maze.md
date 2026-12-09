@@ -16,6 +16,12 @@ The animal travels up a common stem and then chooses a left or right arm. The st
 | **Pastalkova et al.** [[2]](#animal-t-maze-ref-2) | Rats ran on a wheel during a delay between alternation choices. The wheel interval held the animal near the same location while CA1 activity evolved over time. |
 | **Carey, Tanaka and van der Meer** [[3]](#animal-t-maze-ref-3) | Four rats had a free choice between food and water at different arms. Food or water restriction before the session changed the preferred outcome. The design included pauses and rest periods for studying replay. |
 
+```{figure} ../assets/animal-navigation/t-maze-setup.webp
+:alt: Elevated T-maze with start platform, shared stem, food and water arms, rest pedestals, and synchronized camera and dorsal CA1 acquisition.
+
+MotivationalT apparatus redrawn from the Carey et al. task description and session metadata [[3]](#animal-t-maze-ref-3). Rats run from the start platform through the choice junction to food or water and wait on a rest pedestal between trials. [Paper and task figure](https://www.nature.com/articles/s41593-019-0464-6#Fig1).
+```
+
 ```{figure} ../assets/animal-navigation/tmaze-paths.webp
 :alt: Schematic of the T-maze choice and recorded positions from the Carey rat R050 session.
 
@@ -25,6 +31,13 @@ Left, the food/water choice drawn schematically. Right, positions recorded in th
 ## What the instruments produced
 
 The **MotivationalT** archive provides `.nvt` camera positions with timestamps, `.nev` events, per-unit sorted spikes (`.t` and lower-confidence `._t`), MATLAB session keys and trial metadata, and separate LFP files [[4]](#animal-t-maze-ref-4). The Drive teaching copy supplies three session ZIPs with tracking, events, spikes and keys. The full source includes six sessions per rat. Use `convFact` in a session’s keys to scale pixel axes, keep the native clock during alignment, and treat zero coordinates from lost tracking as missing samples. The `.nev` file stores timestamped events. Trial metadata supplies analysis intervals and choice labels. The classic **CRCNS hc-5** archive provides sorted spikes and LFP from bilateral CA1 and right entorhinal cortex plus behavior for wheel and maze sessions. Check tracking coverage by session [[5]](#animal-t-maze-ref-5).
+
+### Data sources and downloads
+
+| Dataset and contents | Associated publication | Original download | Google Drive copy |
+| --- | --- | --- | --- |
+| MotivationalT. Per-animal session folders contain tracking, events, spikes, LFP and trial metadata. | Carey, Tanaka, and van der Meer, *Nature Neuroscience* [[3]](#animal-t-maze-ref-3). DataLad release [[4]](#animal-t-maze-ref-4). | [MotivationalT session files](https://datasets.datalad.org/?dir=/labs/mvdm/MotivationalT) | [R042 ZIP](https://drive.google.com/file/d/1-oCZSjtTO6ypuAEFZ-hKvXoLNNjhmN2A/view), [R044 ZIP](https://drive.google.com/file/d/1Exn0FZwylMNGzrFkFqFi66tZP4UDmABV/view), [R050 ZIP](https://drive.google.com/file/d/1RPukqigwWB6IaAUKFkh4xthpLz7jnIbh/view) |
+| CRCNS hc-5. Alternation and wheel-delay behavior with CA1 and entorhinal recordings. | Pastalkova et al., *Science* [[2]](#animal-t-maze-ref-2). CRCNS archive [[5]](#animal-t-maze-ref-5). | [CRCNS hc-5 download (account required)](https://download.crcns.org/hc-5) | Available from CRCNS. |
 
 ## How to analyze the shared stem
 

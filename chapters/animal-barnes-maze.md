@@ -14,6 +14,12 @@ Barnes introduced the maze in a study of spatial memory and aging in rats [[1]](
 
 Lee et al. enclosed the circular arena and used **24 perimeter doors**, each leading to a vestibule. Movable home boxes and a rotating arena allowed the apparatus to change starting locations. Visual patterns inside the arena supplied spatial cues. An overhead infrared camera tracked movement while the automated apparatus controlled door access. The behavioral comparison included acquisition, a probe, and reversal of the goal location. The released day-by-day sequence analysis covers 15 training days and four reversal days [[3]](#animal-barnes-maze-ref-3).
 
+```{figure} ../assets/animal-navigation/barnes-lee-fig1.jpg
+:alt: Published apparatus schematic and photograph with the infrared camera, circular arena, perimeter doors, and movable home boxes.
+
+Published setup from Lee, Jung, and Royer, Figure 1 [[3]](#animal-barnes-maze-ref-3). Panel a shows the apparatus in side view. Panel b shows the rotation of the arena and movement of the home boxes to change the start location. Reproduced under the [CC BY license](https://creativecommons.org/licenses/by/4.0/). [Publisher figure and full caption](https://elifesciences.org/articles/88648/figures#fig1).
+```
+
 ```{figure} ../assets/animal-navigation/barnes-apparatus.webp
 :alt: Two circular arenas with 24 doors showing example start locations and the goal during acquisition and reversal.
 
@@ -22,11 +28,13 @@ Schematic of the 24-door apparatus. The colored positions illustrate a change in
 
 ## What the instruments produced
 
-| Source | Released data | What to measure |
-| --- | --- | --- |
-| Lee et al. author archive [[4]](#animal-barnes-maze-ref-4) | `Juyoung_et_al_Data.mat` stores 3,593 trial-summary rows and 32,101 segment rows across 19 mouse IDs. The segment table includes ordered vestibules, signed steps between doors, segment length and duration. The public MATLAB release provides summaries at the segment level. | Search order, runs of adjacent doors, segment lengths and changes across acquisition and reversal. |
-| Patel et al. supplementary movie [[5]](#animal-barnes-maze-ref-5) | Recorded demonstration of tracking and nose-poke detection in a conventional Barnes maze. | Check how an investigation is detected from video. A nose poke and an escape are different events. |
-| Salk AIRC clips and derived tracking [[6]](#animal-barnes-maze-ref-6) | Three independent example clips on a 20-hole platform with frame timestamps, detected geometry and estimated body and nose positions. The clips have no linked training and reversal series. | Verify the XY coordinate transform and test whether an event extractor handles missing samples and ambiguous entries. |
+### Data sources and downloads
+
+| Dataset and contents | Associated publication | Original download | Google Drive copy |
+| --- | --- | --- | --- |
+| Lee author archive. MATLAB trial and door-segment tables for 19 mice, with door order, distance, and duration. | Lee et al., *eLife* [[3]](#animal-barnes-maze-ref-3). Author release [[4]](#animal-barnes-maze-ref-4). | [Download author ZIP](https://codeload.github.com/sebiroyerlab/Vestibule_sequences/zip/dfe178bdc391c7c946d35178c2430eb7ca8b6b93) | [Lee ZIP](https://drive.google.com/file/d/10AGl2hFiY06ArIlNp7ASMkNriLzbkGH0/view) |
+| Patel supplementary Video S3. Tracking and nose-poke demonstration. | Patel et al., *Frontiers in Behavioral Neuroscience* [[5]](#animal-barnes-maze-ref-5). | [Download Video S3](https://upload.wikimedia.org/wikipedia/commons/a/aa/An-open-source-toolbox-for-automated-phenotyping-of-mice-in-behavioral-tasks-Movie3.ogv) | [Patel Video S3](https://drive.google.com/file/d/15vg4d1qrDNkXHdZIpbUkWo0pk1sf6UMF/view) |
+| Salk AIRC example clips. Three conventional 20-hole maze trials and a derived frame-by-frame tracking export. | Salk AIRC source videos and Dutta’s NeuroTrack AI demonstration [[6]](#animal-barnes-maze-ref-6). | [Source videos](https://github.com/salk-airc/rse-takehome-2026/tree/main/data/barnes-maze) · [Tracking JSON](https://raw.githubusercontent.com/ParthaSarathiDutta/neurotrack-ai/53c2c482942e4a960d1c5858f1cdb8a130ff9602/public/example/all-clips-session.neurotrack.json) | [Salk test50](https://drive.google.com/file/d/1StTFNkxDp5kYGaEe7a_fEGoTqhfnlL43/view), [Salk test51](https://drive.google.com/file/d/1lsMZhCxRmrUQFW9uEzWg9eRoUKX-De4p/view), [Salk test53](https://drive.google.com/file/d/1ebPDjL-TZF0KkqzJn_dqK8ZfoLQgBAk5/view), [NeuroTrack JSON](https://drive.google.com/file/d/1EB1naThbK6cWH98O7CotMzvFb1nx0uNj/view) |
 
 ```{figure} ../assets/animal-navigation/barnes-mouse-path.webp
 :alt: Recorded body-center path from Salk test53 in video coordinates with the detected openings.

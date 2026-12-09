@@ -21,6 +21,7 @@ This map connects the supplied course lectures and final project to the textbook
 | LiDAR | [Chapter 7](08-lidar-encoding.md) | Lecture ranging, scanning, point clouds, original images/animations/videos, weather, motion distortion, and return ambiguities; 36-sector encoding with validity masks and coordinate transforms |
 | ROS, Nengo, Gazebo project preparation | [Chapter 8](09-nengo-ros-gazebo.md) | Executed single-cell Nengo notebook; simulator integration milestones and message contract |
 | Final associative robot project | [Chapter 9](10-associative-learning-robot.md) | CS/US protocol, executed NumPy/LIF example, controls, frozen evaluation, Gazebo extension guide |
+| Animal navigation and model calibration | [Chapter 10](14-animal-navigation-calibration.md) | T-maze choices and spikes, Barnes-maze goal reversal, and animal recordings for Labs 6–10 |
 
 The foundation sequence is Neurons and Synapses (Chapter 1), Computational Models of Neurons (Chapter 2), Hebbian Learning and Synaptic Plasticity (Chapter 3), and Spatial Cells and Their Models (Chapter 4). Sensory and implementation material follows them rather than inserting an unexplained coding laboratory ahead of neuron models. Spatial-cell research remains central: sensory measurements are explicitly distinguished from place/grid/border representations.
 

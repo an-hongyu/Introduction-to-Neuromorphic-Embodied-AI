@@ -50,6 +50,7 @@ project:
       children:
       - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
+    - file: chapters/14-animal-navigation-calibration.md
   - title: Computational Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb

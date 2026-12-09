@@ -16,6 +16,7 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 7. LiDAR and Thirty-Six-Channel Spatial Encoding.
 8. Nengo, ROS 2, and Gazebo Integration (single-cell notebook plus integration guide).
 9. Capstone: An Associative Learning Robot (synthetic learning experiment plus robot validation protocol).
+10. [Calibrating Embodied AI with Animal Navigation Data](chapters/14-animal-navigation-calibration.md) compares rodent maze behavior and spatial-cell recordings with the robot labs.
 
 Original figures, defined units, worked examples, and exercises accompany the chapters. Chapter 4 integrates spatial-cell biology and model derivations. The computational labs provide runnable notebooks and instructions.
 

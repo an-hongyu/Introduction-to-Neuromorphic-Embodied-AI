@@ -20,7 +20,7 @@ An open-field recording from DANDI 000582. The left panel shows the estimated fi
 
 ## How to analyze periodicity
 
-1. Divide two-dimensional spike counts by tracking exposure; smooth counts and dwell time separately and mask low-occupancy bins.
+1. Divide two-dimensional spike counts by tracking exposure. Smooth counts and dwell time separately and mask low-occupancy bins.
 2. Compute autocorrelation for shifts in two dimensions using valid overlapping bins. Six regularly spaced surrounding peaks indicate hexagonal periodicity. The radius of the first ring estimates spacing, and the angles of its peaks estimate orientation.
 3. Test hexagonal symmetry with a declared autocorrelation annulus. A common gridness measure compares correlations at rotations of 60° and 120° with those at 30°, 90° and 150°. Use held-out time blocks and temporal shifts of the unit’s spike train to gauge stability and the false-positive rate. Estimate phase from the fitted firing map in the original arena coordinate frame.
 

@@ -20,7 +20,7 @@ MotivationalT rat R050. The left panel overlays aligned spikes on positions with
 
 ## How to analyze the field
 
-Use $\widehat{\lambda}_b=N_b/T_b$, with $N_b$ the spike count and $T_b$ the exposure time in bin $b$. Accumulate actual tracked durations rather than counting frames whenever sampling is irregular. Match the smoothing and occupancy mask between animal and SNN estimates. On a narrow T-maze, a graph coordinate along each arm can reduce noise. Keep overlapping outbound and inbound runs distinguished by direction and retain left/right labels on the common stem. Fit the field on some passes, then evaluate held-out firing-rate prediction and compare peak location, baseline, width and spatial information.
+Use $\widehat{\lambda}_b=N_b/T_b$, with $N_b$ the spike count and $T_b$ the exposure time in bin $b$. Accumulate the observed duration of valid tracking intervals when frame spacing varies. Match the smoothing and occupancy mask between animal and SNN estimates. On a narrow T-maze, a graph coordinate along each arm can reduce noise. Keep overlapping outbound and inbound runs distinguished by direction and retain left/right labels on the common stem. Fit the field on some passes, then evaluate held-out firing-rate prediction and compare peak location, baseline, width and spatial information.
 
 ## What the experiment shows
 

@@ -26,6 +26,44 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_speed_calibration(book, base):
+    response = book.goto(base + '/chapters/animal-speed-cells/')
+    assert response and response.ok
+    selector = 'iframe[src*="speed-calibration.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    lab.locator('[data-series="calibration"]').first.wait_for()
+    assert lab.locator('[data-series="calibration"]').count() == 8
+    assert lab.locator('[data-series="validation"]').count() == 9
+    calibration = lab.locator('#calibration-error')
+    validation = lab.locator('#validation-error')
+    assert calibration.inner_text() == '6.18 Hz'
+    assert validation.inner_text() == '7.84 Hz'
+    before = lab.locator('[data-series="model"]').get_attribute('points')
+    lab.locator('#gain').fill('0')
+    assert lab.locator('[data-series="model"]').get_attribute('points') != before
+    lab.get_by_role('button', name='Fit Lab 10 model').click()
+    assert float(calibration.inner_text().split()[0]) < 0.7
+    assert float(validation.inner_text().split()[0]) < 1.6
+    lab.locator('#limit').check()
+    lab.locator('#ceiling').fill('2')
+    assert 'min(cap' in lab.locator('#formula').inner_text()
+    with book.expect_download() as event:
+        lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
+    downloaded = event.value.path().read_text().splitlines()
+    assert len(downloaded) == 11 and downloaded[1].startswith('0,5,92.64,231,')
+    lab.get_by_role('button', name='Reset').click()
+    assert calibration.inner_text() == '6.18 Hz'
+    assert lab.locator('#ceiling').is_disabled()
+    book.set_viewport_size({'width': 390, 'height': 844})
+    try:
+        child = next(frame for frame in book.frames if 'speed-calibration.html' in frame.url)
+        child.wait_for_function('document.documentElement.scrollWidth <= innerWidth + 1')
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 3')
+    finally:
+        book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def answer_adaptive(player, question, *, correct):
     assert player.locator('#adaptive-question').inner_text() == question['prompt']
     choice = question['answer'] if correct else (question['answer'] + 1) % len(question['options'])
@@ -583,6 +621,7 @@ def run_checks(base: str) -> dict:
             check_speed_bumps(book, base)
             check_fear_conditioning(book, base)
             check_head_direction_maze(book, base)
+            check_speed_calibration(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

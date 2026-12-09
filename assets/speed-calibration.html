@@ -242,6 +242,13 @@
     event.currentTarget.href = downloadUrl;
   });
   new ResizeObserver(draw).observe(chart);
+  const frame = window.frameElement;
+  if (frame?.closest(".speed-calibration-lab")) {
+    const main = document.querySelector("main");
+    new ResizeObserver(() => {
+      frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;
+    }).observe(main);
+  }
   update();
 </script>
 </body>

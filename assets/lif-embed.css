@@ -66,10 +66,9 @@ h2#references ~ h3 ~ p {
 @media(max-width:650px){.border-cells-playground > div{height:1950px}}
 
 .speed-calibration-lab {container-type:inline-size}
-.speed-calibration-lab > div {width:100% !important;padding-bottom:0 !important;height:650px}
+.speed-calibration-lab > div {width:100% !important;padding-bottom:0 !important;height:725px}
 .speed-calibration-lab iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#f3f6f9}
-@container (max-width:615px){.speed-calibration-lab > div{height:1040px}}
-@container (max-width:350px){.speed-calibration-lab > div{height:1120px}}
+@container (max-width:615px){.speed-calibration-lab > div{height:1120px}}
 
 /* The theme's translated zero-width heading permalink can exceed a narrow viewport. */
 @media(max-width:480px){

@@ -35,9 +35,10 @@ Schematic of the 24-door apparatus. The colored positions illustrate a change in
 | Lee author archive. MATLAB trial and door-segment tables for 19 mice, with door order, distance, and duration. | Lee et al., *eLife* [[3]](#animal-barnes-maze-ref-3). Author release [[4]](#animal-barnes-maze-ref-4). | [Download author ZIP](https://codeload.github.com/sebiroyerlab/Vestibule_sequences/zip/dfe178bdc391c7c946d35178c2430eb7ca8b6b93) | [Lee ZIP](https://drive.google.com/file/d/10AGl2hFiY06ArIlNp7ASMkNriLzbkGH0/view) |
 | Patel supplementary Video S3. Tracking and nose-poke demonstration. | Patel et al., *Frontiers in Behavioral Neuroscience* [[5]](#animal-barnes-maze-ref-5). | [Download Video S3](https://upload.wikimedia.org/wikipedia/commons/a/aa/An-open-source-toolbox-for-automated-phenotyping-of-mice-in-behavioral-tasks-Movie3.ogv) | [Patel Video S3](https://drive.google.com/file/d/15vg4d1qrDNkXHdZIpbUkWo0pk1sf6UMF/view) |
 | Salk AIRC example clips. Three conventional 20-hole maze trials and a derived frame-by-frame tracking export. | Salk AIRC source videos and Dutta’s NeuroTrack AI demonstration [[6]](#animal-barnes-maze-ref-6). | [Source videos](https://github.com/salk-airc/rse-takehome-2026/tree/main/data/barnes-maze) · [Tracking JSON](https://raw.githubusercontent.com/ParthaSarathiDutta/neurotrack-ai/53c2c482942e4a960d1c5858f1cdb8a130ff9602/public/example/all-clips-session.neurotrack.json) | [Salk test50](https://drive.google.com/file/d/1StTFNkxDp5kYGaEe7a_fEGoTqhfnlL43/view), [Salk test51](https://drive.google.com/file/d/1lsMZhCxRmrUQFW9uEzWg9eRoUKX-De4p/view), [Salk test53](https://drive.google.com/file/d/1ebPDjL-TZF0KkqzJn_dqK8ZfoLQgBAk5/view), [NeuroTrack JSON](https://drive.google.com/file/d/1EB1naThbK6cWH98O7CotMzvFb1nx0uNj/view) |
+| Hasantash source workbooks. Barnes Maze total and former-goal errors, search strategies, and processed dCA1/vCA1 calcium measurements. See `Figure3.xlsx` and `Figure4.xlsx`. | Hasantash et al., *Science Advances* [[10]](#animal-barnes-maze-ref-10). | [Dryad data files and README](https://doi.org/10.5061/dryad.1zcrjdg59) | Publisher archive via Dryad |
 
 ```{figure} ../assets/animal-navigation/barnes-mouse-path.webp
-:alt: Recorded body-center path from Salk test53 in video coordinates with the detected openings.
+:alt: Recorded body-center path from Salk test50 in video coordinates with the detected openings.
 
 Mouse trajectory derived from the Salk AIRC clip `test50.mp4`. Dots mark detected openings. Gaps in the trace retain missing observations from the exported tracking. Camera coordinates have their origin at the top left.
 ```
@@ -77,6 +78,57 @@ Lee et al. fitted mixture and Markov models to distributions of ordered vestibul
 
 For the [associative-learning capstone](10-associative-learning-robot.md), freeze the geometry and scoring rules across algorithms, move the goal on a declared trial, and compare animal distributions with outcomes across robot seeds. Keep success, search style and path length as separate measurements.
 
+(barnes-reversal-benchmark)=
+## Goal relocation and reversal learning
+
+In a reversal trial, the environment and landmarks stay fixed, the old escape location stops working, and an unannounced new location becomes rewarding. The first trial after relocation measures response to the unexpected change. The trials after the first confirmed discovery measure how well the new location is retained and used. An agent can discover the goal by serial exploration, then use its spatial memory to reach it directly from a new start.
+
+### Animal experiments for calibration
+
+| Study | Goal relocation | What to compare |
+| --- | --- | --- |
+| O’Leary and Brown, *Learning & Memory* (2013) [[7]](#animal-barnes-maze-ref-7) | Compared apparatus designs and behavioral measures over acquisition and reversal. | Primary errors, distance, and hole deviation were more sensitive to differences in learning than latency. Primary measures end at the first goal encounter. |
+| Laredo et al., *European Journal of Neuroscience* (2015) [[8]](#animal-barnes-maze-ref-8) | Moved the escape box 180° in California mice after five acquisition trials, then ran four daily reversal trials. | Conventional opposite-hole protocol with distance, wrong-hole entries, and former-goal entries. The reported cohorts include experimental manipulations. |
+| Tajti et al., *BioMed Research International* (2023) [[9]](#animal-barnes-maze-ref-9) | Moved a food reward by 144°. In one slow-training experiment the new goal first appeared on trial 22. | Figures 1 and 4 show longer latency and returns near the old goal on the first reversal trial, followed by relearning. The paper records first-hole angular error and distinguishes finding the hole from entering the box. |
+| Lee, Jung, and Royer, *eLife* (2024) [[3]](#animal-barnes-maze-ref-3) [[4]](#animal-barnes-maze-ref-4) | Automated 24-door maze with randomized perimeter starts, 19 mice, 15 acquisition days, and four reversal days at 10 trials per day. | The open door-level records give running time, distance, and search order. Measuring former-goal returns requires a common maze frame or an independent mapping between the old- and new-goal frames. |
+| Hasantash et al., *Science Advances* (2025) [[10]](#animal-barnes-maze-ref-10) | Changed the escape location by a reported 135° after five acquisition days. | Figures 3 and 4 and the Dryad workbooks distinguish visits to the old goal from other errors and relate search behavior to dorsal and ventral CA1. Use control cohorts for behavioral comparison. |
+
+### What changed in Lee’s open data
+
+For each recorded trial, stop at the first released segment that ends at door 0, the current goal. Sum the recorded running times and distances through that segment and count earlier wrong-door arrivals, including repeats. Compute a median within each mouse in each block, then a median across mice. The released tables omit vestibule dwell intervals and some goal arrivals. Running-segment time measures part of the trial. The archive alone cannot establish elapsed release-to-goal time, timeout rate, or full frame-by-frame trajectories.
+
+| Trial block | Recorded goal arrivals / available trials | Running-segment time (s) | Running-segment distance (cm) | Wrong-door arrivals |
+| --- | ---: | ---: | ---: | ---: |
+| Last 10 acquisition trials | 188/188 | 5.0 | 95 | 3.5 |
+| First relocation trial (R1) | 19/19 | 31.2 | 316 | 8.0 |
+| R2–R10 | 168/171 | 15.8 | 215 | 6.0 |
+| R11–R20 | 164/188 | 10.0 | 155 | 5.5 |
+| R21–R30 | 171/189 | 7.9 | 113 | 5.0 |
+| R31–R40 | 161/188 | 7.2 | 126 | 5.0 |
+
+```{figure} ../assets/animal-navigation/barnes-reversal.webp
+:alt: Across 19 mice, recorded running time, distance, and wrong-door arrivals rise after relocation, then generally decline in later reversal blocks.
+
+Reanalysis of the Lee et al. open data [[4]](#animal-barnes-maze-ref-4). Bars span the middle half of mouse-level medians. The shaded region marks reversal. The figure includes trials with a recorded arrival at the goal. [Analysis script](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_barnes_reversal_figure.py).
+```
+
+### Robot and reinforcement-learning benchmark
+
+Train the neuromorphic controller and a PPO or recurrent PPO policy with the original goal active [[11]](#animal-barnes-maze-ref-11). Use the same maze, sensor stream, action limits, reset rules, and scoring function. For an opposite-hole test, keep the landmarks and geometry fixed, move the goal 180°, and counterbalance the original goal, new goal, and start poses across independent seeds. Reveal identical success or failure feedback at hole inspection. Keep the pretrained representations and policies at the switch. Quantify transfer by comparing with a fresh run at the new goal under the same interaction budget. Record reward shaping, online memory, and all policy updates.
+
+Run two evaluations. In **unannounced relocation**, both controllers start from their acquired policies and search for the new goal under the same trial limit. In **navigation after matched discovery**, give each controller one equivalent confirmed encounter with the new goal, then evaluate from held-out starts. Record whether that encounter comes from search or is supplied by the protocol.
+
+| Outcome | Operational definition |
+| --- | --- |
+| **Primary latency** | Seconds from trial release to the first confirmed inspection of the current goal. Report entry latency separately if entry is a distinct event. Treat trials without a confirmed inspection as right-censored in time-to-event analysis. |
+| **Recovery after relocation** | Trials, transitions, and cumulative interaction seconds from R1 to the first sequence of three consecutive new-goal-first trials. Count recovery at the third trial and report how many mice or seeds reach the criterion within budget. Three consecutive trials is a proposed scoring rule. |
+| **Accuracy and perseveration** | Report the proportion of trials that find the new goal within the time limit and the proportion that check it first. Count old-goal checks separately from other wrong checks. Include failures in both proportions. |
+| **Trajectory and search strategy** | Report path length to the first goal check and path efficiency, defined as shortest traversable distance divided by observed distance to the goal. Keep failures visible with the path traveled before timeout. Save timestamped positions, heading, and ordered hole checks. Scale position by maze radius and measure consecutive checks of adjacent holes in the same direction to characterize serial search. |
+
+Plot the last acquisition window, R1, and subsequent reversal trials on the same trial axis. Show early post-switch trajectories with both goals marked. Report uncertainty across mice or independent robot seeds. Compare absolute seconds by platform and use door checks, trial counts, and normalized distance to compare search behavior. Log movement speed to help interpret latency differences.
+
+Foster et al. modeled relocation of a hidden platform in a simulated Morris water maze with a temporal-difference controller and a coordinate-based memory that enabled one-trial updating [[12]](#animal-barnes-maze-ref-12). Banino et al. evaluated one-shot return to a hidden goal in an open-field navigation task with grid-like representations and deep RL [[13]](#animal-barnes-maze-ref-13). These studies motivate the matched-discovery test. Barreto et al. evaluated successor features across changes to rewards in a fixed four-room environment, providing a transfer-oriented RL comparison when a reusable spatial representation is central to the hypothesis [[14]](#animal-barnes-maze-ref-14). To obtain a comparable Barnes Maze result, run the RL baseline on the shared maze under the same scoring rules.
+
 ## References
 
 (animal-barnes-maze-ref-1)=
@@ -96,3 +148,27 @@ For the [associative-learning capstone](10-associative-learning-robot.md), freez
 
 (animal-barnes-maze-ref-6)=
 [6] P. S. Dutta, “NeuroTrack AI,” GitHub. [Online]. Available: [Derived tracking and analysis export](https://github.com/ParthaSarathiDutta/neurotrack-ai/tree/53c2c482942e4a960d1c5858f1cdb8a130ff9602/public/example) and [source recordings from Salk AIRC](https://github.com/salk-airc/rse-takehome-2026/tree/main/data/barnes-maze).
+
+(animal-barnes-maze-ref-7)=
+[7] T. P. O’Leary and R. E. Brown, “Optimization of apparatus design and behavioral measures for the assessment of visuo-spatial learning and memory of mice on the Barnes maze,” *Learn. Mem.*, vol. 20, no. 2, pp. 85–96, 2013, doi: [10.1101/lm.028076.112](https://pubmed.ncbi.nlm.nih.gov/23322557/).
+
+(animal-barnes-maze-ref-8)=
+[8] S. A. Laredo, M. Q. Steinman, C. F. Robles, E. Ferrer, B. J. Ragen, and B. C. Trainor, “Effects of defeat stress on behavioral flexibility in males and females: Modulation by the mu-opioid receptor,” *Eur. J. Neurosci.*, vol. 41, no. 4, pp. 434–441, 2015, doi: [10.1111/ejn.12824](https://doi.org/10.1111/ejn.12824).
+
+(animal-barnes-maze-ref-9)=
+[9] B. T. Tajti, O. Yoon, A. J. Ernyey, A. Gáspár, B. T. Varga, and I. Gyertyán, “Using appetitive motivation to train mice for spatial learning in the Barnes maze,” *BioMed Res. Int.*, vol. 2023, Art. no. 6625491, 2023, doi: [10.1155/2023/6625491](https://doi.org/10.1155/2023/6625491).
+
+(animal-barnes-maze-ref-10)=
+[10] M. Hasantash, Y. Li, A. Torres-Herraez, C. Kellendonk, and C. Anacker, “Complementary roles of dorsal and ventral hippocampus in the flexible adaptation of goal-directed behavior,” *Sci. Adv.*, vol. 11, no. 48, Art. no. eadx7514, 2025, doi: [10.1126/sciadv.adx7514](https://doi.org/10.1126/sciadv.adx7514). [Online]. Available: [Dryad source data](https://doi.org/10.5061/dryad.1zcrjdg59).
+
+(animal-barnes-maze-ref-11)=
+[11] J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, “Proximal policy optimization algorithms,” *arXiv*, Jul. 2017, doi: [10.48550/arXiv.1707.06347](https://doi.org/10.48550/arXiv.1707.06347).
+
+(animal-barnes-maze-ref-12)=
+[12] D. J. Foster, R. G. M. Morris, and P. Dayan, “A model of hippocampally dependent navigation, using the temporal difference learning rule,” *Hippocampus*, vol. 10, no. 1, pp. 1–16, 2000, doi: [10.1002/(SICI)1098-1063(2000)10:1%3C1::AID-HIPO1%3E3.0.CO%3B2-1](https://pubmed.ncbi.nlm.nih.gov/10706212/).
+
+(animal-barnes-maze-ref-13)=
+[13] A. Banino et al., “Vector-based navigation using grid-like representations in artificial agents,” *Nature*, vol. 557, no. 7705, pp. 429–433, 2018, doi: [10.1038/s41586-018-0102-6](https://doi.org/10.1038/s41586-018-0102-6).
+
+(animal-barnes-maze-ref-14)=
+[14] A. Barreto et al., “Successor features for transfer in reinforcement learning,” in *Adv. Neural Inf. Process. Syst.*, vol. 30, 2017. [Online]. Available: [NeurIPS proceedings](https://proceedings.neurips.cc/paper/2017/hash/350db081a661525235354dd3e19b8c05-Abstract.html).

@@ -8,6 +8,12 @@ title: "10.5 Head-Direction Cells"
 
 Taube et al. tracked head angle in freely moving rats and measured how postsubicular units fired across directions [[1]](#animal-head-direction-cells-ref-1). Peyrache et al. tracked red and blue head-mounted LEDs while mice foraged in a small arena and recorded populations in the anterodorsal thalamus and postsubiculum. Sleep epochs before and after foraging let the authors ask whether relationships among the cells persist without external heading cues [[2]](#animal-head-direction-cells-ref-2).
 
+```{figure} ../assets/animal-navigation/head-direction-cells-setup.webp
+:alt: A mouse forages in a 53 by 46 centimetre arena wearing red and blue tracking LEDs, with thalamic and postsubicular recording and sleep before and after the awake epoch.
+
+Peyrache et al. setup redrawn from the paper’s Methods [[2]](#animal-head-direction-cells-ref-2). Estimate the head axis from the two LEDs during waking and compare the organization of simultaneous activity during the pre- and post-foraging sleep epochs.
+```
+
 ## What the instruments produced
 
 DANDI 000056 contains spike times, paired LED series or other session-specific head-tracking data, and session metadata. `Mouse32-140822` contains paired LED camera coordinates and unit annotations. Mask invalid samples for either LED. Establish which LED is forward and which direction zero denotes before comparing a preferred firing angle with Gazebo yaw [[3]](#animal-head-direction-cells-ref-3).
@@ -17,6 +23,12 @@ DANDI 000056 contains spike times, paired LED series or other session-specific h
 
 DANDI mouse session `Mouse32-140822`. The measured camera angle is the red-to-blue LED axis with the image y-axis reversed. The analysis uses only the archived wake epoch. Left, time spent at each angle. Right, firing rate divided by exposure for an author-labeled head-direction cell. Absolute angle is relative to the chosen LED axis.
 ```
+
+### Data sources and downloads
+
+| Dataset and contents | Associated publication | Original download | Google Drive copy |
+| --- | --- | --- | --- |
+| DANDI 000056. Paired LED series, units, and epoch information for the head-direction example. | Peyrache et al., *Nature Neuroscience* [[2]](#animal-head-direction-cells-ref-2). DANDI release [[3]](#animal-head-direction-cells-ref-3). | [Pinned collection](https://dandiarchive.org/dandiset/000056/0.261106.1949) · [Download Mouse32 NWB](https://api.dandiarchive.org/api/assets/fca18e96-673f-47c2-9db6-f924c9324cb3/download/) | [Mouse32 NWB](https://drive.google.com/file/d/1RFSuwOoYpyWbldKX7_KFKgBLPGDS8I8x/view), [Mouse28 NWB](https://drive.google.com/file/d/1tHzMOBuGc7WoO2ySVbGiK_S2QXym_1-E/view) |
 
 ## How to analyze directional tuning
 

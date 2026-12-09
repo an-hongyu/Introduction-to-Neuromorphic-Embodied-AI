@@ -39,12 +39,21 @@ config = yaml.safe_load((ROOT / "myst.yml").read_text())
 toc = config["project"]["toc"]
 group_index = next(i for i, item in enumerate(toc) if item.get("title") == "Encoding, Sensing, and Embodied Learning")
 children = toc[group_index]["children"]
-assert [item.get("file") for item in children[-2:]] == [
-    "chapters/10-associative-learning-robot.md",
-    "chapters/14-animal-navigation-calibration.md",
-]
+assert children[-1]["file"] == "chapters/10-associative-learning-robot.md"
 assert not any(item.get("file") == CHAPTER for item in children)
-assert toc[group_index + 1]["title"] == "Computational Laboratories"
+calibration = toc[group_index + 1]
+assert calibration["file"] == "chapters/14-animal-navigation-calibration.md"
+assert [item["file"] for item in calibration["children"]] == [
+    "chapters/animal-barnes-maze.md",
+    "chapters/animal-t-maze.md",
+    "chapters/animal-place-cells.md",
+    "chapters/animal-grid-cells.md",
+    "chapters/animal-head-direction-cells.md",
+    "chapters/animal-border-cells.md",
+    "chapters/animal-speed-cells.md",
+    "chapters/animal-time-cells.md",
+]
+assert toc[group_index + 2]["title"] == "Computational Laboratories"
 research = next(item for item in toc if item.get("title") == "Research")
 assert research["children"][0]["file"] == "chapters/research.md"
 assert research["children"][1] == {"file": CHAPTER}

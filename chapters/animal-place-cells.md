@@ -8,6 +8,12 @@ title: "10.3 Place Cells"
 
 O’Keefe and Dostrovsky reported spatially selective hippocampal firing in freely moving rats [[1]](#animal-place-cells-ref-1). A place-field experiment aligns a tracked path with timestamped spikes from an individual neuron. Places are visited unevenly, so a cluster of spike markers on a plot only identifies a candidate field until time spent at those locations is considered. The MotivationalT rat T-maze provides a paired CA1 and tracking example for making this distinction [[2]](#animal-place-cells-ref-2).
 
+```{figure} ../assets/animal-navigation/place-cells-setup.webp
+:alt: Carey’s T-maze and parallel position-camera and dorsal CA1 tetrode streams for locating a spike on the track.
+
+Recording arrangement for the MotivationalT CA1 example. The overhead camera tracks the animal on the elevated maze while tetrodes record neural activity. Use their shared clock to assign each spike to a position [[2]](#animal-place-cells-ref-2). [Original experiment and task figure](https://www.nature.com/articles/s41593-019-0464-6#Fig1).
+```
+
 ## What the instruments produced
 
 The video tracker measured XY over time and tetrode recordings provided individual spike times. In the teaching example, both streams come from the archived trial intervals of rat `R050`, session `R050-2014-03-30`. Read tracking and spikes on their shared clock, convert the video axes with the session keys and discard samples across tracking gaps. Keep the arm and trial labels for route-specific comparisons.
@@ -17,6 +23,14 @@ The video tracker measured XY over time and tetrode recordings provided individu
 
 MotivationalT rat R050. The left panel overlays aligned spikes on positions within archived trial intervals. The right panel divides smoothed spike counts by smoothed dwell time on a 4 cm grid and masks bins with absent or insufficient tracking support. See the figure script for the unit file and thresholds.
 ```
+
+Wood et al. used the shared T-maze stem to compare firing across trial contexts [[3]](#animal-place-cells-ref-3).
+
+### Data sources and downloads
+
+| Dataset and contents | Associated publication | Original download | Google Drive copy |
+| --- | --- | --- | --- |
+| MotivationalT R050, 2014-03-30. The example field uses camera positions, sorted CA1 spikes and archived trial intervals. | Carey, Tanaka, and van der Meer, *Nature Neuroscience* [[4]](#animal-place-cells-ref-4). DataLad release [[2]](#animal-place-cells-ref-2). | [MotivationalT sessions](https://datasets.datalad.org/?dir=/labs/mvdm/MotivationalT) | [R050 ZIP](https://drive.google.com/file/d/1RPukqigwWB6IaAUKFkh4xthpLz7jnIbh/view), [R042 ZIP](https://drive.google.com/file/d/1-oCZSjtTO6ypuAEFZ-hKvXoLNNjhmN2A/view), [R044 ZIP](https://drive.google.com/file/d/1Exn0FZwylMNGzrFkFqFi66tZP4UDmABV/view) |
 
 ## How to analyze the field
 
@@ -36,3 +50,6 @@ The early result was that location is reflected in hippocampal firing. The T-maz
 
 (animal-place-cells-ref-3)=
 [3] E. R. Wood, P. A. Dudchenko, R. J. Robitsek, and H. Eichenbaum, “Hippocampal neurons encode information about different types of memory episodes occurring in the same location,” *Neuron*, vol. 27, no. 3, pp. 623–633, 2000, doi: [10.1016/S0896-6273(00)00071-4](https://pubmed.ncbi.nlm.nih.gov/11055443/).
+
+(animal-place-cells-ref-4)=
+[4] A. A. Carey, Y. Tanaka, and M. A. A. van der Meer, “Reward revaluation biases hippocampal replay content away from the preferred outcome,” *Nat. Neurosci.*, vol. 22, pp. 1450–1459, 2019, doi: [10.1038/s41593-019-0464-6](https://www.nature.com/articles/s41593-019-0464-6).

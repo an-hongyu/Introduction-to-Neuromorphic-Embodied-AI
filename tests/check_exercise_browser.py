@@ -78,7 +78,7 @@ def check_border_calibration(book, base):
     selector = 'iframe[src*="border-calibration.html"]'
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
-    lab.locator('[data-lidar-ray]').first.wait_for()
+    lab.locator('[data-lidar-ray]').first.wait_for(state='attached')
     assert lab.locator('[data-lidar-ray]').count() == 36
     assert lab.locator('[data-series="calibration"]').count() == 10
     assert lab.locator('[data-series="validation"]').count() == 10

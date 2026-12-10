@@ -23,6 +23,9 @@ try:
         expect(page.locator("#time")).to_have_attribute("max", "45049")
         expect(page.locator("#readout")).to_contain_text("130 simulated spikes")
         assert page.evaluate("BjerknesData.trials.map(t => t.spikeUs.length)") == [177, 197, 153]
+        # Glancing LiDAR rays far north of the barrier tip cannot excite its field.
+        assert page.evaluate("BjerknesModel.scan(32, 60, 0, true, 'aligned')") > 30
+        assert abs(page.evaluate("BjerknesModel.scan(32, 12, 0, true, 'aligned')") - 2) < 1e-6
         page.locator("#speed").select_option("60")
         page.get_by_role("button", name="Play replay").click()
         page.wait_for_function("Number(document.querySelector('#time').value) > 50")
@@ -40,7 +43,7 @@ try:
         expect(page.locator("#width")).to_be_disabled()
         expect(page.locator("#gain")).to_have_value("38")
         page.locator("#trial").select_option("1")
-        expect(page.locator("#error")).to_have_text("0.84 Hz")
+        expect(page.locator("#error")).to_have_text("0.66 Hz")
         strip = page.get_by_role("row", name="Left of inserted barrier")
         expect(strip).to_contain_text("0.60")
         expect(strip).to_contain_text("1.96")
@@ -63,7 +66,7 @@ try:
             .filter(point => point.y > BjerknesModel.WALL.top).length === 2
         """)
         page.locator("#motion").select_option("replay")
-        expect(page.locator("#error")).to_have_text("0.84 Hz")
+        expect(page.locator("#error")).to_have_text("0.66 Hz")
         page.set_viewport_size({"width": 320, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         assert not errors, errors

@@ -8,6 +8,7 @@ const BjerknesModel = (() => {
   const MIN_DWELL = 1;
   const WALL = { left: 34, right: 35, top: 36 };
   const RAYS = 36;
+  const EAST_APERTURE = Math.cos(Math.PI / 4);
   const NO_RETURN = Infinity;
   const CLOSE_BAND = 10;
   const defaults = { width: 6, gain: 0.038, tau: 240 };
@@ -61,7 +62,7 @@ const BjerknesModel = (() => {
     const tx = dx > 0 ? (SIZE - x) / dx : dx < 0 ? -x / dx : Infinity;
     const ty = dy > 0 ? (SIZE - y) / dy : dy < 0 ? -y / dy : Infinity;
     let range = Math.min(tx, ty);
-    let normal = tx <= ty && dx > 0 ? range * dx : NO_RETURN;
+    let normal = tx <= ty && dx >= EAST_APERTURE ? range * dx : NO_RETURN;
     if (barrier) {
       if (dx !== 0) {
         const face = dx > 0 ? WALL.left : WALL.right;
@@ -69,7 +70,7 @@ const BjerknesModel = (() => {
         const hitY = y + t * dy;
         if (t >= 0 && t < range && hitY >= 0 && hitY <= WALL.top) {
           range = t;
-          normal = dx > 0 && surfaces === "aligned" ? t * dx : NO_RETURN;
+          normal = dx >= EAST_APERTURE && surfaces === "aligned" ? t * dx : NO_RETURN;
         }
       }
       if (dy < 0) {

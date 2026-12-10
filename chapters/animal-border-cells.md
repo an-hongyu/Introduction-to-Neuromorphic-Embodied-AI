@@ -63,7 +63,7 @@ Three trials of the same adult-rat MEC unit. The gray path and red events above 
 (border-bjerknes-robot-lab)=
 ### Interactive Bjerknes robot lab
 
-Replay the three recordings of unit `t6c1` side by side with a virtual robot. Both use the same 50 Hz XY samples. The robot points along the direction of motion. Its 36 LiDAR rays measure distance to the right wall and, when enabled, to the aligned face of the inserted barrier. The barrier is modeled as a segment about 35 cm from the west wall extending 36 cm north from the south wall, based on the gap in the recorded trajectory. This is an approximation of the trial geometry.
+Replay the three recordings of unit `t6c1` side by side with a virtual robot. Both use the same 50 Hz XY samples. The robot points along the direction of motion. Its 36-ray LiDAR scans the full arena. Returns within 45° of east contribute the wall-normal distance to the right wall and, when enabled, to the aligned face of the inserted barrier. The barrier is modeled as a segment about 35 cm from the west wall extending 36 cm north from the south wall, based on the gap in the recorded trajectory. This is an approximation of the trial geometry.
 
 [Open the three-trial robot lab at full width](/border-bjerknes-interactive.html).
 

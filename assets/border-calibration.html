@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibrate a LiDAR-driven border cell</title>
+  <link rel="stylesheet" href="lif-calibration.css">
+</head>
+<body data-calibration="border">
+<main>
+  <div class="layout">
+    <section class="panel" aria-labelledby="exercise-title">
+      <h1 id="exercise-title">Fit the rat’s boundary tuning</h1>
+      <p class="source">Real rat recording · MEC unit 6 · fixed south wall · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
+      <div class="legend" aria-label="Legend">
+        <span class="calibration-key">Rat · calibration</span>
+        <span class="validation-key">Rat · validation</span>
+        <span class="model-key">LIF prediction</span>
+      </div>
+      <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
+      <div class="scores" aria-label="Model error">
+        <div class="score"><span id="calibration-label">Calibration RMSE</span><output id="calibration-error" aria-labelledby="calibration-label">—</output></div>
+        <div class="score"><span id="validation-label">Validation RMSE</span><output id="validation-error" aria-labelledby="validation-label">—</output></div>
+      </div>
+      <p class="hint">Lower error means a closer match. Each score weights shared bins by their recorded time. Firing-rate points require at least 5 s of tracking in that block.</p>
+      <a id="csv" class="download" href="#" download="rat-boundary-tuning.csv">Download binned data and model rates (CSV)</a>
+    </section>
+    <section class="panel" aria-labelledby="model-title">
+      <h2 id="model-title">LiDAR-driven LIF neuron</h2>
+      <p class="formula">I(d) = I₀ + G exp(−d²/2σ²)</p>
+      <div class="parameter">
+        <label for="baseline">Bias current <output id="baseline-value" for="baseline"></output></label>
+        <input id="baseline" type="range" min="0" max="0.35" step="0.0001" value="0.13" aria-describedby="baseline-note">
+        <p id="baseline-note" class="hint">Sets the input current at large wall distances.</p>
+      </div>
+      <div class="parameter">
+        <label for="gain">Wall current gain <output id="gain-value" for="gain"></output></label>
+        <input id="gain" type="range" min="0" max="0.60" step="0.0001" value="0.18" aria-describedby="gain-note">
+        <p id="gain-note" class="hint">Adds more current near the selected wall.</p>
+      </div>
+      <div class="parameter">
+        <label for="field-width">Gaussian width <output id="field-width-value" for="field-width"></output></label>
+        <input id="field-width" type="range" min="5" max="80" step="1" value="30" aria-describedby="field-note">
+        <p id="field-note" class="hint">Sets how far the wall-driven current extends into the arena.</p>
+      </div>
+      <div class="parameter">
+        <label for="tau">Membrane time constant <output id="tau-value" for="tau"></output></label>
+        <input id="tau" type="range" min="60" max="300" step="5" value="120" aria-describedby="tau-note">
+        <p id="tau-note" class="hint">A longer time constant slows charging toward threshold.</p>
+      </div>
+      <div class="parameter">
+        <label for="threshold">Spike threshold <output id="threshold-value" for="threshold"></output></label>
+        <input id="threshold" type="range" min="-60" max="-48" step="1" value="-50" aria-describedby="threshold-note">
+        <p id="threshold-note" class="hint">Crossing emits a spike, resets to −65 mV, and starts a 2 ms refractory period.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="fit">Fit bias and gain</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p class="hint">Fit uses the first 60% of the recording at the selected field width, time constant, and threshold. The last 40% is held out.</p>
+    </section>
+  </div>
+  <section class="panel membrane" aria-labelledby="trace-title">
+    <h2 id="trace-title">Simulated LiDAR, membrane voltage, and spikes</h2>
+    <div class="lidar-probe">
+      <div>
+        <div class="parameter">
+          <label for="probe-distance">Move sensor from wall <output id="probe-distance-value" for="probe-distance"></output></label>
+          <input id="probe-distance" type="range" min="3" max="97" step="1" value="20">
+        </div>
+        <div class="parameter">
+          <label for="probe-yaw">Sensor heading <output id="probe-yaw-value" for="probe-yaw"></output></label>
+          <input id="probe-yaw" type="range" min="-180" max="180" step="5" value="-90">
+        </div>
+        <p class="hint">Forward beam <output id="forward-range"></output> · reconstructed south-wall distance <output id="sensed-distance"></output></p>
+      </div>
+      <svg id="lidar-scan" role="img" aria-labelledby="lidar-scan-title"></svg>
+    </div>
+    <p class="hint" id="probe-response"><output id="probe-current"></output> input · <output id="probe-rate"></output> steady-state firing · <output id="probe-spikes"></output> in this trace</p>
+    <svg id="trace" role="img" aria-labelledby="trace-chart-title trace-chart-description"></svg>
+  </section>
+  <noscript><p>Enable JavaScript to compare the model with the recorded curve.</p></noscript>
+</main>
+<script src="border-calibration-data.js"></script>
+<script src="border-cell-model.js"></script>
+<script src="lif-calibration.js"></script>
+</body>
+</html>

@@ -31,12 +31,33 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 | Van Wijngaarden boundary-coding dataset. The authors’ `data_share.mat` and field descriptions. | Van Wijngaarden, Babl, and Ito, *eLife* [[2]](#animal-border-cells-ref-2). Dryad release [[3]](#animal-border-cells-ref-3). | [Dryad source files](https://datadryad.org/dataset/doi%3A10.5061/dryad.8cz8w9gnj) | Available from Dryad. |
 | Giocomo lab MEC example, `data_for_cell77.mat`. One unit with position and binned spikes. | Hardcastle et al., *Neuron* [[4]](#animal-border-cells-ref-4). | [Download original MAT](https://raw.githubusercontent.com/GiocomoLab/ln-model-of-mec-neurons/643386b5e7bece1a7de6713b79cae2d375caea19/data_for_cell77.mat) | [MEC cell 77 MAT](https://drive.google.com/file/d/1pfswP9MUyEDPO3MpDW06JzT93Y0FZf3o/view) |
 | G-Node theta and running dataset. Author-labeled border, grid, head-direction and speed units. | Kropff et al., *Neuron* [[6]](#animal-border-cells-ref-6). G-Node release [[5]](#animal-border-cells-ref-5). | [G-Node recordings, session keys and Axona tracking](https://gin.g-node.org/KISN/Theta_acceleration_data) | [Spikes part 1](https://drive.google.com/file/d/1z9ovOBQkdC0DBwryHrsTPRjwM2QUgEBN/view), [Spikes part 2](https://drive.google.com/file/d/1ZGhZw9g0uEX_xr7pbA18lWsmXKDxfb0k/view), [Spikes part 3](https://drive.google.com/file/d/1Ny4Z_ZNgvsGHs-TTKeLasVmQgzK3aLtj/view), [Open-field part 1](https://drive.google.com/file/d/1w3sAqG3ADy15bv1e1gEsAUd7_T-r3yiZ/view), [Open-field part 2](https://drive.google.com/file/d/1n6qWvk_G0YYwQESkzNn2uqZpJAx32yrl/view). [Session sheet](https://docs.google.com/spreadsheets/d/1CavaSM-ZNpBKC1GYwZzXASjB1BMwm5_5/edit). Use the reconstruction commands in the [Drive folder README](https://drive.google.com/drive/folders/1Pro96880vMVayrONI5wJmVzOmTB9wVWe). |
+| Sargolini open-field recording `10073-17010302`. Rat tracking and spike times for MEC unit 6 (`t3c4`), used in the interactive experiment. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download example NWB](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) | [10073 NWB](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) |
 
 ## How to analyze boundary tuning
 
 1. Calibrate arena geometry from the recording and define the actual wall segments. Calculate the nearest distance to each wall and the bearing from the animal’s heading to the nearest point on that wall.
 2. Estimate occupancy-normalized firing across wall identity and distance, then across relative bearing and distance. Compare held-out prediction and include position, speed and heading controls. A border score uses how extensively the firing field touches a wall and how far the firing distribution lies from walls. It requires a declared field threshold and a reference null.
 3. Validate on headings held out from fitting and on trials with a new barrier. In the robot lab, record the true wall geometry as well as the LiDAR ranges. Forward range depends on heading as well as wall distance.
+
+(border-calibration-lab)=
+## Interactive experiment · LiDAR-to-LIF border calibration
+
+Use the same selected-wall encoder as the [Chapter 7 robot lab](08-lidar-encoding.md). Cast 36 body-relative LiDAR rays and transform their returns into world coordinates. Estimate the distance $\hat d$ to the south wall from the projected endpoints. The LIF neuron receives $I(\hat d)=I_0+G\exp[-\hat d^2/(2\sigma^2)]$. Adjust the bias current $I_0$, peak wall current $G$, Gaussian width $\sigma$, membrane time constant, and spike threshold. Voltage crosses threshold, emits a spike, and resets to $-65$ mV for a 2 ms refractory period. The tuning line shows steady-state firing at each input distance. The lower plot shows the simulated membrane voltage and spikes at the probe position.
+
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html
+:label: border-calibration-interactive
+:class: border-calibration-lab
+:title: Compare a LiDAR-driven LIF neuron with measured rat firing rates
+:width: 100%
+```
+
+[Open the experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html).
+
+1. **Turn at a fixed position.** Rotate the probe from −90° to 90°. The forward beam changes from 20 cm to 80 cm at the default position. The wall distance reconstructed from the full scan stays at 20 cm. Compare the two readings and the LIF output.
+2. **Calibrate the wall response.** Move the probe toward and away from the wall. Adjust the Gaussian width to change the distance at which the current declines. Use **Fit bias and gain** to fit the first 60% of the recording at the displayed membrane settings, then compare the held-out error.
+3. **Read the mismatch.** The calibration block peaks at 10–20 cm and the validation block at 30–40 cm. Identify where a wall-centered Gaussian follows the recorded rates and where it misses them.
+
+The measured points use position and spikes from Sargolini MEC unit 6 [[8]](#animal-border-cells-ref-8). The session was recorded in a 1 m square enclosure. This exercise models its walls at ±50 cm in the tracking coordinate system. It replays the logged positions through ideal LiDAR at a fixed heading, using the same wall-distance estimator as the interactive probe. The LiDAR scans and membrane traces are simulated. The rates are measured spike counts divided by occupied time in 10 cm scan-distance bins, with a minimum of 5 s per block. This is a within-session fit to a boundary-tuning example. Establishing border-cell identity requires tests across wall configurations and behavioral covariates. [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_border_calibration_data.py).
 
 ## What the authors found
 
@@ -61,3 +82,9 @@ Solstad et al. found entorhinal cells that fired near geometric boundaries and c
 
 (animal-border-cells-ref-6)=
 [6] E. Kropff, J. E. Carmichael, E. I. Moser, and M.-B. Moser, “Frequency of theta rhythm is controlled by acceleration, but not speed, in running rats,” *Neuron*, vol. 109, no. 6, pp. 1029–1039.e8, 2021, doi: [10.1016/j.neuron.2021.01.017](https://pubmed.ncbi.nlm.nih.gov/33567253/).
+
+(animal-border-cells-ref-7)=
+[7] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” *Science*, vol. 312, no. 5774, pp. 758–762, 2006, doi: [10.1126/science.1125572](https://www.science.org/doi/10.1126/science.1125572).
+
+(animal-border-cells-ref-8)=
+[8] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000582/0.251111.2151).

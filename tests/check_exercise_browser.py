@@ -72,6 +72,41 @@ def check_speed_calibration(book, base):
         book.set_viewport_size({'width': 1500, 'height': 1000})
 
 
+def check_border_calibration(book, base):
+    response = book.goto(base + '/chapters/animal-border-cells/')
+    assert response and response.ok
+    selector = 'iframe[src*="border-calibration.html"]'
+    book.locator(selector).scroll_into_view_if_needed()
+    lab = book.frame_locator(selector)
+    lab.locator('[data-lidar-ray]').first.wait_for(state='attached')
+    assert lab.locator('[data-lidar-ray]').count() == 36
+    assert lab.locator('[data-series="calibration"]').count() == 10
+    assert lab.locator('[data-series="validation"]').count() == 10
+    assert lab.locator('#forward-range').inner_text() == '20.0 cm'
+    rate = lab.locator('#probe-rate').inner_text()
+    assert lab.locator('[data-spike]').count() > 0
+    lab.locator('#probe-yaw').fill('90')
+    assert lab.locator('#forward-range').inner_text() == '80.0 cm'
+    assert lab.locator('#sensed-distance').inner_text() == '20.0 cm'
+    assert lab.locator('#probe-rate').inner_text() == rate
+    lab.locator('#probe-distance').fill('95')
+    assert lab.locator('#probe-rate').inner_text() == '0.00 Hz'
+    lab.get_by_role('button', name='Reset').click()
+    lab.get_by_role('button', name='Fit bias and gain').click()
+    assert float(lab.locator('#validation-error').inner_text().split()[0]) < 2
+    with book.expect_download() as event:
+        lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
+    rows = event.value.path().read_text().splitlines()
+    assert len(rows) == 11 and rows[0].startswith('lidar_distance_low_cm,lidar_distance_high_cm,')
+    book.set_viewport_size({'width': 390, 'height': 844})
+    try:
+        child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
+        child.wait_for_function('document.documentElement.scrollWidth <= innerWidth + 1')
+        child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 3')
+    finally:
+        book.set_viewport_size({'width': 1500, 'height': 1000})
+
+
 def answer_adaptive(player, question, *, correct):
     assert player.locator('#adaptive-question').inner_text() == question['prompt']
     choice = question['answer'] if correct else (question['answer'] + 1) % len(question['options'])
@@ -630,6 +665,7 @@ def run_checks(base: str) -> dict:
             check_fear_conditioning(book, base)
             check_head_direction_maze(book, base)
             check_speed_calibration(book, base)
+            check_border_calibration(book, base)
             response = book.goto(base + '/exercises/ch8/')
             assert response and response.status == 200
             frame_element = book.locator('iframe[src*="exercise-practice.html"]')

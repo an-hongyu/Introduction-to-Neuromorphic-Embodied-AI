@@ -31,6 +31,13 @@ project:
   - assets/border-calibration.html
   - assets/border-calibration-data.js
   - assets/border-calibration-wall-data.js
+  - assets/calibration-track.js
+  - assets/calibration-markers.js
+  - assets/place-calibration.html
+  - assets/place-calibration.js
+  - assets/place-calibration-data.js
+  - assets/place-calibration-model.js
+  - assets/animal-navigation/grieves-ca1-place-cell.zip
   - assets/border-bjerknes-interactive.html
   - assets/border-bjerknes.css
   - assets/border-bjerknes-interactive.js

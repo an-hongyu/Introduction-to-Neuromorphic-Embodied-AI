@@ -70,3 +70,5 @@ th:first-child, td:first-child { text-align: left; }
 #fit-status, #drive-note { font-size: .85rem; }
 footer { font-size: .78rem; margin-top: 10px; }
 a { color: #0a6577; }
+
+.correlation-scale i { background: linear-gradient(to right, #20519d, #fafafa, #b1212d); }

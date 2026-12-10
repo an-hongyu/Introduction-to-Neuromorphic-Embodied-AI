@@ -1,15 +1,20 @@
 "use strict";
 
 (() => {
-  const model = PlaceCalibration;
+  const isGrid = document.body.dataset.cell === "grid";
+  const model = isGrid ? GridCalibration : PlaceCalibration;
+  const source = isGrid ? GridCalibrationData : PlaceCalibrationData;
+  const grid = isGrid ? GridCalibrationMetrics : null;
   const byId = id => document.getElementById(id);
   const trial = byId("trial"), motion = byId("motion");
   const time = byId("time"), play = byId("play"), lock = byId("lock");
-  const knobs = ["x", "y", "width", "gain"].map(byId);
+  const knobs = [...document.querySelectorAll(".knobs input")];
+  const mapView = byId("map-view");
+  const showAutocorrelation = () => mapView?.value === "autocorrelation";
   const plots = ["rat-track", "robot-track", "rat-map", "robot-map"].map(byId);
   const bases = plots.slice(0, 2).map(() => document.createElement("canvas"));
-  const trials = PlaceCalibrationData.trials.map(data => {
-    const track = CalibrationTrack.decode(data, PlaceCalibrationData.scale);
+  const trials = source.trials.map(data => {
+    const track = CalibrationTrack.decode(data, source.scale);
     return { track, estimated: model.localizeTrack(track), rat: model.makeMap(track, track.spikes) };
   });
   const data = () => trials[Number(trial.value)];
@@ -54,13 +59,18 @@
 
   function rateColor(value) {
     if (!Number.isFinite(value)) return "#e4ebef";
-    const position = Math.min(1, value / 12) * (palette.length - 1);
+    const position = Math.min(1, value / (source.maxRate ?? 12)) * (palette.length - 1);
     const low = Math.min(palette.length - 2, Math.floor(position));
     const rgb = palette[low].map((v, i) => Math.round(v + (palette[low + 1][i] - v) * (position - low)));
     return `rgb(${rgb.join(",")})`;
   }
 
   function map(canvas, rates) {
+    if (showAutocorrelation()) {
+      drawAutocorrelation(canvas, rates);
+      return;
+    }
+    canvas.setAttribute("aria-label", "Dwell-normalized firing-rate map");
     const ctx = canvasContext(canvas);
     const tile = span / model.SIDE;
     rates.forEach((rate, i) => {
@@ -68,6 +78,36 @@
       ctx.fillRect(px(i % model.SIDE * model.BIN), py((Math.floor(i / model.SIDE) + 1) * model.BIN), tile + 0.2, tile + 0.2);
     });
     arena(ctx);
+  }
+
+  function drawAutocorrelation(canvas, rates) {
+    const ctx = canvasContext(canvas);
+    const tile = span / grid.side;
+    canvas.setAttribute("aria-label", "Spatial autocorrelation of the firing-rate map");
+    grid.autocorrelation(rates).forEach((value, i) => {
+      const strength = Math.abs(value);
+      const end = value < 0 ? [32, 81, 157] : [177, 33, 45];
+      ctx.fillStyle = Number.isFinite(value) ?
+        `rgb(${end.map(v => Math.round(250 + (v - 250) * strength)).join(",")})` : "#e4ebef";
+      ctx.fillRect(origin + i % grid.side * tile, floor - (Math.floor(i / grid.side) + 1) * tile, tile + .2, tile + .2);
+    });
+    ctx.strokeStyle = "#718498";
+    ctx.strokeRect(origin, floor - span, span, span);
+    ctx.fillStyle = "#42566b";
+    ctx.font = "13px system-ui";
+    ctx.textAlign = "center";
+    const lag = grid.reach * model.BIN;
+    for (const [i, tick] of [-lag, 0, lag].entries()) {
+      const offset = (i * grid.reach + .5) * tile;
+      ctx.fillText(tick, origin + offset, 338);
+      ctx.fillText(tick, 17, floor - offset + 4);
+    }
+    ctx.fillText("Δx (cm)", 185, 356);
+    ctx.save();
+    ctx.translate(8, 167);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Δy (cm)", 0, 0);
+    ctx.restore();
   }
 
   function dot(ctx, x, y, radius, color) {
@@ -153,14 +193,18 @@
     const i = Math.floor(clock / model.DT);
     const x = track.x[i], y = track.y[i];
     time.value = i;
-    byId("clock").textContent = `${stamp(clock)} / ${stamp(endTime())}`;
+    const duration = endTime() + (isGrid ? model.DT : 0);
+    byId("clock").textContent = `${stamp(clock >= endTime() ? duration : clock)} / ${stamp(duration)}`;
     const valid = Number.isFinite(x);
     if (valid) {
       flash(rat, track, track.spikes, clock);
       CalibrationMarkers.draw(rat, px(x), py(y));
     }
     if (partial && !clock) byId("readout").textContent = "Robot reset · 0 simulated spikes. Play replay to start collecting.";
-    else if (!valid) byId("readout").textContent = "Tracking gap. Playback resumes with the next valid position.";
+    else if (!valid) {
+      byId("readout").textContent = isGrid ? "Position excluded by the tracking and speed filters." :
+        "Tracking gap. Playback resumes with the next valid position.";
+    }
     else {
       flash(bot, track, prediction.spikes, clock);
       pose(bot, x, y, track.heading[i]);
@@ -176,38 +220,49 @@
     const rat = data().rat, bot = full() ? robotMap : null;
     const compare = bot ? model.compare(rat, bot) : {};
     byId("rmse").textContent = number(compare.rmse, " Hz");
-    byId("peak-error").textContent = number(compare.peakError, " cm");
-    for (const [key, peak] of [["rat", rat.peak], ["robot", bot?.peak]]) {
-      byId(`${key}-center`).textContent = peak ? `(${peak.x}, ${peak.y})` : "—";
-      byId(`${key}-rate`).textContent = number(peak?.rate);
+    if (grid) {
+      byId("map-correlation").textContent = number(bot ? grid.correlation(rat, bot) : NaN);
+      byId("rat-gridness").textContent = number(grid.gridness(rat.rates));
+      byId("robot-gridness").textContent = number(bot ? grid.gridness(bot.rates) : NaN);
+    } else {
+      byId("peak-error").textContent = number(compare.peakError, " cm");
+      for (const [key, peak] of [["rat", rat.peak], ["robot", bot?.peak]]) {
+        byId(`${key}-center`).textContent = peak ? `(${peak.x}, ${peak.y})` : "—";
+      }
     }
-    byId("comparison-note").textContent = full() ? "Both maps use 10 cm bins. Spike counts and dwell time are smoothed separately before division." :
-        "Whole-trial comparison returns at the end of the replay. The rat map shows the full recording.";
+    byId("rat-rate").textContent = number(rat.peak?.rate);
+    byId("robot-rate").textContent = number(bot?.peak?.rate);
+    byId("comparison-note").textContent = full() ?
+      `Both maps use ${model.BIN} cm bins. Spike counts and dwell time are smoothed separately before division.` :
+      "Whole-trial comparison returns at the end of the replay. The rat map shows the full recording.";
   }
 
   function drawRobot() {
+    const mapName = showAutocorrelation() ? "Spatial autocorrelation" : "2D firing rate";
+    let rates, scope;
     if (driving()) {
       drawnSpikes = path(bases[1], robot.path, robot.spikes);
-      map(plots[3], model.makeMap(robot.path, robot.spikes).rates);
-      byId("robot-map-title").textContent = "2D firing rate · own navigation";
+      rates = model.makeMap(robot.path, robot.spikes).rates;
+      scope = "own navigation";
     } else {
       const length = full() ? frames() : Math.floor(clock / model.DT);
       drawnSpikes = path(bases[1], data().track, prediction.spikes, length);
-      const rates = full() ? robotMap.rates : model.makeMap(data().track, prediction.spikes, length).rates;
-      map(plots[3], rates);
-      byId("robot-map-title").textContent = full() ? "2D firing rate · whole replay" : "2D firing rate · replay so far";
+      rates = full() ? robotMap.rates : model.makeMap(data().track, prediction.spikes, length).rates;
+      scope = full() ? "whole replay" : "replay so far";
     }
+    map(plots[3], rates);
+    byId("robot-map-title").textContent = `${mapName} · ${scope}`;
     overlay();
   }
 
   function resetDriver() {
-    robot = {x: 85, y: 25, heading: 0, time: 0, pending: 0, goal: null,
+    robot = {x: isGrid ? 110 : 85, y: 25, heading: 0, time: 0, pending: 0, goal: null,
       path: {x: [], y: []}, spikes: [], neuron: model.getNeuron()};
   }
 
   function updateModel() {
     field = settings();
-    for (const input of knobs) byId(input.id + "-value").textContent = input.value + (input.id === "gain" ? " pA" : " cm");
+    for (const input of knobs) byId(input.id + "-value").textContent = input.value + (input.dataset.unit ?? (input.id === "gain" ? " pA" : " cm"));
     if (!driving()) {
       prediction = model.simulate(data().estimated, field);
       robotMap = model.makeMap(data().track, prediction.spikes);
@@ -278,6 +333,11 @@
     const { track, rat } = data();
     path(bases[0], track, track.spikes);
     map(plots[2], rat.rates);
+    if (grid) {
+      byId("rat-map-title").textContent = (showAutocorrelation() ? "Spatial autocorrelation" : "2D firing rate") + " · whole recording";
+      byId("rate-scale").hidden = showAutocorrelation();
+      byId("correlation-scale").hidden = !showAutocorrelation();
+    }
   }
 
   function selectTrial() {
@@ -312,6 +372,10 @@
   byId("replay-reset").addEventListener("click", reset);
   byId("drive-reset").addEventListener("click", reset);
   trial.addEventListener("change", selectTrial);
+  mapView?.addEventListener("change", () => {
+    redrawRat();
+    drawRobot();
+  });
   motion.addEventListener("change", () => {
     const nav = driving();
     byId("replay-controls").hidden = nav;
@@ -341,7 +405,9 @@
     navigate(x, y);
   });
   byId("fit").addEventListener("click", () => {
-    byId("fit-status").textContent = "Loaded the fit from Arena 1. Switch to Arena 2 to check it.";
+    byId("fit-status").textContent = isGrid ?
+      "Loaded the fit from Block A. Switch to Block B to check it." :
+      "Loaded the fit from Arena 1. Switch to Arena 2 to check it.";
     setFit();
   });
   lock.addEventListener("change", () => {
@@ -349,7 +415,9 @@
     byId("fit").disabled = lock.checked;
   });
   for (const input of knobs) input.addEventListener("input", () => {
-    byId("fit-status").textContent = "Manual settings. Use Fit on Arena 1 to restore the baseline.";
+    byId("fit-status").textContent = isGrid ?
+      "Manual settings. Use Load Block A fit to restore the baseline." :
+      "Manual settings. Use Fit on Arena 1 to restore the baseline.";
     cancelAnimationFrame(pending);
     pending = requestAnimationFrame(() => {
       if (driving()) { stop(); resetDriver(); }
@@ -373,7 +441,7 @@
   resize();
   new ResizeObserver(resize).observe(plots[0]);
   const frame = window.frameElement;
-  if (frame?.closest(".place-calibration-lab")) {
+  if (frame?.closest(".place-calibration-lab, .grid-calibration-lab")) {
     const main = document.querySelector("main");
     new ResizeObserver(() => {
       frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;

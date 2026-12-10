@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid Cell Robot Lab | Gardner recordings</title>
+  <link rel="stylesheet" href="border-bjerknes.css">
+  <script defer src="border-cell-model.js"></script>
+  <script defer src="border-navigation.js"></script>
+  <script defer src="calibration-track.js"></script>
+  <script defer src="calibration-markers.js"></script>
+  <script defer src="grid-calibration-data.js"></script>
+  <script defer src="spatial-calibration-model.js"></script>
+  <script defer src="grid-calibration-model.js"></script>
+  <script defer src="grid-calibration-metrics.js"></script>
+  <script defer src="spatial-calibration.js"></script>
+</head>
+<body data-cell="grid">
+<main>
+  <header>
+    <h1>Grid cell robot lab</h1>
+    <p>Match the repeating firing fields of one recorded entorhinal grid cell in a 150 × 150 cm arena. Lock the grid parameters and test them on the next 12 minutes.</p>
+  </header>
+
+  <section class="controls" aria-label="Arena and replay controls">
+    <div class="row">
+      <label>Recording block
+        <select id="trial">
+          <option value="0">Block A · Calibration</option>
+          <option value="1">Block B · Validation</option>
+        </select>
+      </label>
+      <label>Robot motion
+        <select id="motion">
+          <option value="replay">Follow recorded rat path</option>
+          <option value="drive">Navigate to a target</option>
+        </select>
+      </label>
+      <label>Lower plots
+        <select id="map-view">
+          <option value="rate">2D firing rate</option>
+          <option value="autocorrelation">Spatial autocorrelation</option>
+        </select>
+      </label>
+    </div>
+    <div id="replay-controls" class="transport">
+      <div class="actions">
+        <button id="play" class="primary" type="button">Play replay</button>
+        <button id="replay-reset" type="button">Reset robot</button>
+        <label class="inline">Speed
+          <select id="speed"><option>1×</option><option selected>20×</option><option>60×</option><option>120×</option></select>
+        </label>
+      </div>
+      <label class="inline timeline">Time <input id="time" type="range" min="0" value="0"> <output id="clock" for="time"></output></label>
+    </div>
+    <form id="drive-controls" class="transport" hidden>
+      <p>Click in the robot arena or enter a target. Send the robot across several firing fields, then try a parallel route between them.</p>
+      <div class="actions">
+        <label class="inline">x (cm) <input id="target-x" type="number" min="1" max="149" value="20" required></label>
+        <label class="inline">y (cm) <input id="target-y" type="number" min="1" max="149" value="105" required></label>
+        <button class="primary">Navigate</button>
+        <button id="drive-reset" type="button">Reset robot</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="comparison" aria-label="Rat and robot trajectory and firing plots">
+    <article>
+      <h2>Recorded rat</h2>
+      <figure><figcaption>Trajectory and recorded spikes</figcaption>
+        <canvas id="rat-track" role="img" aria-label="Measured path and spike positions. Rat icon marks the current replay position."></canvas>
+      </figure>
+      <figure><figcaption id="rat-map-title">2D firing rate · whole recording</figcaption>
+        <canvas id="rat-map" role="img" aria-label="Dwell-normalized recorded firing-rate map"></canvas>
+      </figure>
+    </article>
+    <article>
+      <h2>LiDAR + LIF robot</h2>
+      <figure><figcaption>Trajectory, LiDAR and simulated spikes</figcaption>
+        <canvas id="robot-track" role="img" aria-label="Simulated path and spike positions. Robot icon marks position and heading."></canvas>
+      </figure>
+      <figure><figcaption id="robot-map-title">2D firing rate · whole replay</figcaption>
+        <canvas id="robot-map" role="img" aria-label="Dwell-normalized simulated firing-rate map"></canvas>
+      </figure>
+    </article>
+  </section>
+  <div class="legend">
+    <span><i class="key path-key"></i> Trajectory</span>
+    <span><i class="key spike-key"></i> Spike location</span>
+    <span><i class="key ray-key"></i> LiDAR rays</span>
+  </div>
+  <div id="rate-scale" class="legend scale">
+    <span>0 Hz</span><i></i><span>≥15 Hz</span><span><b class="no-data"></b> Under 0.5 s dwell</span>
+  </div>
+  <div id="correlation-scale" class="legend scale correlation-scale" hidden>
+    <span>−1</span><i></i><span>+1</span><span><b class="no-data"></b> Insufficient overlap</span>
+  </div>
+  <p id="readout" class="readout"></p>
+
+  <section class="analysis" aria-label="Field calibration and comparison">
+    <h2>Calibrate the grid pattern</h2>
+    <div class="knobs">
+      <label>Grid spacing λ <output id="spacing-value" for="spacing"></output><input id="spacing" type="range" min="25" max="80" step="0.1"></label>
+      <label>Grid orientation θ <output id="angle-value" for="angle"></output><input id="angle" type="range" min="0" max="60" step="0.1" data-unit="°"></label>
+      <label>x phase shift <output id="x-value" for="x"></output><input id="x" type="range" min="0" max="150" step="0.1"></label>
+      <label>y phase shift <output id="y-value" for="y"></output><input id="y" type="range" min="0" max="150" step="0.1"></label>
+      <label>Peak current gain <output id="gain-value" for="gain"></output><input id="gain" type="range" min="10" max="110" step="0.1"></label>
+      <label>Grid-drive cutoff <output id="cutoff-value" for="cutoff"></output><input id="cutoff" type="range" min="-0.5" max="0.65" step="0.01" data-unit=""></label>
+    </div>
+    <div class="actions">
+      <button id="fit" type="button">Load Block A fit</button>
+      <label class="inline"><input id="lock" type="checkbox"> Lock parameters</label>
+    </div>
+    <p id="fit-status" class="note" aria-live="polite">Initial values are fitted to Block A. Block B uses the same values.</p>
+    <div id="metrics">
+      <p class="metric">Occupancy-weighted RMSE <strong id="rmse"></strong> · Map correlation <strong id="map-correlation"></strong></p>
+      <table>
+        <thead><tr><th scope="col">Map measurement</th><th scope="col">Rat</th><th scope="col">Robot</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Gridness</th><td id="rat-gridness"></td><td id="robot-gridness"></td></tr>
+          <tr><th scope="row">Peak rate (Hz)</th><td id="rat-rate"></td><td id="robot-rate"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="comparison-note" class="note">Rates use 5 cm bins. Spike counts and dwell time are smoothed separately before division.</p>
+  </section>
+
+  <footer>
+    <p>Gardner et al. (2022), Rat R, day 1, module 1, archive key <code>81</code>. The robot uses ideal ranges to two known square walls.</p>
+    <p><a href="gardner-rat-r-grid-cell.zip">Download tracks and spike times (ZIP)</a> · <a href="https://figshare.com/articles/dataset/Toroidal_topology_of_population_activity_in_grid_cells/16764508/6">Figshare source archive (CC0)</a> · <a href="https://www.nature.com/articles/s41586-021-04268-7">Original study</a></p>
+  </footer>
+</main>
+</body>
+</html>

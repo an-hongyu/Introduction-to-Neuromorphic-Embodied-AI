@@ -39,7 +39,13 @@ project:
   - assets/calibration-track.js
   - assets/calibration-markers.js
   - assets/place-calibration.html
-  - assets/place-calibration.js
+  - assets/spatial-calibration.js
+  - assets/spatial-calibration-model.js
+  - assets/grid-calibration.html
+  - assets/grid-calibration-model.js
+  - assets/grid-calibration-metrics.js
+  - assets/grid-calibration-data.js
+  - assets/animal-navigation/gardner-rat-r-grid-cell.zip
   - assets/place-calibration-data.js
   - assets/place-calibration-model.js
   - assets/animal-navigation/grieves-ca1-place-cell.zip
@@ -57,6 +63,9 @@ project:
   - assets/research-chapter-2-stage1.html
   - assets/research-chapter-2-access.html
   - assets/book-session-nav.js
+  - assets/exercise-practice.html
+  - assets/exercise-resize.js
+  - assets/exercise-adaptive.js
   toc:
   - file: index.md
   - file: chapters/preface.md
@@ -112,6 +121,21 @@ project:
       children:
       - file: chapters/research-chapter-2-stage1.md
     - file: chapters/13-private-research-chapter-3.md
+  - title: Exercises & Interactive Questions
+    children:
+    - file: exercises/index.md
+    - file: exercises/ch1.md
+    - file: exercises/ch2.md
+    - file: exercises/ch3.md
+    - file: exercises/ch4.md
+    - file: exercises/ch6.md
+    - file: exercises/ch7.md
+    - file: exercises/ch8.md
+    - file: exercises/ch9.md
+    - file: exercises/ch10.md
+    - file: exercises/overview.md
+    - file: exercises/labs.md
+    - file: exercises/question-bank.md
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

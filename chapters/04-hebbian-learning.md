@@ -215,6 +215,16 @@ $$
 
 For a pulse of the **same strength and duration delivered immediately** from 0 to 0.1 s, the corresponding result is $\Delta w=0.05(1-e^{-0.2})\approx0.00906$. Delaying this pulse therefore reduces the update in this example. A single instantaneous reward value $M(0.5)$, without a defined duration or impulse area, is **not sufficient** to calculate a finite weight change from $dw/dt$. These numbers describe a chosen credit-assignment mechanism, not a measured dopamine-to-weight conversion.
 
+**Worked weight update.** Suppose the reward signal is $M=1$ for 0.1 s, beginning when the trace has decayed to $e^{-1}\approx0.368$. Choose dimensionless weights and trace, with $\eta=0.1\,\mathrm{s}^{-1}$. With no further coactivity, the trace continues to decay during the reward, giving
+
+$$
+\Delta w=\eta\int_0^{0.1}e^{-1}e^{-t/0.5}\,dt
+=0.1(0.368)(0.5)(1-e^{-0.2})
+\approx0.00333.
+$$
+
+An initial weight of 0.5 therefore increases to approximately 0.50333. Without the modulatory signal ($M=0$), the weight stays unchanged even while the trace is present. These are chosen teaching values.
+
 ## 3.8 Worked example: association, partial cues, and interference
 
 Consider three input features and two output labels. During an explicitly supplied pairing phase, present

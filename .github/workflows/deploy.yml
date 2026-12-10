@@ -64,6 +64,7 @@ jobs:
           python tests/check_border_maze_browser.py
           python tests/check_border_guided_browser.py
           python tests/check_bjerknes_replay_browser.py
+          python tests/check_place_calibration_browser.py
       - name: Preserve exercise browser checks
         if: always()
         uses: actions/upload-artifact@v4

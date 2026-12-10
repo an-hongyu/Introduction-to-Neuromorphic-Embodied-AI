@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.45 system-ui, sans-serif;
+  --ink: #182b3b;
+  --muted: #465a6f;
+  --line: #d9e3eb;
+  --recording: #0b6371;
+  --validation: #6740a1;
+  --model: #a63d25;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #f3f6f9; }
+main { max-width: 1050px; margin: auto; padding: 12px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: 12px; }
+.panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(20px, 4vw, 25px); line-height: 1.16; letter-spacing: -.025em; }
+h2 { font-size: 16px; }
+.source, .hint { color: var(--muted); font-size: 13px; }
+.source { margin-top: 5px; }
+a { color: #105d8a; }
+.legend { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 14px 0 4px; font-size: 13px; }
+.legend span::before { display: inline-block; width: 15px; margin-right: 5px; font-weight: bold; text-align: center; }
+.calibration-key::before { content: "●"; color: var(--recording); }
+.validation-key::before { content: "◇"; color: var(--validation); }
+.model-key::before { content: "━"; color: var(--model); }
+svg { display: block; width: 100%; height: 335px; overflow: hidden; }
+svg text { font: 11px system-ui, sans-serif; fill: var(--muted); }
+svg .axis-label { font-size: 12px; font-weight: 550; }
+.scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 7px 0; }
+.score { padding: 8px 10px; border-radius: 7px; background: #f2f6fa; }
+.score span { display: block; font-size: 12px; color: var(--muted); }
+.score output { display: block; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; margin-top: 1px; }
+.formula { margin: 5px 0 16px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 13px; }
+.parameter { margin: 0 0 16px; }
+.parameter label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: 650; font-size: 14px; }
+.parameter output { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+input[type="range"] { display: block; width: 100%; margin: 7px 0 0; accent-color: var(--recording); cursor: pointer; }
+.membrane { margin-top: 12px; }
+.membrane .parameter { margin: 8px 0 4px; max-width: 360px; }
+#trace { height: 175px; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+button { font: inherit; font-weight: 650; font-size: 13px; border-radius: 6px; padding: 7px 9px; cursor: pointer; border: 1px solid #9babb8; color: var(--ink); background: white; }
+button.primary { color: white; background: var(--recording); border-color: var(--recording); }
+:focus-visible { outline: 2px solid #205890; outline-offset: 3px; }
+.download { margin-top: 10px; font-size: 13px; }
+@media (max-width: 610px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 8px; }
+  .panel { padding: 12px; }
+  svg { height: 292px; }
+}
+@media (max-width: 380px) {
+  .score output { font-size: 17px; }
+}
+.lidar-probe { display: grid; grid-template-columns: minmax(0, 1fr) 205px; gap: 10px; align-items: center; }
+#lidar-scan { height: 192px; }
+@media (max-width: 540px) {
+  .lidar-probe { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,2 @@
+// Generated from DANDI 000582 by tools/build_border_calibration_data.py.
+const borderCellRecording = {"session": "10073-17010302", "unit": 6, "wall": "south", "distance_edges_cm": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], "min_occupancy_s": 5, "calibration": {"occupancy_s": [35.98, 39.7, 30.52, 33.5, 36.72, 27.58, 24.22, 25.24, 53.3, 53.22], "spikes": [132, 329, 155, 86, 77, 38, 31, 39, 28, 25]}, "validation": {"occupancy_s": [10.46, 21.64, 16.04, 27.38, 31.4, 38.82, 30.6, 17.7, 26.32, 19.62], "spikes": [52, 99, 75, 208, 157, 70, 62, 40, 22, 6]}};

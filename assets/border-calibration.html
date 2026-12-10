@@ -8,9 +8,84 @@
 </head>
 <body data-calibration="border">
 <main>
+  <section class="panel" id="spatial-comparison" aria-labelledby="spatial-title">
+    <h1 id="spatial-title">Rat and robot in the same square arena</h1>
+    <p class="source">1 × 1 m open field · 600 s · Rat MEC unit 6 · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
+    <div class="spatial-options">
+      <label>Robot motion <select id="spatial-mode"><option value="matched">Follow recorded rat track</option><option value="explore">Autonomous exploration</option></select></label>
+      <label>Recording block <select id="spatial-block"><option value="full">Full session</option><option value="train">Calibration · first 60%</option><option value="test">Held out · last 40%</option></select></label>
+    </div>
+    <p class="hint" id="spatial-mode-note"></p>
+    <div class="spatial-pairs">
+      <section aria-labelledby="rat-spatial-title">
+        <h2 id="rat-spatial-title">Recorded rat <span class="hint" id="rat-spatial-count"></span></h2>
+        <div class="spatial-plots">
+          <figure><figcaption>Path and spike locations</figcaption><svg id="rat-spatial-path" viewBox="0 0 196 200" role="img" aria-label="Rat trajectory with measured spike locations"></svg></figure>
+          <figure><figcaption>Spatial firing rate</figcaption><svg id="rat-spatial-rate" viewBox="0 0 196 200" role="img" aria-label="Rat occupancy-normalized firing rate map"></svg></figure>
+        </div>
+      </section>
+      <section aria-labelledby="robot-spatial-title">
+        <h2 id="robot-spatial-title">Robot LiDAR → LIF <span class="hint" id="robot-spatial-count"></span></h2>
+        <div class="spatial-plots">
+          <figure><figcaption>Path and spike locations</figcaption><svg id="robot-spatial-path" viewBox="0 0 196 200" role="img" aria-label="Robot trajectory with simulated LIF spike locations and current LiDAR rays"></svg></figure>
+          <figure><figcaption>Spatial firing rate</figcaption><svg id="robot-spatial-rate" viewBox="0 0 196 200" role="img" aria-label="Robot occupancy-normalized firing rate map"></svg></figure>
+        </div>
+      </section>
+    </div>
+    <div class="spatial-legend hint">
+      <span class="spatial-spike-key">Spike location</span>
+      <span>0 <i class="spatial-gradient" aria-hidden="true"></i> ≥16 Hz</span>
+      <span class="spatial-empty-key">&lt;1 s dwell</span>
+    </div>
+    <p class="hint">Both maps divide spikes by time spent in each 10 × 10 cm tile. The teal edge marks the south wall.</p>
+    <div class="spatial-playback">
+      <button type="button" id="spatial-play">Play robot (20×)</button>
+      <label for="spatial-clock">Session time <output id="spatial-time" for="spatial-clock"></output>
+        <input type="range" id="spatial-clock" min="0" max="29999" value="0" step="1">
+      </label>
+      <p class="hint">LiDAR south-wall distance <output id="spatial-lidar-distance"></output></p>
+    </div>
+    <div class="scores" aria-label="Spatial map error on the matched track">
+      <div class="score"><span id="spatial-train-label">Calibration map RMSE</span><output id="spatial-train-error" aria-labelledby="spatial-train-label">—</output></div>
+      <div class="score"><span id="spatial-test-label">Held-out map RMSE</span><output id="spatial-test-error" aria-labelledby="spatial-test-label">—</output></div>
+    </div>
+    <div class="spatial-field">
+      <div class="parameter">
+        <label for="field-offset">Preferred distance from wall <output id="field-offset-value" for="field-offset"></output></label>
+        <input id="field-offset" type="range" min="0" max="60" step="1" value="0">
+      </div>
+      <label><input type="checkbox" id="field-localized"> Allow a preferred location along the wall</label>
+      <div id="along-settings" hidden>
+        <div class="parameter">
+          <label for="field-center">Preferred x position <output id="field-center-value" for="field-center"></output></label>
+          <input id="field-center" type="range" min="-50" max="50" step="1" value="0">
+        </div>
+        <div class="parameter">
+          <label for="field-span">Width along the wall <output id="field-span-value" for="field-span"></output></label>
+          <input id="field-span" type="range" min="5" max="100" step="1" value="30">
+        </div>
+        <div class="parameter">
+          <label for="field-secondary">Second field gain relative to first <output id="field-secondary-value" for="field-secondary"></output></label>
+          <input id="field-secondary" type="range" min="0" max="1.5" step="0.01" value="0">
+        </div>
+        <div id="secondary-settings" hidden>
+          <div class="parameter">
+            <label for="field-offset-2">Second field distance from wall <output id="field-offset-2-value" for="field-offset-2"></output></label>
+            <input id="field-offset-2" type="range" min="0" max="100" step="1" value="40">
+          </div>
+          <div class="parameter">
+            <label for="field-center-2">Second field x position <output id="field-center-2-value" for="field-center-2"></output></label>
+            <input id="field-center-2" type="range" min="-50" max="50" step="1" value="0">
+          </div>
+        </div>
+      </div>
+      <div class="actions"><button type="button" id="spatial-example">Load fitted two-field example</button></div>
+      <p class="hint">Use the <a href="#model-title">LIF controls below</a> to change wall-normal width, current, time constant and threshold. Both fields share the same widths.</p>
+    </div>
+  </section>
   <div class="layout">
     <section class="panel" aria-labelledby="exercise-title">
-      <h1 id="exercise-title">Fit the rat’s boundary tuning</h1>
+      <h2 id="exercise-title">Fit the distance-only baseline</h2>
       <p class="source">Real rat recording · MEC unit 6 · fixed south wall · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
       <div class="legend" aria-label="Legend">
         <span class="calibration-key">Rat · calibration</span>
@@ -57,7 +132,7 @@
         <button type="button" class="primary" id="fit">Fit bias and gain</button>
         <button type="button" id="reset">Reset</button>
       </div>
-      <p class="hint">Fit uses the first 60% of the recording at the selected field width, time constant, and threshold. The last 40% is held out.</p>
+      <p class="hint">Fit uses the first 60% of the recording at the selected width, time constant, and threshold. This distance-only baseline places the current peak at the wall and pools along its length.</p>
     </section>
   </div>
   <section class="panel membrane" aria-labelledby="trace-title">
@@ -101,6 +176,7 @@
 <script src="border-calibration-data.js"></script>
 <script src="border-cell-model.js"></script>
 <script src="border-navigation.js"></script>
+<script src="border-spatial-comparison.js"></script>
 <script src="lif-calibration.js"></script>
 </body>
 </html>

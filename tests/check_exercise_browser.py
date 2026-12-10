@@ -79,6 +79,35 @@ def check_border_calibration(book, base):
     book.locator(selector).scroll_into_view_if_needed()
     lab = book.frame_locator(selector)
     lab.locator('[data-lidar-ray]').first.wait_for(state='attached')
+    child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
+    rat_track = lab.locator('[data-spatial-track="rat"]')
+    robot_track = lab.locator('[data-spatial-track="robot"]')
+    rat_tiles = lab.locator('#rat-spatial-rate [data-spatial-rate]')
+    robot_tiles = lab.locator('#robot-spatial-rate [data-spatial-rate]')
+    assert rat_track.get_attribute('points') == robot_track.get_attribute('points')
+    assert lab.locator('#rat-spatial-count').inner_text() == '1731 spikes'
+    assert rat_tiles.count() == robot_tiles.count() == 100
+    assert abs(max(map(float, rat_tiles.evaluate_all('(tiles) => tiles.map(t => t.dataset.spatialRate)'))) - 14.04) < .01
+    train_error = lab.locator('#spatial-train-error')
+    test_error = lab.locator('#spatial-test-error')
+    original_train, original_test = train_error.inner_text(), test_error.inner_text()
+    lab.get_by_role('button', name='Load fitted two-field example').click()
+    child.wait_for_function('(original) => document.querySelector("#spatial-test-error").value !== original', arg=original_test)
+    assert float(train_error.inner_text().split()[0]) < float(original_train.split()[0])
+    assert float(test_error.inner_text().split()[0]) < 3
+    trained = test_error.inner_text()
+    lab.locator('#field-secondary').fill('0')
+    child.wait_for_function('(trained) => document.querySelector("#spatial-test-error").value !== trained', arg=trained)
+    assert float(test_error.inner_text().split()[0]) > float(trained.split()[0])
+    lab.locator('#spatial-block').select_option('test')
+    assert lab.locator('#spatial-clock').get_attribute('min') == '18000'
+    lab.get_by_role('button', name='Play robot (20×)').click()
+    child.wait_for_function('document.querySelector("#spatial-clock").valueAsNumber > 18000')
+    lab.get_by_role('button', name='Pause replay').click()
+    lab.locator('#spatial-mode').select_option('explore')
+    assert rat_track.get_attribute('points') != robot_track.get_attribute('points')
+    assert test_error.inner_text() == '—'
+    lab.get_by_role('button', name='Reset', exact=True).click()
     assert lab.locator('[data-lidar-ray]').count() == 36
     assert lab.locator('[data-series="calibration"]').count() == 10
     assert lab.locator('[data-series="validation"]').count() == 10
@@ -98,7 +127,6 @@ def check_border_calibration(book, base):
         lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
     rows = event.value.path().read_text().splitlines()
     assert len(rows) == 11 and rows[0].startswith('lidar_distance_low_cm,lidar_distance_high_cm,')
-    child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
     lab.get_by_role('button', name='Run robot').click()
     child.wait_for_function('robot.time >= 1000')
     lab.get_by_role('button', name='Pause robot').click()

@@ -55,6 +55,31 @@ button.primary { color: white; background: var(--recording); border-color: var(-
 }
 .lidar-probe { display: grid; grid-template-columns: minmax(0, 1fr) 205px; gap: 10px; align-items: center; }
 #lidar-scan { height: 192px; }
+#spatial-comparison { margin-bottom: 12px; }
+.spatial-options, .spatial-playback, .spatial-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; }
+.spatial-options label, .spatial-playback label { display: grid; gap: 2px; font-size: 13px; font-weight: 650; }
+.spatial-options label { max-width: 100%; }
+.spatial-options select { max-width: 100%; padding: 4px; font: inherit; color: var(--ink); background: white; border: 1px solid #9babb8; border-radius: 4px; }
+.spatial-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.spatial-pairs > section { border: 1px solid var(--line); padding: 8px; border-radius: 8px; }
+.spatial-pairs h2 .hint { font-weight: 500; }
+.spatial-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.spatial-plots figure { margin: 4px 0 0; min-width: 0; }
+.spatial-plots figcaption { font-size: 12px; min-height: 2.3em; line-height: 1.15; margin: 2px 0; }
+.spatial-plots svg { height: auto; aspect-ratio: 196 / 200; }
+.spatial-legend span { display: flex; align-items: center; gap: 5px; }
+.spatial-spike-key::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--model); }
+.spatial-empty-key::before { content: ""; width: 12px; height: 12px; border: 1px solid #98a7b5; background: #e1e6ec; }
+.spatial-gradient { display: inline-block; width: 84px; height: 9px; background: linear-gradient(90deg, #edf6f9, #83bfd0, #276996, #192e58); }
+.spatial-playback label { flex: 1 0 135px; display: block; }
+.spatial-playback input { margin-top: 3px; }
+.spatial-field { margin-top: 12px; }
+.spatial-field .parameter { max-width: 420px; margin: 7px 0; }
+.spatial-field > .hint { margin-top: 5px; }
 @media (max-width: 540px) {
   .lidar-probe { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 710px) {
+  .spatial-pairs { grid-template-columns: minmax(0, 1fr); }
+  .spatial-plots svg { max-width: 270px; }
 }

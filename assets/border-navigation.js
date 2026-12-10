@@ -34,23 +34,22 @@
     return { hits, distanceTo, distance: distanceTo(wall) };
   }
 
-  function advanceNeuron(robot, current, p) {
-    const neuron = robot.neuron;
-    const end = robot.time + STEP_MS;
+  function advanceLif(neuron, current, p, start, end, onSpike, onVoltage) {
     const equilibrium = p.rest + p.resistance * current;
-    for (let t = robot.time; t < end;) {
+    for (let t = start; t < end;) {
       const untilRelease = Math.min(neuron.refractoryUntil, end);
       if (t < untilRelease) {
         t = untilRelease;
-        robot.trace.push({ t, voltage: p.rest });
+        onVoltage?.(t, p.rest);
         if (t === end) break;
       }
       const delay = neuron.voltage >= p.threshold ? 0 :
         p.timeToSpike(equilibrium - neuron.voltage, p.threshold - neuron.voltage, p.tau);
       if (delay <= end - t) {
         t += delay;
-        robot.trace.push({ t, voltage: p.threshold }, { t, voltage: p.rest });
-        robot.spikes.push(t);
+        onVoltage?.(t, p.threshold);
+        onVoltage?.(t, p.rest);
+        onSpike(t);
         neuron.previous = neuron.last;
         neuron.last = t;
         neuron.voltage = p.rest;
@@ -58,9 +57,16 @@
       } else {
         neuron.voltage += (equilibrium - neuron.voltage) * -Math.expm1(-(end - t) / p.tau);
         t = end;
-        robot.trace.push({ t, voltage: neuron.voltage });
+        onVoltage?.(t, neuron.voltage);
       }
     }
+  }
+
+  function advanceNeuron(robot, current, p) {
+    const neuron = robot.neuron;
+    const end = robot.time + STEP_MS;
+    advanceLif(neuron, current, p, robot.time, end,
+      t => robot.spikes.push(t), (t, voltage) => robot.trace.push({ t, voltage }));
     robot.time = end;
     const oldest = end - 1000;
     robot.trace = robot.trace.filter(point => point.t >= oldest);
@@ -123,5 +129,5 @@
     robot.path.push([x, y]);
   }
 
-  return { STEP_MS, WALLS, create, sense, step };
+  return { STEP_MS, WALLS, create, sense, step, newNeuron, advanceLif };
 });

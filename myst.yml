@@ -31,6 +31,7 @@ project:
   - assets/border-calibration.html
   - assets/border-calibration-data.js
   - assets/border-navigation.js
+  - assets/border-spatial-comparison.js
   - assets/lif-calibration.css
   - assets/lif-calibration.js
   - assets/private-chapter-access.html

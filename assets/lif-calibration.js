@@ -80,6 +80,7 @@ function fitCalibration() {
   baseline.value = best.bias.toFixed(4);
   gain.value = best.gain.toFixed(4);
   update();
+  spatial?.update();
 }
 
 function draw() {
@@ -270,9 +271,22 @@ function update() {
   drawTrace();
 }
 
+const spatial = isBorder ? mountBorderSpatial(borderCellReplay, () => ({
+  rest, refractory, resistance, timeToSpike, tau: tau.valueAsNumber,
+  threshold: threshold.valueAsNumber, bias: baseline.valueAsNumber,
+  gain: gain.valueAsNumber, width: fieldWidth.valueAsNumber,
+}), example => {
+  baseline.value = example.bias;
+  gain.value = example.gain;
+  fieldWidth.value = example.width;
+  tau.value = example.tau;
+  threshold.value = example.threshold;
+  update();
+}) : null;
 const controls = [baseline, gain, tau, threshold, probe, yaw, fieldWidth].filter(Boolean);
 for (const input of controls) input.addEventListener("input", update);
 if (isBorder) {
+  for (const input of [baseline, gain, tau, threshold, fieldWidth]) input.addEventListener("input", spatial.update);
   byId("wall-clearance").addEventListener("input", update);
   byId("step-navigation").addEventListener("click", navigationStep);
   byId("run-navigation").addEventListener("click", () => {
@@ -305,6 +319,7 @@ byId("reset").addEventListener("click", () => {
     stopTimer();
     robot = null;
     updateNavigationControls();
+    spatial.reset();
   }
   update();
 });

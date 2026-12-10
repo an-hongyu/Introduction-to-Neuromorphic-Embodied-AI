@@ -17,6 +17,11 @@ project:
   - assets/fear-conditioning-interactive.html
   - assets/head-direction-interactive.html
   - assets/head-direction-model.js
+  - assets/hd-calibration.html
+  - assets/hd-calibration.js
+  - assets/hd-calibration-model.js
+  - assets/hd-calibration-data.js
+  - assets/animal-navigation/lomi-r762-head-direction.zip
   - assets/lif-interactive.html
   - assets/grid-place-interactive.html
   - assets/visual-ensemble-model.js

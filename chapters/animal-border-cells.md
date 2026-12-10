@@ -6,20 +6,28 @@ title: "10.6 Border Cells"
 
 ## How the experiment was run
 
-Solstad et al. recorded medial entorhinal units as rats explored enclosures. Changing the geometry and adding an interior boundary tested whether firing was tied to the edge of navigable space [[1]](#animal-border-cells-ref-1). Van Wijngaarden et al. used environmental manipulations and recordings in entorhinal and retrosplenial areas to compare fixed locations of walls in the world with their bearings relative to the animal [[2]](#animal-border-cells-ref-2).
+Solstad et al. tested whether a medial entorhinal cortex (MEC) cell followed the geometry of navigable space. In Fig. 2B, inserting a wall parallel to the original field gave cell 205 of rat 12018 a second field on one side of the new wall. The outer-wall field persisted. Fig. 2 also shows enclosure stretching, wall removal with a drop at the edge, and recordings in another room [[1]](#animal-border-cells-ref-1). [View the original Fig. 2](https://www.researchgate.net/figure/Border-cells-express-proximity-to-boundaries-in-a-number-of-environmental-configurations_fig1_23676906) · [Supplementary methods and figures](https://www.science.org/doi/suppl/10.1126/science.1166466/suppl_file/solstad.som.pdf).
 
-Solstad et al.’s Fig. 2 follows cell 205 of rat 12018 through a change in arena shape, insertion of a wall, removal of enclosure walls, and a change of room. In the wall-insertion trial, an additional field appears next to one face of the new wall while the outer-wall field persists [[1]](#animal-border-cells-ref-1). [View the original Fig. 2](https://www.researchgate.net/figure/Border-cells-express-proximity-to-boundaries-in-a-number-of-environmental-configurations_fig1_23676906) · [Supplementary methods and figures](https://www.science.org/doi/suppl/10.1126/science.1166466/suppl_file/solstad.som.pdf).
+### The three trials used in the robot lab
 
-```{figure} ../assets/animal-navigation/border-cells-setup.webp
-:alt: Two square arena configurations showing the baseline condition and a partial internal wall parallel to an existing boundary during entorhinal recording.
+The [rat–robot replay](#border-bjerknes-robot-lab) uses Bjerknes adult rat 17051, MEC unit `t6c1`. The archive pairs the cell's extracellular spike times with 50 Hz position tracking. In trial 1, the rat explored a 70 × 70 cm square. Trial 2 added a vertical barrier parallel to the preferred right wall. Trial 3 returned to the square. In the lab, fit the LIF neuron on trial 1, then reuse the same settings to test transfer to the new barrier and repeatability in the final square. [Recording, rate maps, and data sources](#border-bjerknes-recordings).
 
-Redrawn boundary manipulation based on Solstad et al. [[1]](#animal-border-cells-ref-1). Record the animal in the baseline enclosure and then introduce a partial wall. Define the wall geometry for each condition so each spike can be related to the correct boundary.
+```{figure} ../assets/animal-navigation/border-bjerknes-setup.webp
+:label: border-bjerknes-setup
+:alt: Three 70 cm square arenas for unit t6c1. Trials 1 and 3 have a highlighted right wall. Trial 2 has the same right wall and an internal barrier running north from the south wall near the center.
+
+The three arena layouts used in the replay. The model places the barrier at about x = 35 cm, extending 36 cm from the south wall. This placement is estimated from the gap in trial 2's tracked positions. The right wall and left face of the barrier can both be detected by rays pointing east.
 ```
 
-```{figure} ../assets/animal-navigation/border-coordinate-frames.webp
-:alt: Same west wall and two opposite headings show how a fixed boundary can appear on the left or right of the animal.
+### From a body-relative LiDAR scan to an arena-fixed wall
 
-Coordinate-frame schematic. Two headings visit equally near the same west wall. The allocentric wall identity stays the same while the egocentric bearing switches sides.
+Van Wijngaarden et al. used recordings and environmental manipulations to examine the relationship between arena-fixed (*allocentric*) boundary coding in MEC and body-relative (*egocentric*) boundary coding in retrosplenial cortex [[2]](#animal-border-cells-ref-2). In the robot replay, each LiDAR beam starts with a body-relative angle. The simulator adds the robot heading to express that angle in arena coordinates. Returns within 45° of east can supply a wall-normal distance to the LIF neuron. In trial 2, students can compare the right-wall-only response with the response that also accepts the aligned barrier face.
+
+```{figure} ../assets/animal-navigation/border-bjerknes-lidar-frames.webp
+:label: border-bjerknes-lidar-frames
+:alt: At the same position, a north-facing robot detects the east wall on its right and a south-facing robot detects it on its left. The eastward sector stays fixed in arena coordinates.
+
+The same point and east wall under two robot headings. The wall is on the robot's right when it faces north and on its left when it faces south. The shaded sector shows the fixed angle range used to select eastward LiDAR returns.
 ```
 
 ## What the instruments produced
@@ -63,7 +71,7 @@ Three trials of the same adult-rat MEC unit. The gray path and red events above 
 (border-bjerknes-robot-lab)=
 ### Interactive Bjerknes robot lab
 
-Replay the three recordings of unit `t6c1` side by side with a virtual robot. Both use the same 50 Hz XY samples. The robot points along the direction of motion. Its 36-ray LiDAR scans the full arena. Returns within 45° of east contribute the wall-normal distance to the right wall and, when enabled, to the aligned face of the inserted barrier. The barrier is modeled as a segment about 35 cm from the west wall extending 36 cm north from the south wall, based on the gap in the recorded trajectory. This is an approximation of the trial geometry.
+Replay the three recordings of unit `t6c1` side by side with a virtual robot. Both use the same 50 Hz XY samples. The robot points along the direction of motion. Its 36-ray LiDAR scans the full arena. Returns within 45° of east contribute the wall-normal distance to the right wall and, when enabled, to the aligned face of the inserted barrier. The [arena schematic](#border-bjerknes-setup) shows the approximate barrier geometry used by the simulator.
 
 [Open the three-trial robot lab at full width](/border-bjerknes-interactive.html).
 

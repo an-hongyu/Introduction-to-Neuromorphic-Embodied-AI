@@ -29,6 +29,9 @@
   const settings = () => ({ width: knobs[0].valueAsNumber, gain: knobs[1].valueAsNumber / 1000, tau: knobs[2].valueAsNumber });
   let result, driver, fit, clock = 0, previousTick = 0, playing = false;
   let raf = 0, pending = 0;
+  let collectReplay = false, replaySpikes = [], lastReplayDraw = 0;
+  const replayEnd = () => Number(time.max) * model.DT;
+  const wholeReplay = () => !collectReplay || clock >= replayEnd();
 
   function distances(selected, mode = surfaces.value) {
     return selected.scan[mode] ??= model.senseTrack(selected.track, selected.barrier, mode);
@@ -192,6 +195,11 @@
     time.value = frame;
     byId("clock").textContent = `${stamp(clock)} / ${stamp((track.x.length - 1) * model.DT)}`;
     const x = track.x[frame], y = track.y[frame];
+    if (collectReplay && clock === 0) {
+      if (Number.isFinite(x)) pose(ratCtx, x, y, track.heading[frame], false);
+      byId("readout").textContent = "Robot reset · 0 simulated spikes. Play replay to start collecting.";
+      return;
+    }
     if (!Number.isFinite(x)) {
       byId("readout").textContent = "Tracking gap at this time. Replay will resume at the next valid sample.";
       return;
@@ -199,14 +207,16 @@
     pose(ratCtx, x, y, track.heading[frame], false);
     const distance = pose(robotCtx, x, y, track.heading[frame], true);
     highlight(ratCtx, track, track.spikes, frame);
-    highlight(robotCtx, track, result.prediction.spikes, frame);
-    byId("readout").textContent = readout(distance, result.prediction.voltage[frame], result.prediction.spikes.length) + " in whole replay";
+    highlight(robotCtx, track, replaySpikes, frame);
+    const extent = wholeReplay() ? " in whole replay" : " so far";
+    byId("readout").textContent = readout(distance, result.prediction.voltage[frame], replaySpikes.length) + extent;
   }
 
   function metrics() {
     const { rat, barrier, occupancy } = data();
-    const bot = result.bot;
-    byId("error").textContent = rateLabel(model.rmse(rat.rates, bot.rates, occupancy.dwell)) + " Hz";
+    const bot = wholeReplay() ? result.bot : null;
+    byId("error").textContent = bot
+      ? rateLabel(model.rmse(rat.rates, bot.rates, occupancy.dwell)) + " Hz" : "—";
     const regions = byId("regions");
     regions.replaceChildren();
     const names = ["Right outer wall", "Left of inserted barrier", "Right of inserted barrier"];
@@ -217,7 +227,7 @@
       header.textContent = names[i];
       row.append(header);
       row.insertCell().textContent = rateLabel(rat.regionalRates[i]);
-      row.insertCell().textContent = rateLabel(bot.regionalRates[i]);
+      row.insertCell().textContent = rateLabel(bot?.regionalRates[i]);
     }
   }
 
@@ -227,14 +237,30 @@
     drawMap(plots[1], rat.rates);
   }
 
-  function drawRobot() {
+  function drawReplay() {
     const { track, barrier } = data();
+    const full = wholeReplay();
+    let visited = track;
+    replaySpikes = result.prediction.spikes;
+    let rates = result.bot.rates;
+    if (!full) {
+      const frames = Math.floor(clock / model.DT);
+      visited = { x: track.x.subarray(0, frames), y: track.y.subarray(0, frames) };
+      replaySpikes = replaySpikes.filter(t => t < frames * model.DT);
+      rates = model.accumulate(replaySpikes, model.tally(visited, barrier)).rates;
+    }
+    drawPath(bases[2], visited, replaySpikes);
+    drawMap(plots[3], rates);
+    byId("robot-map-title").textContent = full ? "2D firing rate · whole replay" : "2D firing rate · replay so far";
+  }
+
+  function drawRobot() {
+    const { barrier } = data();
     if (driving()) {
       drawPath(bases[2], driver.path, driver.spikes);
       drawMap(plots[3], model.accumulate(driver.spikes, model.tally(driver.path, barrier)).rates);
     } else {
-      drawPath(bases[2], track, result.prediction.spikes);
-      drawMap(plots[3], result.bot.rates);
+      drawReplay();
       metrics();
     }
     overlay();
@@ -278,8 +304,14 @@
       if (driver.route.length) raf = requestAnimationFrame(tick);
       else previousTick = 0;
     } else if (playing) {
-      const end = Number(time.max) * model.DT;
+      const end = replayEnd();
       clock = Math.min(end, clock + elapsed * Number(byId("speed").value));
+      // Update accumulated history ten times a second; keep the pose animated every frame.
+      if (collectReplay && (now - lastReplayDraw >= 100 || clock >= end)) {
+        lastReplayDraw = now;
+        drawReplay();
+        if (clock >= end) metrics();
+      }
       overlay();
       if (clock >= end) stop();
       else raf = requestAnimationFrame(tick);
@@ -341,6 +373,7 @@
   function selectTrial() {
     resetDriver();
     clock = 0;
+    collectReplay = false;
     time.max = data().track.x.length - 1;
     drawRat();
     updateModel();
@@ -349,9 +382,13 @@
   play.addEventListener("click", () => {
     if (playing) {
       stop();
+      if (collectReplay) drawRobot();
       return;
     }
-    if (time.value === time.max) clock = 0;
+    if (time.value === time.max) {
+      clock = 0;
+      if (collectReplay) drawRobot();
+    }
     playing = true;
     play.textContent = "Pause replay";
     raf = requestAnimationFrame(tick);
@@ -359,12 +396,15 @@
   byId("restart").addEventListener("click", () => {
     stop();
     clock = 0;
-    overlay();
+    collectReplay = true;
+    lastReplayDraw = 0;
+    drawRobot();
   });
   time.addEventListener("input", () => {
     stop();
     clock = time.valueAsNumber * model.DT;
-    overlay();
+    if (collectReplay) drawRobot();
+    else overlay();
   });
   trial.addEventListener("change", selectTrial);
   motion.addEventListener("change", () => {
@@ -373,7 +413,7 @@
     byId("error-panel").hidden = drive;
     byId("drive-controls").hidden = !drive;
     byId("drive-note").hidden = !drive;
-    byId("robot-map-title").textContent = drive ? "2D firing rate · own navigation" : "2D firing rate · whole replay";
+    if (drive) byId("robot-map-title").textContent = "2D firing rate · own navigation";
     plots[2].classList.toggle("navigable", drive);
     selectTrial();
   });

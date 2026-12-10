@@ -43,7 +43,7 @@
     <div id="replay-controls" class="transport">
       <div class="actions">
         <button id="play" type="button" class="primary">Play replay</button>
-        <button id="restart" type="button">Restart</button>
+        <button id="restart" type="button">Reset robot</button>
         <label class="inline">Speed
           <select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option></select>
         </label>
@@ -120,7 +120,7 @@
         <thead><tr><th scope="col">10 cm strip</th><th scope="col">Rat (Hz)</th><th scope="col">Robot (Hz)</th></tr></thead>
         <tbody id="regions"></tbody>
       </table>
-      <p class="note">Both maps use the same 5 cm bins, valid tracking intervals and color scale in replay mode. Each strip rate is its total spikes divided by its total dwell time.</p>
+      <p class="note">Both maps use the same 5 cm bins, valid tracking intervals and color scale in replay mode. Each strip rate is its total spikes divided by its total dwell time. After a reset, the comparison updates when the replay reaches the end.</p>
     </div>
     <p id="drive-note" hidden>The robot map uses its own dwell times. Changing the LIF parameters or LiDAR surfaces starts a new map.</p>
   </section>

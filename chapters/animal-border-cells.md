@@ -8,6 +8,8 @@ title: "10.6 Border Cells"
 
 Solstad et al. recorded medial entorhinal units as rats explored enclosures. Changing the geometry and adding an interior boundary tested whether firing was tied to the edge of navigable space [[1]](#animal-border-cells-ref-1). Van Wijngaarden et al. used environmental manipulations and recordings in entorhinal and retrosplenial areas to compare fixed locations of walls in the world with their bearings relative to the animal [[2]](#animal-border-cells-ref-2).
 
+Solstad et al.’s Fig. 2 follows cell 205 of rat 12018 through a change in arena shape, insertion of a wall, removal of enclosure walls, and a change of room. In the wall-insertion trial, an additional field appears next to one face of the new wall while the outer-wall field persists [[1]](#animal-border-cells-ref-1). [View the original Fig. 2](https://www.researchgate.net/figure/Border-cells-express-proximity-to-boundaries-in-a-number-of-environmental-configurations_fig1_23676906) · [Supplementary methods and figures](https://www.science.org/doi/suppl/10.1126/science.1166466/suppl_file/solstad.som.pdf).
+
 ```{figure} ../assets/animal-navigation/border-cells-setup.webp
 :alt: Two square arena configurations showing the baseline condition and a partial internal wall parallel to an existing boundary during entorhinal recording.
 
@@ -33,6 +35,7 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 | G-Node theta and running dataset. Author-labeled border, grid, head-direction and speed units. | Kropff et al., *Neuron* [[6]](#animal-border-cells-ref-6). G-Node release [[5]](#animal-border-cells-ref-5). | [G-Node recordings, session keys and Axona tracking](https://gin.g-node.org/KISN/Theta_acceleration_data) | [Spikes part 1](https://drive.google.com/file/d/1z9ovOBQkdC0DBwryHrsTPRjwM2QUgEBN/view), [Spikes part 2](https://drive.google.com/file/d/1ZGhZw9g0uEX_xr7pbA18lWsmXKDxfb0k/view), [Spikes part 3](https://drive.google.com/file/d/1Ny4Z_ZNgvsGHs-TTKeLasVmQgzK3aLtj/view), [Open-field part 1](https://drive.google.com/file/d/1w3sAqG3ADy15bv1e1gEsAUd7_T-r3yiZ/view), [Open-field part 2](https://drive.google.com/file/d/1n6qWvk_G0YYwQESkzNn2uqZpJAx32yrl/view). [Session sheet](https://docs.google.com/spreadsheets/d/1CavaSM-ZNpBKC1GYwZzXASjB1BMwm5_5/edit). Use the reconstruction commands in the [Drive folder README](https://drive.google.com/drive/folders/1Pro96880vMVayrONI5wJmVzOmTB9wVWe). |
 | Sargolini open-field recording `11207-10070501`. Rat tracking and spike times for MEC unit 0 (`t7c1`), used for the wall-band comparison. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download 11207 NWB](https://api.dandiarchive.org/api/assets/dd4d7251-115a-4b67-aa6f-9dd376f3efd9/download/) | Available from DANDI. |
 | Sargolini open-field recording `10073-17010302`. Rat tracking and spike times for MEC unit 6 (`t3c4`), used in the two-field extension. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download 10073 NWB](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) | [10073 NWB](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) |
+| Bjerknes adult-rat MEC recordings. The two-cell teaching extract includes 50 Hz XY and head direction, spike times and rate maps for two square baselines and a barrier trial per cell. | Bjerknes et al., *Neuron* [[9]](#animal-border-cells-ref-9), reanalyzed by Muessig et al. in *Nat. Commun.* [[10]](#animal-border-cells-ref-10). UCL data [[11]](#animal-border-cells-ref-11). | [UCL data archive](https://rdr.ucl.ac.uk/articles/dataset/Subiculum_neuron_data_from_adult_and_developing_rats/24864732) · [Download teaching extract (ZIP)](/rat-border-cell-bjerknes-data.zip) | Available from UCL and this textbook. |
 
 ## How to analyze boundary tuning
 
@@ -43,7 +46,29 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 (border-calibration-lab)=
 ## Reproduce the rat’s firing map with a LiDAR robot
 
-The reference is a 10-minute free-exploration recording from a Long–Evans rat in a 100 × 100 cm square enclosure, session `11207-10070501`, MEC layer V unit 0 (`t7c1`) [[7]](#animal-border-cells-ref-7) [[8]](#animal-border-cells-ref-8). The unit was selected for a continuous firing band along the right edge of the tracked arena. The rat spent **7.8%** of the tracked time within 10 cm of that wall, where **44.7%** of its spikes occurred. The session supplies a wall-selective example for calibration. Solstad et al. used additional wall manipulations to establish the border-cell response [[1]](#animal-border-cells-ref-1).
+(border-bjerknes-recordings)=
+### A recorded border cell before and after wall insertion
+
+Bjerknes et al. recorded medial entorhinal cortex (MEC) cells in exploring rats [[9]](#animal-border-cells-ref-9). This example follows unit `t6c1` from adult rat 17051 (`r17051_Adult_03`) through three trials in a 70 × 70 cm enclosure [[10]](#animal-border-cells-ref-10) [[11]](#animal-border-cells-ref-11). In the two square trials, the same right-wall strip contains **195 of 330 spikes with valid tracked positions (59.1%)** and **6.6% of valid tracking time**. The recorded border scores are **0.649** and **0.704** for the first and final trials. Both trials pass the study's age-matched shuffled thresholds for border score and spatial information.
+
+```{figure} ../assets/animal-navigation/border-bjerknes-trials.png
+:label: border-bjerknes-trials
+:alt: Recorded trajectory and spike locations above firing-rate maps on a shared scale. The first and third trials show a narrow firing strip at the right wall. The middle trial adds a second field near the inserted wall.
+
+Three trials of the same adult-rat MEC unit. The gray path and red events above each map show tracking and spike locations. The lower maps replot the UCL archive's firing rates on one color scale. The right-wall band is present in both baselines, and an additional field appears near the inserted barrier in the middle trial. Data from Wills et al. [[11]](#animal-border-cells-ref-11), CC BY 4.0.
+```
+
+[Download the tracks, spike times and rate maps (ZIP)](/rat-border-cell-bjerknes-data.zip) · [Open the full UCL archive](https://rdr.ucl.ac.uk/articles/dataset/Subiculum_neuron_data_from_adult_and_developing_rats/24864732). The ZIP also includes adult rat 17667, unit `t5c2`, as a second example with a left-wall field.
+
+### Calibrate on the square and test the new wall
+
+1. **Fit on trial 1.** Replay the tracked positions in a 70 × 70 cm arena. Estimate the distance to the right wall from LiDAR. Fit the preferred wall distance, field width, and current-to-firing response to the occupancy-normalized rat rates. Use tracked heading when comparing directional LiDAR inputs.
+2. **Check repeatability on trial 3.** Hold the fitted parameters fixed and replay the second square trial. Compare spike-location plots and matched-grid rate maps. Report wall-band and interior firing rates separately, along with occupancy-weighted map error.
+3. **Test transfer on trial 2.** Add the recorded barrier to the virtual arena, replay the new track, and keep the fit fixed. Compare the predicted and recorded field on each side of the barrier as well as at the right wall. This tests whether a LiDAR-to-LIF model can retain the original wall field and respond to a new boundary at a different position.
+
+### Interactive replay with the Sargolini wall-band recording
+
+The embedded simulator below uses a 10-minute recording from a Long–Evans rat in a 100 × 100 cm square, session `11207-10070501`, MEC layer V unit 0 (`t7c1`) [[7]](#animal-border-cells-ref-7) [[8]](#animal-border-cells-ref-8). The rat spent **7.8%** of the tracked time within 10 cm of the preferred wall, where **44.7%** of its spikes occurred. Use this recording to inspect the matched rat and virtual robot replay and practice tuning the model before trying the Bjerknes barrier test.
 
 ```{figure} ../assets/animal-navigation/border-wall-band-comparison.webp
 :label: border-firing-comparison
@@ -114,3 +139,12 @@ Solstad et al. found entorhinal cells that fired near geometric boundaries and c
 
 (animal-border-cells-ref-8)=
 [8] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000582/0.251111.2151).
+
+(animal-border-cells-ref-9)=
+[9] T. L. Bjerknes, E. I. Moser, and M.-B. Moser, “Representation of geometric borders in the developing rat,” *Neuron*, vol. 82, no. 1, pp. 71–78, 2014, doi: [10.1016/j.neuron.2014.02.014](https://pubmed.ncbi.nlm.nih.gov/24613417/).
+
+(animal-border-cells-ref-10)=
+[10] L. Muessig et al., “Environment geometry alters subiculum boundary vector cell receptive fields in adulthood and early development,” *Nat. Commun.*, vol. 15, Art. no. 982, 2024, doi: [10.1038/s41467-024-45098-1](https://www.nature.com/articles/s41467-024-45098-1).
+
+(animal-border-cells-ref-11)=
+[11] T. Wills et al., “Subiculum neuron data from adult and developing rats,” UCL Research Data Repository, 2023, doi: [10.5522/04/24864732](https://rdr.ucl.ac.uk/articles/dataset/Subiculum_neuron_data_from_adult_and_developing_rats/24864732).

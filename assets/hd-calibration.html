@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Head-Direction Robot Lab | Lomi recordings</title>
+  <link rel="stylesheet" href="border-bjerknes.css">
+  <script defer src="border-cell-model.js"></script>
+  <script defer src="border-navigation.js"></script>
+  <script defer src="calibration-track.js"></script>
+  <script defer src="calibration-markers.js"></script>
+  <script defer src="hd-calibration-data.js"></script>
+  <script defer src="hd-calibration-model.js"></script>
+  <script defer src="hd-calibration.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Head-direction robot lab</h1>
+    <p>Fit a LIF neuron to one recorded rat head-direction cell. Test the same parameters on a later block, then turn the robot in place to isolate yaw from position.</p>
+  </header>
+
+  <section class="controls" aria-label="Recording and robot controls">
+    <div class="row">
+      <label>Recording block
+        <select id="trial"><option value="0">A · Calibration</option><option value="1">B · Validation</option></select>
+      </label>
+      <label>Robot motion
+        <select id="motion"><option value="replay">Replay rat heading</option><option value="turn">Turn in place</option></select>
+      </label>
+    </div>
+    <div id="replay-controls" class="transport">
+      <div class="actions">
+        <button id="play" type="button" class="primary">Play replay</button>
+        <button id="replay-reset" type="button">Reset robot</button>
+        <label class="inline">Speed
+          <select id="speed"><option>1×</option><option selected>10×</option><option>30×</option><option>60×</option></select>
+        </label>
+      </div>
+      <label class="inline timeline">Time <input id="time" type="range" min="0" value="0"> <output id="clock" for="time"></output></label>
+    </div>
+    <div id="turn-controls" class="transport" hidden>
+      <label class="inline timeline">Robot yaw <input id="yaw" type="range" min="0" max="359" value="225"><output id="yaw-value" for="yaw">225°</output></label>
+      <div class="actions">
+        <button id="hold" type="button" class="primary">Hold for 2 s</button>
+        <button id="sweep" type="button">Sweep 360°</button>
+        <button id="turn-reset" type="button">Reset robot</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="comparison" aria-label="Recorded rat and simulated robot">
+    <article>
+      <h2>Recorded rat</h2>
+      <figure><figcaption>Trajectory, head angle and recorded spikes</figcaption>
+        <canvas id="rat-track" role="img" aria-label="Rat movement and recorded spike positions. The arrow marks measured head direction."></canvas>
+      </figure>
+      <figure><figcaption>Polar firing rate · whole block</figcaption>
+        <canvas id="rat-tuning" role="img" aria-label="Recorded firing rate by heading, normalized by angular dwell time."></canvas>
+      </figure>
+    </article>
+    <article>
+      <h2>Yaw + LIF robot</h2>
+      <figure><figcaption>Trajectory, body yaw and simulated spikes</figcaption>
+        <canvas id="robot-track" role="img" aria-label="Robot movement and simulated spike positions. The robot arrow marks body yaw."></canvas>
+      </figure>
+      <figure><figcaption id="robot-title">Polar firing rate · whole replay</figcaption>
+        <canvas id="robot-tuning" role="img" aria-label="Simulated firing rate by yaw on the same radial scale as the rat."></canvas>
+      </figure>
+    </article>
+  </section>
+  <div class="legend">
+    <span><i class="key path-key"></i> Trajectory</span>
+    <span><i class="key spike-key"></i> Spike location</span>
+    <span><i class="key ray-key"></i> Heading</span>
+    <span>0° right · 90° up · radius in Hz</span>
+  </div>
+  <p id="readout" class="readout"></p>
+
+  <section class="analysis" aria-label="Directional calibration and comparison">
+    <h2>Calibrate the LIF tuning</h2>
+    <div class="knobs">
+      <label>Preferred direction <output id="angle-value" for="angle"></output><input id="angle" type="range" min="0" max="359" step="1"></label>
+      <label>Angular width σ <output id="width-value" for="width"></output><input id="width" type="range" min="6" max="110" step="1"></label>
+      <label>Peak current gain <output id="gain-value" for="gain"></output><input id="gain" type="range" min="5" max="95" step="1"></label>
+    </div>
+    <div class="actions">
+      <button id="fit" type="button">Fit on Block A</button>
+      <label class="inline"><input id="lock" type="checkbox"> Lock parameters</label>
+    </div>
+    <p id="fit-status" class="note" aria-live="polite">The initial fit uses Block A. Block B starts with the same parameters.</p>
+    <div id="metrics">
+      <p class="metric">Tuning RMSE <strong id="rmse"></strong> · Preferred direction error <strong id="angle-error"></strong></p>
+      <table>
+        <thead><tr><th scope="col">Tuning measure</th><th scope="col">Rat</th><th scope="col">Robot</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Preferred direction</th><td id="rat-heading"></td><td id="robot-heading"></td></tr>
+          <tr><th scope="row">Peak rate (Hz)</th><td id="rat-peak"></td><td id="robot-peak"></td></tr>
+          <tr><th scope="row">Circular concentration</th><td id="rat-concentration"></td><td id="robot-concentration"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="compare-note" class="note"></p>
+  </section>
+
+  <footer>
+    <p>Rat R762, anteroventral thalamus, unit <code>t2_c1</code>. Two halves of the same lit 90 cm square trial, with synchronized 50 Hz head tracking.</p>
+    <p><a href="lomi-r762-head-direction.zip">Download the aligned tracks and spike times (ZIP)</a> · <a href="https://doi.org/10.6084/m9.figshare.22802861.v1">Figshare data</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37448560/">Original study</a></p>
+  </footer>
+</main>
+</body>
+</html>

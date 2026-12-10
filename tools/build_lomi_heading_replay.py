@@ -1,0 +1,170 @@
+"""Extract one calibrated rat head-direction example from Lomi et al. (2023).
+
+Pass DATA r762.zip from Figshare article 22802861. Requires h5py, NumPy,
+SciPy and Matplotlib. Derived tracks and plots are CC BY 4.0.
+"""
+import argparse
+import base64
+import hashlib
+import io
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+import h5py
+import matplotlib
+import numpy as np
+from scipy.ndimage import gaussian_filter1d
+
+from build_bjerknes_replay import POSITION_SCALE, ROOT, encode_track
+from build_grieves_place_replay import csv_text, zip_add
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+OUTPUT = ROOT / "assets" / "animal-navigation"
+MEMBER = "DATA r762/R762_190219_T2_sdata.mat"
+UNIT = "rR762_19022019_t2_c1"
+ARCHIVE_SHA = "98cd1d65aecd1c6c6b8b9331e24761fd1aab1f9b8d78581547eb34e3801eecd4"
+SIZE = 90
+DT = 0.02
+DOI = "10.6084/m9.figshare.22802861.v1"
+
+
+def array(group, key):
+    return np.asarray(group[key], dtype=float).ravel()
+
+
+def normalize(session):
+    track = session["light1"]
+    t, x, y, hd, ppm, speed = (array(track, k) for k in ("pot", "pox", "poy", "poh", "ppm", "pov"))
+    assert np.max(np.abs(t - (t[0] + DT * np.arange(t.size)))) < 0.001
+    assert np.allclose(ppm, ppm[0])
+    keep = np.isfinite(x + y + hd + speed) & ((x != 0) | (y != 0))
+    # Position scale is archived. Set the square origin from the midpoint of
+    # the usable tracking extent and flip camera y for mathematical yaw.
+    xmid = (x[keep].min() + x[keep].max()) / 2
+    ymid = (y[keep].min() + y[keep].max()) / 2
+    xy = np.column_stack([x - xmid, ymid - y]) * (100 / ppm[0]) + SIZE / 2
+    keep &= (xy >= 0).all(axis=1) & (xy <= SIZE).all(axis=1)
+    keep[-1] = False
+    xy[~keep] = np.nan
+    xy = np.round(xy, 2)
+    angle = np.mod(np.round(-hd, 2), 360)
+    angle[~keep] = np.nan
+    unit = session[UNIT]["light1"]
+    assert "".join(map(chr, np.asarray(unit["cell_type"]).ravel())).strip() == "HDC"
+    events = array(unit, "spt")
+    idx = np.searchsorted(t, events, side="right") - 1
+    in_range = (idx >= 0) & (idx < t.size - 1)
+    idx, events = idx[in_range], events[in_range]
+    idx, events = idx[keep[idx]], events[keep[idx]]
+    delta = (events - t[idx]) / (t[idx + 1] - t[idx])
+    subframes = np.minimum(19999, np.floor(20000 * delta)).astype(int)
+    return t, xy, angle, keep, events, idx, subframes
+
+
+def make_blocks(record):
+    t, xy, theta, valid, spikes, idx, subframes = record
+    middle = len(t) // 2
+    for low, high in ((0, middle), (middle, len(t))):
+        within = (idx >= low) & (idx < high)
+        frames = idx[within] - low
+        yield t[low:high], xy[low:high], theta[low:high], valid[low:high], spikes[within], frames, (
+            frames * 20000 + subframes[within])
+
+
+def export(blocks):
+    data = {"size": SIZE, "dt": 20, "scale": POSITION_SCALE, "unit": UNIT, "trials": []}
+    with ZipFile(OUTPUT / "lomi-r762-head-direction.zip", "w") as z:
+        zip_add(z, "README.txt", f"""Lomi, Jeffery and Mitchell (2023), iScience 26, 106993.
+Data source https://doi.org/{DOI} (CC BY 4.0).
+Member {MEMBER}, unit {UNIT}, light1.
+The two blocks are consecutive halves of the same trial, 50 Hz.
+XY in cm using stored pixels-per-meter. Square origin estimated from the
+valid position extent. Image Y is flipped, and source azimuth is negated, so
+0 degrees is rightward and positive angles are counterclockwise. Invalid
+and out-of-bounds samples and the last sample without a complete interval
+are masked. Events align to the most recent valid tracking interval.
+""")
+        for name, (t, xy, theta, valid, events, idx, microseconds) in zip(("A", "B"), blocks):
+            frames = [{"time_s": i * DT, "x_cm": x, "y_cm": y, "valid_for_map": str(int(good))}
+                      for i, ((x, y), good) in enumerate(zip(xy, valid))]
+            code = np.where(valid, np.round(100 * theta), 65535).astype("<u2")
+            data["trials"].append({"frames": len(t), "track": encode_track(frames),
+                                   "theta": base64.b64encode(code.tobytes()).decode("ascii"),
+                                   "spikeUs": microseconds.tolist()})
+            zip_add(z, f"block-{name}/track.csv", csv_text(
+                ("source_time_s", "replay_time_s", "x_cm", "y_cm", "heading_deg", "valid"),
+                ((f"{s:.6f}", f"{i * DT:.2f}", f"{x:.2f}", f"{y:.2f}", f"{a:.2f}", int(v))
+                 for i, (s, (x, y), a, v) in enumerate(zip(t, xy, theta, valid)))))
+            zip_add(z, f"block-{name}/spikes.csv", csv_text(
+                ("source_time_s", "replay_time_s", "frame", "x_cm", "y_cm", "heading_deg"),
+                ((f"{s:.8f}", f"{r / 1e6:.6f}", int(f), *xy[f], theta[f])
+                 for s, r, f in zip(events, microseconds, idx))))
+            print(f"Block {name}: {valid.sum() * DT:.2f} s valid, {len(idx)} spikes")
+    (ROOT / "assets" / "hd-calibration-data.js").write_text(
+        f"/* Lomi et al. {DOI} (CC BY 4.0). Generated by build_lomi_heading_replay.py. */\n"
+        + "window.HdCalibrationData = " + json.dumps(data, separators=(",", ":")) + ";\n",
+        encoding="utf-8")
+
+
+def figure(blocks):
+    fig = plt.figure(figsize=(7.8, 6.5), layout="constrained")
+    angles = np.deg2rad(np.arange(5, 366, 10))
+    for i, (_, xy, theta, valid, _, idx, _) in enumerate(blocks):
+        top = fig.add_subplot(2, 2, i + 1)
+        top.plot(*xy.T, lw=.38, color="#667f91", alpha=.38)
+        top.scatter(*xy[idx].T, s=6, lw=0, color="#a83d2a", alpha=.58)
+        top.set(xlabel="x (cm)", ylabel="y (cm)" if i == 0 else "",
+                xlim=(0, SIZE), ylim=(0, SIZE), xticks=(0, 45, 90), yticks=(0, 45, 90),
+                aspect="equal", title=f"Block {'A · fit' if i == 0 else 'B · validation'}")
+        counts = np.histogram(theta[idx], bins=np.arange(0, 361, 10))[0]
+        seconds = np.histogram(theta[valid], bins=np.arange(0, 361, 10))[0] * DT
+        rate = gaussian_filter1d(counts.astype(float), 1, mode="wrap", truncate=3) / gaussian_filter1d(
+            seconds, 1, mode="wrap", truncate=3)
+        rate[seconds < 1] = np.nan
+        polar = fig.add_subplot(2, 2, i + 3, projection="polar")
+        polar.plot(angles, np.r_[rate, rate[0]], color="#126a78", lw=2.3)
+        polar.set(thetagrids=(0, 90, 180, 270), rlim=(0, 16), rticks=(4, 8, 12, 16), rlabel_position=22)
+        polar.set_title("Firing rate (Hz)", pad=14)
+    fig.savefig(OUTPUT / "lomi-head-direction-recordings.webp", dpi=150, pil_kwargs={"quality": 92})
+    plt.close(fig)
+
+
+def setup():
+    from matplotlib.patches import Rectangle
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.2), layout="constrained")
+    for index, ax in enumerate(axes):
+        ax.add_patch(Rectangle((0, 0), SIZE, SIZE, fc="#f2f8fb", ec="#2b4357", lw=1.3))
+        ax.set(xlim=(-6, 96), ylim=(-6, 96), aspect="equal", title="Block " + ("A · calibrate" if index == 0 else "B · validate"))
+        ax.axis("off")
+        x, y = (23, 39) if index == 0 else (58, 25)
+        theta = np.deg2rad(224)
+        dx, dy = 20 * np.cos(theta), 20 * np.sin(theta)
+        ax.annotate("", (x + dx, y + dy), (x, y), arrowprops={"arrowstyle": "-|>", "color": "#087887", "lw": 2.5})
+        ax.scatter(x, y, s=42, color="#a84031", zorder=3)
+        ax.scatter(x + dx / 3, y + dy / 3, s=30, color="#244c77", zorder=3)
+        ax.text(45, 76, "90 × 90 cm", ha="center", color="#344e62", fontsize=10)
+        ax.text(45, 6, "Same lit foraging trial", ha="center", color="#344e62", fontsize=9)
+    fig.savefig(OUTPUT / "lomi-head-direction-setup.webp", dpi=150, pil_kwargs={"quality": 92})
+    plt.close(fig)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    args = parser.parse_args()
+    with args.archive.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != ARCHIVE_SHA:
+            parser.error("Expected the Figshare DATA r762.zip file.")
+    with ZipFile(args.archive) as z, h5py.File(io.BytesIO(z.read(MEMBER))) as file:
+        blocks = list(make_blocks(normalize(file["sdata"])))
+    export(blocks)
+    figure(blocks)
+    setup()
+
+
+if __name__ == "__main__":
+    main()

@@ -31,7 +31,8 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 | Van Wijngaarden boundary-coding dataset. The authors’ `data_share.mat` and field descriptions. | Van Wijngaarden, Babl, and Ito, *eLife* [[2]](#animal-border-cells-ref-2). Dryad release [[3]](#animal-border-cells-ref-3). | [Dryad source files](https://datadryad.org/dataset/doi%3A10.5061/dryad.8cz8w9gnj) | Available from Dryad. |
 | Giocomo lab MEC example, `data_for_cell77.mat`. One unit with position and binned spikes. | Hardcastle et al., *Neuron* [[4]](#animal-border-cells-ref-4). | [Download original MAT](https://raw.githubusercontent.com/GiocomoLab/ln-model-of-mec-neurons/643386b5e7bece1a7de6713b79cae2d375caea19/data_for_cell77.mat) | [MEC cell 77 MAT](https://drive.google.com/file/d/1pfswP9MUyEDPO3MpDW06JzT93Y0FZf3o/view) |
 | G-Node theta and running dataset. Author-labeled border, grid, head-direction and speed units. | Kropff et al., *Neuron* [[6]](#animal-border-cells-ref-6). G-Node release [[5]](#animal-border-cells-ref-5). | [G-Node recordings, session keys and Axona tracking](https://gin.g-node.org/KISN/Theta_acceleration_data) | [Spikes part 1](https://drive.google.com/file/d/1z9ovOBQkdC0DBwryHrsTPRjwM2QUgEBN/view), [Spikes part 2](https://drive.google.com/file/d/1ZGhZw9g0uEX_xr7pbA18lWsmXKDxfb0k/view), [Spikes part 3](https://drive.google.com/file/d/1Ny4Z_ZNgvsGHs-TTKeLasVmQgzK3aLtj/view), [Open-field part 1](https://drive.google.com/file/d/1w3sAqG3ADy15bv1e1gEsAUd7_T-r3yiZ/view), [Open-field part 2](https://drive.google.com/file/d/1n6qWvk_G0YYwQESkzNn2uqZpJAx32yrl/view). [Session sheet](https://docs.google.com/spreadsheets/d/1CavaSM-ZNpBKC1GYwZzXASjB1BMwm5_5/edit). Use the reconstruction commands in the [Drive folder README](https://drive.google.com/drive/folders/1Pro96880vMVayrONI5wJmVzOmTB9wVWe). |
-| Sargolini open-field recording `10073-17010302`. Rat tracking and spike times for MEC unit 6 (`t3c4`), used in the interactive experiment. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download example NWB](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) | [10073 NWB](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) |
+| Sargolini open-field recording `11207-10070501`. Rat tracking and spike times for MEC unit 0 (`t7c1`), used for the wall-band comparison. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download 11207 NWB](https://api.dandiarchive.org/api/assets/dd4d7251-115a-4b67-aa6f-9dd376f3efd9/download/) | Available from DANDI. |
+| Sargolini open-field recording `10073-17010302`. Rat tracking and spike times for MEC unit 6 (`t3c4`), used in the two-field extension. | Sargolini et al., *Science* [[7]](#animal-border-cells-ref-7). DANDI release [[8]](#animal-border-cells-ref-8). | [Download 10073 NWB](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) | [10073 NWB](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) |
 
 ## How to analyze boundary tuning
 
@@ -42,13 +43,13 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 (border-calibration-lab)=
 ## Reproduce the rat’s firing map with a LiDAR robot
 
-The reference is a real 10-minute free-exploration recording from a Long–Evans rat in a 100 × 100 cm square enclosure, session `10073-17010302`, MEC layer II unit 6 (`t3c4`) [[7]](#animal-border-cells-ref-7) [[8]](#animal-border-cells-ref-8). This session used an open field with no inserted barrier. The NWB file contains position and spike timing for this boundary-tuned example. The archive identifies the unit by tetrode and cluster rather than by physiological cell type.
+The reference is a 10-minute free-exploration recording from a Long–Evans rat in a 100 × 100 cm square enclosure, session `11207-10070501`, MEC layer V unit 0 (`t7c1`) [[7]](#animal-border-cells-ref-7) [[8]](#animal-border-cells-ref-8). The unit was selected for a continuous firing band along the right edge of the tracked arena. The rat spent **7.8%** of the tracked time within 10 cm of that wall, where **44.7%** of its spikes occurred. The session supplies a wall-selective example for calibration. Solstad et al. used additional wall manipulations to establish the border-cell response [[1]](#animal-border-cells-ref-1).
 
-```{figure} ../assets/animal-navigation/border-firing-comparison.webp
+```{figure} ../assets/animal-navigation/border-wall-band-comparison.webp
 :label: border-firing-comparison
-:alt: Rat at left and LiDAR-to-LIF robot at right. The top row shows identical gray trajectories with recorded or simulated red spike locations. The bottom row shows 2D rate maps on a shared 0 to 16 Hz color scale. The distance-only and two-field fits give held-out RMSEs of 3.98 and 2.60 Hz, respectively.
+:alt: Recorded rat and simulated LiDAR-LIF robot side by side. Both show a band of high firing along the lower wall and low firing across most of the interior. Gray tracks and red spike locations appear above the common-scale rate maps. Held-out RMSE is 2.48 Hz for the fitted wall band.
 
-Matched-track comparison of the recorded rat [[8]](#animal-border-cells-ref-8) and the fitted two-field LiDAR-to-LIF model. Panels A–B overlay measured or simulated spike locations on the same tracked path. Panels C–D divide spike counts by time spent in each 10 × 10 cm tile. The error table reports occupancy-weighted RMSE between the maps, calculated separately for calibration and held-out intervals. [Rat-only reference](../assets/animal-navigation/border-rat-spatial.webp) · [Figure rendering code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/render_border_firing_comparison.py).
+The right wall in the original recording is rotated to the bottom in both panels. Gray lines mark the same tracked path and red dots mark measured or simulated spikes. Both rate maps use 10 × 10 cm tiles and one color scale. The error table gives occupancy-weighted RMSE on the calibration and held-out intervals. [Figure rendering code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/render_border_firing_comparison.py).
 ```
 
 ### Matched arena, recording and analysis
@@ -62,25 +63,27 @@ Matched-track comparison of the recorded rat [[8]](#animal-border-cells-ref-8) a
 
 The [Chapter 7 LiDAR encoder](08-lidar-encoding.md) transforms the scan returns using the virtual robot pose. The distance to the south wall is $d$. The east-wall distance gives the along-wall coordinate $x$. A field centered at distance $d_0$ provides the wall-normal Gaussian drive $A_d=\exp[-(d-d_0)^2/(2\sigma_d^2)]$. With along-wall preference enabled, multiply it by $\exp[-(x-x_0)^2/(2\sigma_x^2)]$. A second optional field uses its own center and relative gain. The summed drive modulates the LIF input current $I=I_0+G A$. During a run, membrane voltage carries forward between samples, resets to $-65$ mV on each spike, and stays there for 2 ms. The plotted spikes come from those threshold crossings.
 
-```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html?recording=wall
 :label: border-calibration-interactive
 :class: border-calibration-lab
 :title: Compare recorded rat and simulated robot firing maps in a matched arena
 :width: 100%
 ```
 
-[Open the experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html).
+[Open the wall-band experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html?recording=wall).
 
 ### Student experiment
 
 1. **Hold the track fixed.** Use **Follow recorded rat track** and **Calibration · first 60%**. Use **Play robot** or scrub the recording to follow the rat position and robot scan. Compare where the spike dots and high-rate tiles appear. Both paths give identical occupancy in this mode.
-2. **Fit the field one change at a time.** Adjust normal width, preferred wall distance, bias, gain, time constant or threshold. Enable **Allow a preferred location along the wall** and move the field along the boundary. Increase the second field's relative gain to place a second hotspot farther inside the arena. **Load fitted two-field example** gives settings calibrated on the first block so you can see what the extra field contributes. Set its relative gain to zero and compare the maps again.
+2. **Fit the wall band.** Use **Load fitted wall band**, then change the width, preferred wall distance, bias, gain, time constant or threshold one at a time. Compare the thickness and intensity of the lower strip in both maps and watch how much firing spills into the interior.
 3. **Check the held-out map.** Lock the parameters and switch to **Held out · last 40%**. A lower occupancy-weighted map RMSE means the robot’s tile rates are closer to the rat’s. Rate patterns can shift between the two blocks, and biological spike timing varies from pass to pass.
 4. **Change the route.** Keep the neuron settings and switch to **Autonomous exploration**. Compare which tiles the robot visits and where its spikes occur. The square and session duration are shared. Different dwell times and headings make this a transfer demonstration. The matched-track error is reported in the replay mode.
 
-The fitted robot recovers two broad regions of stronger firing. The recorded map shows finer structure and a higher peak tile rate, 14.04 Hz versus 11.73 Hz. The comparison uses two blocks of one recording.
+The fitted robot reproduces the continuous band and the low interior rates. Its band is more uniform along the wall than the recorded one. Held-out map RMSE is **2.48 Hz** with the fitted 16 cm Gaussian width and **2.56 Hz** with the 30 cm width baseline. The widths describe the input current profile.
 
-The distance-only baseline below the spatial plots pools firing along the wall into 10 cm distance bins. A bin requires 5 s of tracking per block. **Fit bias and gain** operates on that 1D baseline. Its **Run robot** and **Step** buttons run a separate feedback exercise for following the four walls. [Raw NWB download](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) · [Google Drive copy](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) · [Data and figure extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_border_calibration_data.py).
+The distance-only baseline pools firing along the wall into 10 cm distance bins. A bin requires 5 s of tracking per block. **Fit bias and gain** operates on that 1D baseline. Its **Run robot** and **Step** buttons run a separate feedback exercise for following the four walls. [Raw NWB download](https://api.dandiarchive.org/api/assets/dd4d7251-115a-4b67-aa6f-9dd376f3efd9/download/) · [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_border_calibration_data.py).
+
+**Two-field extension.** The earlier session shows both a wall-side hotspot and a stronger interior field. Try fitting it after you calibrate the single-wall band. [Two-field comparison figure](../assets/animal-navigation/border-firing-comparison.webp) · [Two-field interactive exercise](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/border-calibration.html).
 
 ## What the authors found
 

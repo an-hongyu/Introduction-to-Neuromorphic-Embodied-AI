@@ -1,5 +1,5 @@
 /* Matched open-field comparison. Both sources are analyzed with the same bins and clock. */
-window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters, loadLifExample) {
+window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters, loadLifExample, wallBand) {
   "use strict";
   const byId = id => document.getElementById(id);
   const step = recording.step_ms;
@@ -305,10 +305,14 @@ window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters
   const spatialSliders = [offset, center, span, secondary, offset2, center2];
   for (const input of [localized, ...spatialSliders]) input.addEventListener("input", schedule);
   for (const input of [mode, block]) input.addEventListener("change", selectData);
-  byId("spatial-example").addEventListener("click", () => {
-    const example = { bias: .15, gain: .1761, width: 10, tau: 120, threshold: -50 };
-    for (const [index, value] of [16, -39, 10, .72, 34, 9].entries()) spatialSliders[index].value = value;
-    localized.checked = true;
+  const exampleButton = byId("spatial-example");
+  if (wallBand) exampleButton.textContent = "Load fitted wall band";
+  exampleButton.addEventListener("click", () => {
+    const example = wallBand ? { bias: .0101, gain: .2603, width: 16, tau: 120, threshold: -50 } :
+      { bias: .15, gain: .1761, width: 10, tau: 120, threshold: -50 };
+    const values = wallBand ? spatialSliders.map(input => input.defaultValue) : [16, -39, 10, .72, 34, 9];
+    for (const [index, value] of values.entries()) spatialSliders[index].value = value;
+    localized.checked = !wallBand;
     loadLifExample(example);
     schedule();
   });

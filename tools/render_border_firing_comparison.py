@@ -24,11 +24,12 @@ SOUTH = "#0b6371"
 PALETTE = ["#edf6f9", "#83bfd0", "#276996", "#192e58"]
 
 
-def capture_comparison(browser_path):
+def capture_comparison(browser_path, wall_band):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=browser_path)
         page = browser.new_page()
-        page.goto((ROOT / "assets/border-calibration.html").as_uri())
+        query = "?recording=wall" if wall_band else ""
+        page.goto((ROOT / "assets/border-calibration.html").as_uri() + query)
         page.wait_for_function("typeof spatial !== 'undefined' && spatial !== null")
 
         def click_and_capture(button_id):
@@ -61,9 +62,10 @@ def style_arena(ax):
     ax.spines["bottom"].set(color=SOUTH, linewidth=1.5)
 
 
-def draw_comparison(baseline, data, output):
+def draw_comparison(baseline, data, output, wall_band):
     fig = plt.figure(figsize=(8.1, 8.45), facecolor="white")
-    fig.text(.10, .970, "Rat and robot firing in a matched arena", color=INK,
+    title = "Wall-selective firing in rat and robot" if wall_band else "Rat and robot firing in a matched arena"
+    fig.text(.10, .970, title, color=INK,
              fontsize=19, weight="bold", va="top")
     fig.text(.10, .928, f"100 × 100 cm open field  ·  {data['duration']:.0f} s  ·  Same recorded path and clock",
              color=MUTED, fontsize=10, va="top")
@@ -71,7 +73,7 @@ def draw_comparison(baseline, data, output):
         handles=[
             Line2D([], [], color=PATH, linewidth=1.2, label="Trajectory"),
             Line2D([], [], color=SPIKES, marker="o", markersize=4, linestyle="none", label="Spike location"),
-            Line2D([], [], color=SOUTH, linewidth=1.5, label="South wall"),
+            Line2D([], [], color=SOUTH, linewidth=1.5, label="Preferred wall" if wall_band else "South wall"),
         ],
         loc="upper left", bbox_to_anchor=(.087, .905), frameon=False, ncols=3,
         fontsize=9, labelcolor=MUTED, handletextpad=.5,
@@ -113,16 +115,20 @@ def draw_comparison(baseline, data, output):
     fig.text(.116, .139, "Spatial map RMSE (Hz)", color=INK, weight="bold", fontsize=10, va="center")
     fig.text(.614, .139, "Calibration · first 60%", color=MUTED, ha="center", va="center", fontsize=8)
     fig.text(.802, .139, "Held out · last 40%", color=MUTED, ha="center", va="center", fontsize=8)
+    reference_label = "Fixed-width wall fit (30 cm)" if wall_band else "Distance-only fit"
+    fitted_label = "Fitted wall band (16 cm), shown above" if wall_band else "Two-field fit shown above"
     for y, label, score, color_text in (
-        (.104, "Distance-only fit", baseline, MUTED),
-        (.068, "Two-field fit shown above", data["rmse"], SOUTH),
+        (.104, reference_label, baseline, MUTED),
+        (.068, fitted_label, data["rmse"], SOUTH),
     ):
         fig.text(.116, y, label, va="center", color=color_text, fontsize=9.5)
         for x, hz in zip((.614, .802), score):
             fig.text(x, y, hz.split()[0], ha="center", va="center", color=color_text,
                      fontsize=11, weight="bold" if color_text == SOUTH else "normal")
 
-    fig.text(.10, .018, "Rat session 10073-17010302, MEC unit 6 (DANDI 000582)  ·  Robot spikes simulated",
+    provenance = ("Rat session 11207-10070501, MEC unit 0 (DANDI 000582)  ·  East wall rotated to bottom"
+                  if wall_band else "Rat session 10073-17010302, MEC unit 6 (DANDI 000582)  ·  Robot spikes simulated")
+    fig.text(.10, .018, provenance,
              color=MUTED, fontsize=7.6)
     fig.savefig(output, dpi=180)
     plt.close(fig)
@@ -131,9 +137,11 @@ def draw_comparison(baseline, data, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", type=Path, help="Optional path to a Chromium executable")
-    parser.add_argument("--output", type=Path,
-                        default=ROOT / "assets/animal-navigation/border-firing-comparison.webp")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--wall-band", action="store_true", help="Render the wall-selective example")
     args = parser.parse_args()
-    baseline, data = capture_comparison(args.chromium)
-    draw_comparison(baseline, data, args.output)
-    print(f"Distance-only RMSE: {baseline}; two-field RMSE: {data['rmse']}")
+    name = "border-wall-band-comparison.webp" if args.wall_band else "border-firing-comparison.webp"
+    output = args.output or ROOT / "assets/animal-navigation" / name
+    baseline, data = capture_comparison(args.chromium, args.wall_band)
+    draw_comparison(baseline, data, output, args.wall_band)
+    print(f"Baseline RMSE: {baseline}; fitted RMSE: {data['rmse']}")

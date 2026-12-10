@@ -80,6 +80,18 @@ def check_border_calibration(book, base):
     lab = book.frame_locator(selector)
     lab.locator('[data-lidar-ray]').first.wait_for(state='attached')
     child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
+    assert 'recording=wall' in child.url
+    assert lab.locator('#rat-spatial-count').inner_text() == '799 spikes'
+    assert '11207-10070501' in lab.locator('[data-rat-unit]').first.inner_text()
+    lab.get_by_role('button', name='Load fitted wall band').click()
+    child.wait_for_function('document.querySelector("#spatial-test-error").value === "2.48 Hz"')
+    assert lab.locator('#spatial-train-error').inner_text() == '2.13 Hz'
+    assert lab.locator('#field-width-value').inner_text() == '16 cm'
+
+    # Exercise the earlier two-field recording via its standalone URL.
+    book.locator(selector).evaluate('frame => { frame.src = frame.src.split("?")[0]; }')
+    child.wait_for_url('**/border-calibration.html')
+    lab.locator('[data-lidar-ray]').first.wait_for(state='attached')
     rat_track = lab.locator('[data-spatial-track="rat"]')
     robot_track = lab.locator('[data-spatial-track="robot"]')
     rat_tiles = lab.locator('#rat-spatial-rate [data-spatial-rate]')

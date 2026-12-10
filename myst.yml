@@ -31,6 +31,11 @@ project:
   - assets/border-calibration.html
   - assets/border-calibration-data.js
   - assets/border-calibration-wall-data.js
+  - assets/border-bjerknes-interactive.html
+  - assets/border-bjerknes.css
+  - assets/border-bjerknes-interactive.js
+  - assets/border-bjerknes-model.js
+  - assets/border-bjerknes-data.js
   - assets/animal-navigation/rat-border-cell-bjerknes-data.zip
   - assets/border-navigation.js
   - assets/border-spatial-comparison.js

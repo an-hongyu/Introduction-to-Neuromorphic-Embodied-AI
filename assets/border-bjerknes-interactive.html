@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Border Cell Robot Lab | Bjerknes recordings</title>
+  <link rel="stylesheet" href="border-bjerknes.css">
+  <script defer src="border-cell-model.js"></script>
+  <script defer src="border-navigation.js"></script>
+  <script defer src="border-bjerknes-data.js"></script>
+  <script defer src="border-bjerknes-model.js"></script>
+  <script defer src="border-bjerknes-interactive.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Border cell robot lab</h1>
+    <p>One recorded rat border cell, three trials in a 70 × 70 cm arena. Replay the rat's path with a LiDAR robot and test what the same LIF neuron predicts when a barrier is added.</p>
+  </header>
+
+  <section class="controls" aria-label="Trial and robot controls">
+    <div class="row">
+      <label>Recorded trial
+        <select id="trial">
+          <option value="0">1 · Square calibration</option>
+          <option value="1">2 · Barrier transfer</option>
+          <option value="2">3 · Square repeat</option>
+        </select>
+      </label>
+      <label>Robot motion
+        <select id="motion">
+          <option value="replay">Follow recorded rat path</option>
+          <option value="drive">Navigate to a target</option>
+        </select>
+      </label>
+      <label>LiDAR surfaces that excite the LIF
+        <select id="surfaces">
+          <option value="aligned">Right wall + aligned barrier face</option>
+          <option value="outer">Right outer wall only</option>
+        </select>
+      </label>
+    </div>
+    <div id="replay-controls" class="transport">
+      <div class="actions">
+        <button id="play" type="button" class="primary">Play replay</button>
+        <button id="restart" type="button">Restart</button>
+        <label class="inline">Speed
+          <select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option></select>
+        </label>
+      </div>
+      <label class="inline timeline">Time <input id="time" type="range" min="0" max="0" value="0"> <output id="clock" for="time"></output></label>
+    </div>
+    <form id="drive-controls" class="transport" hidden>
+      <p>Click the robot arena or enter a destination. The robot plans a route around the barrier and generates its own spikes.</p>
+      <div class="actions">
+        <label class="inline">x (cm) <input id="target-x" type="number" min="2" max="68" step="1" value="65" required></label>
+        <label class="inline">y (cm) <input id="target-y" type="number" min="2" max="68" step="1" value="12" required></label>
+        <button class="primary">Navigate</button>
+        <button type="button" id="clear">Reset robot</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="comparison" aria-label="Rat and robot trajectory and firing plots">
+    <article>
+      <h2>Recorded rat</h2>
+      <figure>
+        <figcaption>Trajectory and recorded spikes</figcaption>
+        <canvas id="rat-track" role="img" aria-label="Rat trajectory and recorded spike positions in the selected trial"></canvas>
+      </figure>
+      <figure>
+        <figcaption>2D firing rate · whole trial</figcaption>
+        <canvas id="rat-map" role="img" aria-label="Occupancy-normalized firing map from the recorded spikes"></canvas>
+      </figure>
+    </article>
+    <article>
+      <h2>LiDAR + LIF robot</h2>
+      <figure>
+        <figcaption>Trajectory, LiDAR and simulated spikes</figcaption>
+        <canvas id="robot-track" role="img" aria-label="Virtual robot trajectory, LiDAR beams and simulated spike positions"></canvas>
+      </figure>
+      <figure>
+        <figcaption id="robot-map-title">2D firing rate · whole replay</figcaption>
+        <canvas id="robot-map" role="img" aria-label="Occupancy-normalized firing map from simulated LIF spikes"></canvas>
+      </figure>
+    </article>
+  </section>
+  <div class="legend">
+    <span><i class="key path-key"></i> Trajectory</span>
+    <span><i class="key spike-key"></i> Spike location</span>
+    <span><i class="key ray-key"></i> LiDAR returns</span>
+    <span><i class="key barrier-key"></i> Approximate barrier</span>
+  </div>
+  <div class="legend scale">
+    <span>0 Hz</span><i></i><span>≥4 Hz</span><span><b class="no-data"></b> Under 1 s dwell</span>
+  </div>
+  <p id="readout" class="readout"></p>
+
+  <section class="analysis" aria-label="LIF parameter calibration and comparison">
+    <h2>Calibrate the LIF neuron</h2>
+    <div class="knobs">
+      <label>Distance width σ <output id="width-value" for="width"></output>
+        <input id="width" type="range" min="2" max="20" value="6" step="1">
+      </label>
+      <label>LiDAR current gain <output id="gain-value" for="gain"></output>
+        <input id="gain" type="range" min="8" max="100" value="38" step="1">
+      </label>
+      <label>Membrane time constant τ <output id="tau-value" for="tau"></output>
+        <input id="tau" type="range" min="80" max="480" value="240" step="10">
+      </label>
+    </div>
+    <div class="actions">
+      <button id="fit" type="button">Fit width and gain on trial 1</button>
+      <label class="inline"><input id="lock" type="checkbox"> Lock LIF parameters</label>
+    </div>
+    <p id="fit-status" aria-live="polite">Initial values are fitted to trial 1. Switch trials with the same values to test transfer and repeatability.</p>
+    <div id="error-panel">
+      <p class="metric">Occupancy-weighted map RMSE <strong id="error"></strong></p>
+      <table>
+        <thead><tr><th scope="col">10 cm strip</th><th scope="col">Rat (Hz)</th><th scope="col">Robot (Hz)</th></tr></thead>
+        <tbody id="regions"></tbody>
+      </table>
+      <p class="note">Both maps use the same 5 cm bins, valid tracking intervals and color scale in replay mode. Each strip rate is its total spikes divided by its total dwell time.</p>
+    </div>
+    <p id="drive-note" hidden>The robot map uses its own dwell times. Changing the LIF parameters or LiDAR surfaces starts a new map.</p>
+  </section>
+
+  <footer>
+    <p>Rat 17051, adult MEC unit <code>t6c1</code>. Replay uses the 50 Hz recorded XY path and its motion direction. The south-attached barrier in trial 2 is approximated from the tracking gap.</p>
+    <p><a href="rat-border-cell-bjerknes-data.zip">Download tracks and spikes (ZIP)</a> · <a href="https://doi.org/10.5522/04/24864732">UCL archive, CC BY 4.0</a> · <a href="https://doi.org/10.1016/j.neuron.2014.02.014">Bjerknes et al., <i>Neuron</i> (2014)</a></p>
+  </footer>
+</main>
+</body>
+</html>

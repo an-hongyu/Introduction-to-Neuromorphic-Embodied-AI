@@ -60,11 +60,26 @@ Three trials of the same adult-rat MEC unit. The gray path and red events above 
 
 [Download the tracks, spike times and rate maps (ZIP)](/rat-border-cell-bjerknes-data.zip) · [Open the full UCL archive](https://rdr.ucl.ac.uk/articles/dataset/Subiculum_neuron_data_from_adult_and_developing_rats/24864732). The ZIP also includes adult rat 17667, unit `t5c2`, as a second example with a left-wall field.
 
-### Calibrate on the square and test the new wall
+(border-bjerknes-robot-lab)=
+### Interactive Bjerknes robot lab
 
-1. **Fit on trial 1.** Replay the tracked positions in a 70 × 70 cm arena. Estimate the distance to the right wall from LiDAR. Fit the preferred wall distance, field width, and current-to-firing response to the occupancy-normalized rat rates. Use tracked heading when comparing directional LiDAR inputs.
-2. **Check repeatability on trial 3.** Hold the fitted parameters fixed and replay the second square trial. Compare spike-location plots and matched-grid rate maps. Report wall-band and interior firing rates separately, along with occupancy-weighted map error.
-3. **Test transfer on trial 2.** Add the recorded barrier to the virtual arena, replay the new track, and keep the fit fixed. Compare the predicted and recorded field on each side of the barrier as well as at the right wall. This tests whether a LiDAR-to-LIF model can retain the original wall field and respond to a new boundary at a different position.
+Replay the three recordings of unit `t6c1` side by side with a virtual robot. Both use the same 50 Hz XY samples. The robot points along the direction of motion. Its 36-ray LiDAR scans the full arena. Returns within 45° of east contribute the wall-normal distance to the right wall and, when enabled, to the aligned face of the inserted barrier. The barrier is modeled as a segment about 35 cm from the west wall extending 36 cm north from the south wall, based on the gap in the recorded trajectory. This is an approximation of the trial geometry.
+
+[Open the three-trial robot lab at full width](/border-bjerknes-interactive.html).
+
+```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/border-bjerknes-interactive.html
+:label: border-bjerknes-robot-interactive
+:class: border-bjerknes-lab
+:title: Compare the rat and LiDAR robot in the three Bjerknes border-cell trials
+:width: 100%
+```
+
+1. **Fit on trial 1.** Play or scrub the recording to inspect the trajectory, LiDAR returns and spike locations. Fit the distance width and current gain, or adjust them and the LIF membrane time constant manually. The fit uses only the first square trial, then **Lock LIF parameters** holds the values across trials.
+2. **Check repeatability on trial 3.** With the same parameters, compare the right-wall rates, the two heatmaps, and the occupancy-weighted map RMSE. The lab recomputes both maps from spike counts and valid dwell time in 5 cm bins. The published comparison above uses the archive's 2.5 cm rate maps.
+3. **Test transfer on trial 2.** Compare **Right wall + aligned barrier face** with **Right outer wall only**. Look at the left-of-barrier firing rate as well as whole-map RMSE. With the baseline fit, including the barrier produces a second field, but its local rate is 1.96 Hz versus 0.60 Hz in the recording. The outer-wall-only model misses the field and has lower overall RMSE in this trial. The local and whole-map measures capture different features of the response.
+4. **Send the robot to a target.** Switch to **Navigate to a target** and click the robot arena, or enter x and y. Try passing around the barrier tip and then approaching each side. The robot uses its own path and dwell times for this map. Return to **Follow recorded rat path** to compare map error under matched tracking.
+
+A Gaussian of the LiDAR-measured wall-normal distance supplies current to the same LIF integrator used in the [Chapter 7 LiDAR encoder](08-lidar-encoding.md). Here the preferred normal distance is zero, the fixed baseline current is 145 pA, and the cell resets to −65 mV with a 2 ms refractory period. The fit scans width and gain at a fixed 240 ms membrane time constant. Rate maps depict the whole trial, while the pose markers and bright spike dots show the current time and the last second of spikes. [Replay data generator](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_bjerknes_replay.py).
 
 ### Interactive replay with the Sargolini wall-band recording
 

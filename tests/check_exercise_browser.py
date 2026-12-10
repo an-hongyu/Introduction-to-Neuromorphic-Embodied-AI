@@ -37,24 +37,32 @@ def check_speed_calibration(book, base):
     assert lab.locator('[data-series="validation"]').count() == 9
     calibration = lab.locator('#calibration-error')
     validation = lab.locator('#validation-error')
-    assert calibration.inner_text() == '6.18 Hz'
-    assert validation.inner_text() == '7.84 Hz'
+    assert calibration.inner_text() == '2.14 Hz'
+    assert validation.inner_text() == '2.05 Hz'
+    assert lab.locator('[data-spike]').count() == 5
+    lab.locator('#probe-speed').fill('0')
+    assert lab.locator('#probe-rate').inner_text() == '0.00 Hz'
+    assert lab.locator('[data-spike]').count() == 0
+    lab.locator('#probe-speed').fill('25')
     before = lab.locator('[data-series="model"]').get_attribute('points')
     lab.locator('#gain').fill('0')
     assert lab.locator('[data-series="model"]').get_attribute('points') != before
-    lab.get_by_role('button', name='Fit Lab 10 model').click()
+    lab.get_by_role('button', name='Fit bias and gain').click()
     assert float(calibration.inner_text().split()[0]) < 0.7
     assert float(validation.inner_text().split()[0]) < 1.6
-    lab.locator('#limit').check()
-    lab.locator('#ceiling').fill('2')
-    assert 'min(cap' in lab.locator('#formula').inner_text()
+    fitted = lab.locator('#probe-rate').inner_text()
+    lab.locator('#tau').fill('180')
+    assert lab.locator('#probe-rate').inner_text() != fitted
+    slowed = lab.locator('#probe-rate').inner_text()
+    lab.locator('#threshold').fill('-48')
+    assert lab.locator('#probe-rate').inner_text() != slowed
     with book.expect_download() as event:
         lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
     downloaded = event.value.path().read_text().splitlines()
     assert len(downloaded) == 11 and downloaded[1].startswith('0,5,92.64,231,')
     lab.get_by_role('button', name='Reset').click()
-    assert calibration.inner_text() == '6.18 Hz'
-    assert lab.locator('#ceiling').is_disabled()
+    assert calibration.inner_text() == '2.14 Hz'
+    assert lab.locator('[data-spike]').count() == 5
     book.set_viewport_size({'width': 390, 'height': 844})
     try:
         child = next(frame for frame in book.frames if 'speed-calibration.html' in frame.url)

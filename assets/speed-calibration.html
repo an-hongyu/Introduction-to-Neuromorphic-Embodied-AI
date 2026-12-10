@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calibrate a speed-cell model</title>
+  <title>Calibrate a speed-driven LIF neuron</title>
   <style>
     :root {
       color-scheme: light;
@@ -43,9 +43,9 @@
     .parameter label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: 650; font-size: 14px; }
     .parameter output { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
     input[type="range"] { display: block; width: 100%; margin: 7px 0 0; accent-color: var(--recording); cursor: pointer; }
-    input[type="range"]:disabled { opacity: .5; cursor: default; }
-    .toggle { display: flex; align-items: baseline; gap: 6px; font-size: 14px; margin-bottom: 7px; }
-    .toggle input { accent-color: var(--recording); }
+    .membrane { margin-top: 12px; }
+    .membrane .parameter { margin: 8px 0 4px; max-width: 360px; }
+    #trace { height: 175px; }
     .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
     button { font: inherit; font-weight: 650; font-size: 13px; border-radius: 6px; padding: 7px 9px; cursor: pointer; border: 1px solid #9babb8; color: var(--ink); background: white; }
     button.primary { color: white; background: var(--recording); border-color: var(--recording); }
@@ -71,7 +71,7 @@
       <div class="legend" aria-label="Legend">
         <span class="calibration-key">Rat · calibration</span>
         <span class="validation-key">Rat · validation</span>
-        <span class="model-key">Model</span>
+        <span class="model-key">LIF prediction</span>
       </div>
       <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
       <div class="scores" aria-label="Model error">
@@ -82,41 +82,59 @@
       <a id="csv" class="download" href="#" download="rat-speed-tuning.csv">Download binned data and model rates (CSV)</a>
     </section>
     <section class="panel" aria-labelledby="model-title">
-      <h2 id="model-title">Lab 10 model</h2>
-      <p id="formula" class="formula">r = max(0, b + kv)</p>
+      <h2 id="model-title">Speed-driven LIF neuron</h2>
+      <p class="formula">I(v) = I₀ + kv</p>
       <div class="parameter">
-        <label for="baseline">Baseline <output id="baseline-value" for="baseline"></output></label>
-        <input id="baseline" type="range" min="0" max="10" step="0.01" value="3" aria-describedby="baseline-note">
-        <p id="baseline-note" class="hint">Sets the firing rate at zero speed.</p>
+        <label for="baseline">Bias current <output id="baseline-value" for="baseline"></output></label>
+        <input id="baseline" type="range" min="0" max="0.35" step="0.0001" value="0.12" aria-describedby="baseline-note">
+        <p id="baseline-note" class="hint">Sets the input current at zero speed.</p>
       </div>
       <div class="parameter">
-        <label for="gain">Speed gain <output id="gain-value" for="gain"></output></label>
-        <input id="gain" type="range" min="-20" max="50" step="0.01" value="40" aria-describedby="gain-note">
-        <p id="gain-note" class="hint">Tilts the curve as running speed rises. The model uses m/s.</p>
+        <label for="gain">Speed current gain <output id="gain-value" for="gain"></output></label>
+        <input id="gain" type="range" min="0" max="0.60" step="0.0001" value="0.32" aria-describedby="gain-note">
+        <p id="gain-note" class="hint">Controls how much current running speed adds.</p>
       </div>
-      <label class="toggle"><input id="limit" type="checkbox"> Add a firing-rate ceiling</label>
       <div class="parameter">
-        <label for="ceiling">Maximum rate <output id="ceiling-value" for="ceiling"></output></label>
-        <input id="ceiling" type="range" min="1" max="25" step="0.1" value="6" disabled aria-describedby="ceiling-note">
-        <p id="ceiling-note" class="hint">Optional extension that flattens the curve above this rate.</p>
+        <label for="tau">Membrane time constant <output id="tau-value" for="tau"></output></label>
+        <input id="tau" type="range" min="60" max="300" step="5" value="120" aria-describedby="tau-note">
+        <p id="tau-note" class="hint">A longer time constant slows charging toward threshold.</p>
+      </div>
+      <div class="parameter">
+        <label for="threshold">Spike threshold <output id="threshold-value" for="threshold"></output></label>
+        <input id="threshold" type="range" min="-60" max="-48" step="1" value="-50" aria-describedby="threshold-note">
+        <p id="threshold-note" class="hint">Crossing emits a spike, resets to −65 mV, and starts a 2 ms refractory period.</p>
       </div>
       <div class="actions">
-        <button type="button" class="primary" id="fit">Fit Lab 10 model</button>
+        <button type="button" class="primary" id="fit">Fit bias and gain</button>
         <button type="button" id="reset">Reset</button>
       </div>
-      <p class="hint">Fit uses the first 60% of the recording. The last 40% checks the same settings.</p>
+      <p class="hint">Fit uses the first 60% of the recording at the selected time constant and threshold. The last 40% is held out.</p>
     </section>
   </div>
+  <section class="panel membrane" aria-labelledby="trace-title">
+    <h2 id="trace-title">Simulated membrane voltage and spikes</h2>
+    <div class="parameter">
+      <label for="probe-speed">Test speed <output id="probe-speed-value" for="probe-speed"></output></label>
+      <input id="probe-speed" type="range" min="0" max="50" step="1" value="25" aria-describedby="probe-response">
+    </div>
+    <p class="hint" id="probe-response"><output id="probe-current"></output> input · <output id="probe-rate"></output> steady-state firing · <output id="probe-spikes"></output> in this trace</p>
+    <svg id="trace" role="img" aria-labelledby="trace-chart-title trace-chart-description"></svg>
+  </section>
   <noscript><p>Enable JavaScript to compare the model with the recorded curve.</p></noscript>
 </main>
 <script src="speed-calibration-data.js"></script>
 <script>
   const byId = id => document.getElementById(id);
   const chart = byId("chart");
+  const trace = byId("trace");
   const baseline = byId("baseline");
   const gain = byId("gain");
-  const ceiling = byId("ceiling");
-  const limit = byId("limit");
+  const tau = byId("tau");
+  const threshold = byId("threshold");
+  const probe = byId("probe-speed");
+  const resistance = 100; // MΩ, equivalent to mV/nA
+  const rest = -65; // mV; also the reset voltage
+  const refractory = 2; // ms
   const { speed_edges_cm_s: edges, min_occupancy_s: minTime, calibration, validation } = speedCellRecording;
   const bins = edges.slice(0, -1).map((low, i) => ({
     low,
@@ -135,9 +153,13 @@
   const colors = { a: "#0b6371", b: "#6740a1", model: "#a63d25", grid: "#d9e3eb", axis: "#748699" };
   let downloadUrl;
 
-  function modelRate(speedCmS) {
-    const raw = Math.max(0, baseline.valueAsNumber + gain.valueAsNumber * speedCmS / 100);
-    return limit.checked ? Math.min(raw, ceiling.valueAsNumber) : raw;
+  function timeToSpike(drive, gap, timeConstant) {
+    return drive <= gap ? Infinity : -timeConstant * Math.log1p(-gap / drive);
+  }
+
+  function modelRate(speedCmS, bias = baseline.valueAsNumber, speedGain = gain.valueAsNumber) {
+    const drive = resistance * (bias + speedGain * speedCmS / 100);
+    return 1000 / (refractory + timeToSpike(drive, threshold.valueAsNumber - rest, tau.valueAsNumber));
   }
 
   function weightedError(rateKey, timeKey) {
@@ -148,15 +170,24 @@
 
   function fitCalibration() {
     const samples = bins.filter(bin => bin.aRate !== null);
-    const total = samples.reduce((sum, bin) => sum + bin.aTime, 0);
-    const meanSpeed = samples.reduce((sum, bin) => sum + bin.aTime * bin.speed / 100, 0) / total;
-    const meanRate = samples.reduce((sum, bin) => sum + bin.aTime * bin.aRate, 0) / total;
-    const covariance = samples.reduce((sum, bin) => sum + bin.aTime * (bin.speed / 100 - meanSpeed) * (bin.aRate - meanRate), 0);
-    const variance = samples.reduce((sum, bin) => sum + bin.aTime * (bin.speed / 100 - meanSpeed) ** 2, 0);
-    const slope = covariance / variance;
-    baseline.value = (meanRate - slope * meanSpeed).toFixed(2);
-    gain.value = slope.toFixed(2);
-    limit.checked = false;
+    let best = { bias: baseline.valueAsNumber, gain: gain.valueAsNumber, loss: Infinity };
+    function search(biasMin, biasMax, gainMin, gainMax, step) {
+      for (let b = biasMin; b <= biasMax; b += step) {
+        for (let g = gainMin; g <= gainMax; g += step) {
+          const loss = samples.reduce((sum, bin) => sum + bin.aTime * (modelRate(bin.speed, b / 10000, g / 10000) - bin.aRate) ** 2, 0);
+          if (loss < best.loss) best = { bias: b / 10000, gain: g / 10000, loss };
+        }
+      }
+    }
+    // Fit the current parameters at the displayed threshold and time constant.
+    search(0, 3500, 0, 6000, 50);
+    for (const step of [10, 2, 1]) {
+      const b = Math.round(best.bias * 10000), g = Math.round(best.gain * 10000);
+      search(Math.max(0, b - 5 * step), Math.min(3500, b + 5 * step),
+             Math.max(0, g - 5 * step), Math.min(6000, g + 5 * step), step);
+    }
+    baseline.value = best.bias.toFixed(4);
+    gain.value = best.gain.toFixed(4);
     update();
   }
 
@@ -196,6 +227,7 @@
 
     const model = Array.from({ length: 101 }, (_, i) => `${x(i / 2)},${y(modelRate(i / 2))}`).join(" ");
     parts.push(`<polyline data-series="model" points="${model}" fill="none" stroke="${colors.model}" stroke-width="2.4"/>`);
+    parts.push(`<circle cx="${x(probe.valueAsNumber)}" cy="${y(modelRate(probe.valueAsNumber))}" r="4.3" fill="white" stroke="${colors.model}" stroke-width="2"><title>Test speed</title></circle>`);
     const barWidth = (right - left) / 27;
     for (const bin of bins) {
       const pos = x(bin.speed);
@@ -214,24 +246,63 @@
     chart.innerHTML = parts.join("");
   }
 
+  function drawTrace() {
+    const speed = probe.valueAsNumber;
+    const current = baseline.valueAsNumber + gain.valueAsNumber * speed / 100;
+    const timeConstant = tau.valueAsNumber, spikeThreshold = threshold.valueAsNumber;
+    const drive = resistance * current;
+    const crossing = timeToSpike(drive, spikeThreshold - rest, timeConstant);
+    const width = Math.max(240, Math.round(trace.clientWidth));
+    const height = trace.clientHeight;
+    const left = 52, right = width - 14, top = 32, bottom = height - 34;
+    const duration = 1000;
+    const x = ms => left + ms / duration * (right - left);
+    const y = voltage => bottom - (voltage - rest) / (spikeThreshold + 3 - rest) * (bottom - top);
+    const voltageAt = ms => rest - drive * Math.expm1(-ms / timeConstant);
+    const points = [], spikeMarkers = [];
+    for (let start = 0; start < duration; start += crossing + refractory) {
+      const end = Math.min(start + crossing, duration);
+      for (let t = start; t < end; t += 4) points.push(`${x(t)},${y(voltageAt(t - start))}`);
+      points.push(`${x(end)},${y(voltageAt(end - start))}`);
+      if (start + crossing <= duration) {
+        spikeMarkers.push(`<line data-spike="true" x1="${x(end)}" x2="${x(end)}" y1="7" y2="21" stroke="${colors.model}" stroke-width="1.5"/>`);
+        points.push(`${x(end)},${y(rest)}`, `${x(Math.min(end + refractory, duration))},${y(rest)}`);
+      }
+    }
+    const labels = [0, 250, 500, 750, 1000].map(ms => `<text x="${x(ms)}" y="${bottom + 16}" text-anchor="middle">${ms}</text>`);
+    trace.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    trace.innerHTML = `<title id="trace-chart-title">LIF membrane voltage at ${speed} cm/s</title>
+      <desc id="trace-chart-description">The simulated neuron starts at rest. Each threshold crossing produces a spike tick at the top and resets the membrane voltage.</desc>
+      <text x="${left - 6}" y="17" text-anchor="end">Spikes</text>
+      <line x1="${left}" x2="${right}" y1="${y(spikeThreshold)}" y2="${y(spikeThreshold)}" stroke="${colors.axis}" stroke-dasharray="4 4"/>
+      <line x1="${left}" x2="${right}" y1="${y(rest)}" y2="${y(rest)}" stroke="${colors.grid}"/>
+      <text x="${left - 5}" y="${y(spikeThreshold) + 4}" text-anchor="end">${spikeThreshold} mV</text>
+      <text x="${left - 5}" y="${y(rest) + 4}" text-anchor="end">${rest} mV</text>
+      <polyline data-series="voltage" points="${points.join(" ")}" fill="none" stroke="${colors.model}" stroke-width="2"/>
+      ${spikeMarkers.join("")}${labels.join("")}
+      <text class="axis-label" x="${(left + right) / 2}" y="${height - 3}" text-anchor="middle">Time (ms)</text>`;
+    byId("probe-current").value = `${current.toFixed(3)} nA`;
+    byId("probe-rate").value = `${modelRate(speed).toFixed(2)} Hz`;
+    byId("probe-spikes").value = `${spikeMarkers.length} spikes`;
+  }
+
   function update() {
-    ceiling.disabled = !limit.checked;
-    byId("baseline-value").value = `${baseline.valueAsNumber.toFixed(2)} Hz`;
-    byId("gain-value").value = `${gain.valueAsNumber.toFixed(2)} Hz/(m/s)`;
-    byId("ceiling-value").value = limit.checked ? `${ceiling.valueAsNumber.toFixed(1)} Hz` : "Off";
-    byId("formula").textContent = limit.checked ? "r = min(cap, max(0, b + kv))" : "r = max(0, b + kv)";
+    byId("baseline-value").value = `${baseline.valueAsNumber.toFixed(4)} nA`;
+    byId("gain-value").value = `${gain.valueAsNumber.toFixed(4)} nA/(m/s)`;
+    byId("tau-value").value = `${tau.valueAsNumber} ms`;
+    byId("threshold-value").value = `${threshold.valueAsNumber} mV`;
+    byId("probe-speed-value").value = `${probe.valueAsNumber} cm/s`;
     byId("calibration-error").value = `${weightedError("aRate", "aTime").toFixed(2)} Hz`;
     byId("validation-error").value = `${weightedError("bRate", "bTime").toFixed(2)} Hz`;
     draw();
+    drawTrace();
   }
 
-  for (const input of [baseline, gain, ceiling, limit]) input.addEventListener("input", update);
+  const controls = [baseline, gain, tau, threshold, probe];
+  for (const input of controls) input.addEventListener("input", update);
   byId("fit").addEventListener("click", fitCalibration);
   byId("reset").addEventListener("click", () => {
-    baseline.value = baseline.defaultValue;
-    gain.value = gain.defaultValue;
-    ceiling.value = ceiling.defaultValue;
-    limit.checked = false;
+    for (const input of controls) input.value = input.defaultValue;
     update();
   });
   byId("csv").addEventListener("click", event => {
@@ -242,6 +313,7 @@
     event.currentTarget.href = downloadUrl;
   });
   new ResizeObserver(draw).observe(chart);
+  new ResizeObserver(drawTrace).observe(trace);
   const frame = window.frameElement;
   if (frame?.closest(".speed-calibration-lab")) {
     const main = document.querySelector("main");

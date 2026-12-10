@@ -38,20 +38,20 @@ Compute speed in physical units from consecutive positions, rejecting tracking j
 (speed-calibration-lab)=
 ## Interactive experiment · Match the rat's speed tuning
 
-Use the rectified linear model from [Lab 10](../notebooks/speed_cells.ipynb), $r(v)=\max(0,b+kv)$, where $v$ is in m/s. Adjust the baseline $b$ and speed gain $k$ to match the measured firing-rate points. The optional firing-rate ceiling adds a plateau and lets you test whether saturation improves the match.
+Drive the [Chapter 2 leaky integrate-and-fire neuron](03-computational-neuron-models.md) with a speed-dependent current $I(v)=I_0+kv$, with $v$ in m/s. The membrane follows $\tau_m\dot V=V_{\mathrm{rest}}-V+RI(v)$. A threshold crossing produces a spike, resets the voltage to $-65$ mV, and holds it there for 2 ms. The resistance is fixed at $100$ MΩ. For each speed-bin center, the model curve uses the steady-state firing rate from the interspike interval at that constant current. The lower plot shows the simulated voltage and individual spikes at the selected test speed.
 
 ```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html
 :label: speed-calibration-interactive
 :class: speed-calibration-lab
-:title: Compare a speed-cell model with measured rat firing rates
+:title: Compare a speed-driven LIF neuron with measured rat firing rates
 :width: 100%
 ```
 
 [Open the experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html).
 
-1. **Find the baseline.** Set the gain to zero. Adjust the baseline to match the lowest-speed measurements, then look at the mismatch at higher speeds.
-2. **Find the gain.** Increase the gain until the model follows the calibration points. Select **Fit Lab 10 model** to compare with an occupancy-weighted linear fit. Compare calibration and validation errors at the same settings.
-3. **Test saturation.** Turn on the firing-rate ceiling and lower it. Check whether a lower calibration error also lowers validation error. Use the tracked-time bars to see where the rat data have enough exposure to support the comparison.
+1. **Find the threshold for firing.** Set the test speed to zero. Raise the bias current until the membrane crosses threshold. Check what happens to the rate near zero speed.
+2. **Tune the speed input.** Adjust the speed current gain to match the measured points at higher speeds, or select **Fit bias and gain**. This searches for low occupancy-weighted error using the calibration block and the selected membrane settings.
+3. **Test the membrane parameters.** Change the time constant or threshold at a fixed test speed. Watch the interval between spikes change. Then fit the bias and gain again and compare validation errors. Several combinations can give similar tuning curves. The fit estimates parameters of this teaching model from firing rates.
 
 The experiment uses MEC unit 0 from Sargolini session `10073-17010302` [[3]](#animal-speed-cells-ref-3). The first 60% of tracking samples supplies the calibration block and the remaining 40% supplies validation. Positions within each block are smoothed independently with a Gaussian of approximately 0.10 s standard deviation. Within each 5 cm/s bin, firing rate is the recorded spike count divided by the tracked time. Both error scores use bins with at least 5 s in each block and weight the squared errors by that block's tracked time. This is a within-session calibration of an example MEC unit. [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_speed_calibration_data.py).
 

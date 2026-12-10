@@ -98,9 +98,36 @@ def check_border_calibration(book, base):
         lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
     rows = event.value.path().read_text().splitlines()
     assert len(rows) == 11 and rows[0].startswith('lidar_distance_low_cm,lidar_distance_high_cm,')
+    child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
+    lab.get_by_role('button', name='Run robot').click()
+    child.wait_for_function('robot.time >= 1000')
+    lab.get_by_role('button', name='Pause robot').click()
+    assert lab.locator('[data-spike]').count() > 0
+    assert lab.locator('#probe-rate-label').inner_text() == 'decoded spike rate'
+    assert lab.locator('polyline[data-robot-path]').get_attribute('points').count(' ') > 10
+    elapsed = child.evaluate('robot.time')
+    lab.get_by_role('button', name='Step', exact=True).click()
+    assert child.evaluate('robot.time') == elapsed + 40
+    for clearance in (20, 30):
+        lab.locator('#wall-clearance').fill(str(clearance))
+        lab.get_by_role('button', name='Reset robot').click()
+        assert lab.locator('#navigation-time').inner_text() == 'Time 0.00 s'
+        assert lab.locator('#navigation-error').inner_text() == '6.0 cm'
+        walls = child.evaluate('''() => {
+            const visited = new Set();
+            for (let i = 0; i < 900 && !robot.stop; i++) {
+                navigationStep();
+                visited.add(BorderNavigation.WALLS[robot.wallIndex]);
+            }
+            return [...visited];
+        }''')
+        assert walls == ['south', 'east', 'north', 'west']
+        assert lab.locator('#navigation-state').inner_text() == 'Lap complete'
+        assert abs(float(lab.locator('#navigation-error').inner_text().split()[0])) < 4
+    lab.get_by_role('button', name='Manual probe').click()
+    assert lab.locator('#probe-distance').is_visible()
     book.set_viewport_size({'width': 390, 'height': 844})
     try:
-        child = next(frame for frame in book.frames if 'border-calibration.html' in frame.url)
         child.wait_for_function('document.documentElement.scrollWidth <= innerWidth + 1')
         child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 3')
     finally:

@@ -36,6 +36,8 @@ const shared = bins.filter(bin => bin.aRate !== null && bin.bRate !== null);
 const colors = { a: "#0b6371", b: "#6740a1", model: "#a63d25", grid: "#d9e3eb", axis: "#748699" };
 let downloadUrl;
 let probeReading;
+let robot = null;
+let navigationTimer = null;
 
 function timeToSpike(drive, gap, timeConstant) {
   return drive <= gap ? Infinity : -timeConstant * Math.log1p(-gap / drive);
@@ -116,7 +118,9 @@ function draw() {
 
   const model = Array.from({ length: 101 }, (_, i) => `${x(i * inputMax / 100)},${y(modelRate(i * inputMax / 100))}`).join(" ");
   parts.push(`<polyline data-series="model" points="${model}" fill="none" stroke="${colors.model}" stroke-width="2.4"/>`);
-  parts.push(`<circle cx="${x(probeReading)}" cy="${y(modelRate(probeReading))}" r="4.3" fill="white" stroke="${colors.model}" stroke-width="2"><title>Test ${feature}</title></circle>`);
+  if (!robot || BorderNavigation.WALLS[robot.wallIndex] === recording.wall) {
+    parts.push(`<circle cx="${x(probeReading)}" cy="${y(modelRate(probeReading))}" r="4.3" fill="white" stroke="${colors.model}" stroke-width="2"><title>Test ${feature}</title></circle>`);
+  }
   const barWidth = (right - left) / 27;
   for (const bin of bins) {
     const pos = x(bin.input);
@@ -136,25 +140,28 @@ function draw() {
 }
 
 function scanProbe() {
-  // The Chapter 7 geometry is a 4 m square. Each model unit here represents 25 cm.
-  const y = probe.valueAsNumber / 25 - 2;
-  const hits = BorderCellModel.scan("square", 0, y, yaw.valueAsNumber * Math.PI / 180);
-  const distance = BorderCellModel.estimateWallDistance("square", recording.wall, 0, y, hits) * 25;
+  const pose = robot ?? { x: 0, y: probe.valueAsNumber - 50, heading: yaw.valueAsNumber * Math.PI / 180 };
+  const wall = robot ? BorderNavigation.WALLS[robot.wallIndex] : recording.wall;
+  const { hits, distance } = BorderNavigation.sense(pose.x, pose.y, pose.heading, wall);
   const px = value => 100 + value * 40;
   const py = value => 92 - value * 40;
+  const cx = px(pose.x / 25), cy = py(pose.y / 25);
   const beams = hits.filter(hit => hit.valid).map(hit => {
     const isForward = hit.sector === 18;
-    return `<line data-lidar-ray="${hit.sector}" x1="100" y1="${py(y)}" x2="${px(hit.wx)}" y2="${py(hit.wy)}" stroke="${isForward ? colors.b : colors.axis}" opacity="${isForward ? 1 : 0.55}" stroke-width="${isForward ? 2 : 1}"/>`;
+    return `<line data-lidar-ray="${hit.sector}" x1="${cx}" y1="${cy}" x2="${px(hit.wx)}" y2="${py(hit.wy)}" stroke="${isForward ? colors.b : colors.axis}" opacity="${isForward ? 1 : 0.55}" stroke-width="${isForward ? 2 : 1}"/>`;
   });
+  const boundaries = { south: "20,172 180,172", east: "180,172 180,12", north: "180,12 20,12", west: "20,12 20,172" };
+  const trajectory = robot ? `<polyline data-robot-path="true" points="${robot.path.map(([x, y]) => `${px(x / 25)},${py(y / 25)}`).join(" ")}" fill="none" stroke="${colors.model}" stroke-width="2"/>` : "";
   const svg = byId("lidar-scan");
   svg.setAttribute("viewBox", "0 0 200 192");
-  svg.innerHTML = `<title id="lidar-scan-title">Simulated 36-ray scan. Purple marks forward. The teal line is the south wall.</title>
+  svg.innerHTML = `<title id="lidar-scan-title">Simulated 36-ray scan with forward beam in purple and the selected ${wall} wall in teal</title>
     <rect x="20" y="12" width="160" height="160" fill="#f2f6fa" stroke="${colors.axis}"/>
-    ${beams.join("")}<line x1="20" x2="180" y1="172" y2="172" stroke="${colors.a}" stroke-width="3"/>
-    <circle cx="100" cy="${py(y)}" r="4" fill="${colors.model}"/>
-    <text x="100" y="189" text-anchor="middle">South wall · 1 m arena</text>`;
+    ${beams.join("")}${trajectory}<polyline points="${boundaries[wall]}" stroke="${colors.a}" stroke-width="3"/>
+    <path d="M 7,0 L -5,-4 L -5,4 Z" transform="translate(${cx} ${cy}) rotate(${-pose.heading * 180 / Math.PI})" fill="${colors.model}" stroke="white"/>
+    <text x="100" y="189" text-anchor="middle">${wall[0].toUpperCase() + wall.slice(1)} wall · 1 m arena</text>`;
   byId("forward-range").value = `${(hits[18].range * 25).toFixed(1)} cm`;
   byId("sensed-distance").value = `${distance.toFixed(1)} cm`;
+  byId("wall-distance-label").textContent = `reconstructed ${wall}-wall distance`;
   byId("probe-distance-value").value = `${probe.valueAsNumber} cm`;
   byId("probe-yaw-value").value = `${yaw.valueAsNumber}°`;
   return distance;
@@ -171,21 +178,28 @@ function drawTrace() {
   const duration = 1000;
   const x = ms => left + ms / duration * (right - left);
   const y = voltage => bottom - (voltage - rest) / (spikeThreshold + 3 - rest) * (bottom - top);
-  const voltageAt = ms => rest - drive * Math.expm1(-ms / timeConstant);
-  const points = [], spikeMarkers = [];
-  for (let start = 0; start < duration; start += crossing + refractory) {
-    const end = Math.min(start + crossing, duration);
-    for (let t = start; t < end; t += 4) points.push(`${x(t)},${y(voltageAt(t - start))}`);
-    points.push(`${x(end)},${y(voltageAt(end - start))}`);
-    if (start + crossing <= duration) {
-      spikeMarkers.push(`<line data-spike="true" x1="${x(end)}" x2="${x(end)}" y1="7" y2="21" stroke="${colors.model}" stroke-width="1.5"/>`);
-      points.push(`${x(end)},${y(rest)}`, `${x(Math.min(end + refractory, duration))},${y(rest)}`);
+  const points = [], spikeTimes = [];
+  if (robot) {
+    const start = Math.max(0, robot.time - duration);
+    for (const sample of robot.trace) points.push(`${x(sample.t - start)},${y(sample.voltage)}`);
+    for (const time of robot.spikes) spikeTimes.push(time - start);
+  } else {
+    const voltageAt = ms => rest - drive * Math.expm1(-ms / timeConstant);
+    for (let start = 0; start < duration; start += crossing + refractory) {
+      const end = Math.min(start + crossing, duration);
+      for (let t = start; t < end; t += 4) points.push(`${x(t)},${y(voltageAt(t - start))}`);
+      points.push(`${x(end)},${y(voltageAt(end - start))}`);
+      if (start + crossing <= duration) {
+        spikeTimes.push(end);
+        points.push(`${x(end)},${y(rest)}`, `${x(Math.min(end + refractory, duration))},${y(rest)}`);
+      }
     }
   }
+  const spikeMarkers = spikeTimes.map(t => `<line data-spike="true" x1="${x(t)}" x2="${x(t)}" y1="7" y2="21" stroke="${colors.model}" stroke-width="1.5"/>`);
   const labels = [0, 250, 500, 750, 1000].map(ms => `<text x="${x(ms)}" y="${bottom + 16}" text-anchor="middle">${ms}</text>`);
   trace.setAttribute("viewBox", `0 0 ${width} ${height}`);
   trace.innerHTML = `<title id="trace-chart-title">LIF membrane voltage at ${probeReading.toFixed(1)} ${inputUnit}</title>
-    <desc id="trace-chart-description">The simulated neuron starts at rest. Each threshold crossing produces a spike tick at the top and resets the membrane voltage.</desc>
+    <desc id="trace-chart-description">Each threshold crossing produces a spike tick at the top and resets the membrane voltage.</desc>
     <text x="${left - 6}" y="17" text-anchor="end">Spikes</text>
     <line x1="${left}" x2="${right}" y1="${y(spikeThreshold)}" y2="${y(spikeThreshold)}" stroke="${colors.axis}" stroke-dasharray="4 4"/>
     <line x1="${left}" x2="${right}" y1="${y(rest)}" y2="${y(rest)}" stroke="${colors.grid}"/>
@@ -195,8 +209,50 @@ function drawTrace() {
     ${spikeMarkers.join("")}${labels.join("")}
     <text class="axis-label" x="${(left + right) / 2}" y="${height - 3}" text-anchor="middle">Time (ms)</text>`;
   byId("probe-current").value = `${current.toFixed(3)} nA`;
-  byId("probe-rate").value = `${modelRate(probeReading).toFixed(2)} Hz`;
+  const rate = robot ? robot.rate : modelRate(probeReading);
+  byId("probe-rate").value = rate === null ? "—" : `${rate.toFixed(2)} Hz`;
+  if (isBorder) byId("probe-rate-label").textContent = robot ? "decoded spike rate" : "steady-state firing";
   byId("probe-spikes").value = `${spikeMarkers.length} spikes`;
+}
+
+function stopTimer() {
+  clearInterval(navigationTimer);
+  navigationTimer = null;
+}
+
+function updateNavigationControls() {
+  const run = byId("run-navigation");
+  run.textContent = navigationTimer !== null ? "Pause robot" : robot ? "Resume robot" : "Run robot";
+  run.disabled = Boolean(robot?.stop);
+  byId("step-navigation").disabled = navigationTimer !== null || Boolean(robot?.stop);
+  byId("reset-navigation").hidden = !robot;
+  byId("manual-probe").hidden = !robot;
+  byId("probe-controls").hidden = Boolean(robot);
+  byId("navigation-settings").hidden = !robot;
+}
+
+function updateNavigation() {
+  const clearance = byId("wall-clearance").valueAsNumber;
+  byId("wall-clearance-value").value = `${clearance} cm`;
+  byId("navigation-target").value = `${modelRate(clearance).toFixed(2)} Hz`;
+  byId("navigation-error").value = `${(probeReading - clearance).toFixed(1)} cm`;
+  byId("navigation-time").textContent = `Time ${(robot.time / 1000).toFixed(2)} s`;
+  const wall = BorderNavigation.WALLS[robot.wallIndex];
+  const description = robot.stop ?? `${robot.phase} · ${wall} wall`;
+  const state = byId("navigation-state");
+  if (state.textContent !== description) state.textContent = description;
+}
+
+function navigationStep() {
+  const clearance = byId("wall-clearance").valueAsNumber;
+  robot ??= BorderNavigation.create(clearance, rest);
+  BorderNavigation.step(robot, clearance, {
+    rest, refractory, resistance, timeToSpike, current: inputCurrent,
+    threshold: threshold.valueAsNumber, tau: tau.valueAsNumber, targetRate: modelRate(clearance),
+  });
+  if (robot.stop) stopTimer();
+  updateNavigationControls();
+  update();
 }
 
 function update() {
@@ -207,6 +263,7 @@ function update() {
   byId("threshold-value").value = `${threshold.valueAsNumber} mV`;
   if (isBorder) byId("field-width-value").value = `${fieldWidth.valueAsNumber} cm`;
   else byId("probe-speed-value").value = `${probe.valueAsNumber} cm/s`;
+  if (robot) updateNavigation();
   byId("calibration-error").value = `${weightedError("aRate", "aTime").toFixed(2)} Hz`;
   byId("validation-error").value = `${weightedError("bRate", "bTime").toFixed(2)} Hz`;
   draw();
@@ -215,9 +272,40 @@ function update() {
 
 const controls = [baseline, gain, tau, threshold, probe, yaw, fieldWidth].filter(Boolean);
 for (const input of controls) input.addEventListener("input", update);
+if (isBorder) {
+  byId("wall-clearance").addEventListener("input", update);
+  byId("step-navigation").addEventListener("click", navigationStep);
+  byId("run-navigation").addEventListener("click", () => {
+    if (navigationTimer !== null) {
+      stopTimer();
+      updateNavigationControls();
+      return;
+    }
+    navigationTimer = setInterval(navigationStep, BorderNavigation.STEP_MS);
+    navigationStep();
+  });
+  byId("reset-navigation").addEventListener("click", () => {
+    stopTimer();
+    robot = BorderNavigation.create(byId("wall-clearance").valueAsNumber, rest);
+    updateNavigationControls();
+    update();
+  });
+  byId("manual-probe").addEventListener("click", () => {
+    stopTimer();
+    robot = null;
+    updateNavigationControls();
+    update();
+  });
+}
 byId("fit").addEventListener("click", fitCalibration);
 byId("reset").addEventListener("click", () => {
   for (const input of controls) input.value = input.defaultValue;
+  if (isBorder) {
+    byId("wall-clearance").value = byId("wall-clearance").defaultValue;
+    stopTimer();
+    robot = null;
+    updateNavigationControls();
+  }
   update();
 });
 byId("csv").addEventListener("click", event => {

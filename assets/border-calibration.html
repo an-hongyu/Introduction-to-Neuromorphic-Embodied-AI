@@ -62,27 +62,45 @@
   </div>
   <section class="panel membrane" aria-labelledby="trace-title">
     <h2 id="trace-title">Simulated LiDAR, membrane voltage, and spikes</h2>
+    <div class="actions" aria-label="Robot navigation">
+      <button type="button" class="primary" id="run-navigation">Run robot</button>
+      <button type="button" id="step-navigation">Step</button>
+      <button type="button" id="reset-navigation" hidden>Reset robot</button>
+      <button type="button" id="manual-probe" hidden>Manual probe</button>
+    </div>
     <div class="lidar-probe">
       <div>
-        <div class="parameter">
-          <label for="probe-distance">Move sensor from wall <output id="probe-distance-value" for="probe-distance"></output></label>
-          <input id="probe-distance" type="range" min="3" max="97" step="1" value="20">
+        <div id="navigation-settings" hidden>
+          <div class="parameter">
+            <label for="wall-clearance">Target wall distance <output id="wall-clearance-value" for="wall-clearance">20 cm</output></label>
+            <input id="wall-clearance" type="range" min="12" max="32" step="1" value="20">
+          </div>
+          <p class="hint" id="navigation-state" role="status"></p>
+          <p class="hint"><span id="navigation-time"></span> · Target rate <output id="navigation-target"></output></p>
+          <p class="hint">Wall-distance error <output id="navigation-error"></output></p>
         </div>
-        <div class="parameter">
-          <label for="probe-yaw">Sensor heading <output id="probe-yaw-value" for="probe-yaw"></output></label>
-          <input id="probe-yaw" type="range" min="-180" max="180" step="5" value="-90">
+        <div id="probe-controls">
+          <div class="parameter">
+            <label for="probe-distance">Move sensor from wall <output id="probe-distance-value" for="probe-distance"></output></label>
+            <input id="probe-distance" type="range" min="3" max="97" step="1" value="20">
+          </div>
+          <div class="parameter">
+            <label for="probe-yaw">Sensor heading <output id="probe-yaw-value" for="probe-yaw"></output></label>
+            <input id="probe-yaw" type="range" min="-180" max="180" step="5" value="-90">
+          </div>
         </div>
-        <p class="hint">Forward beam <output id="forward-range"></output> · reconstructed south-wall distance <output id="sensed-distance"></output></p>
+        <p class="hint">Forward beam <output id="forward-range"></output> · <span id="wall-distance-label">reconstructed south-wall distance</span> <output id="sensed-distance"></output></p>
       </div>
       <svg id="lidar-scan" role="img" aria-labelledby="lidar-scan-title"></svg>
     </div>
-    <p class="hint" id="probe-response"><output id="probe-current"></output> input · <output id="probe-rate"></output> steady-state firing · <output id="probe-spikes"></output> in this trace</p>
+    <p class="hint" id="probe-response"><output id="probe-current"></output> input · <output id="probe-rate"></output> <span id="probe-rate-label">steady-state firing</span> · <output id="probe-spikes"></output> in this trace</p>
     <svg id="trace" role="img" aria-labelledby="trace-chart-title trace-chart-description"></svg>
   </section>
   <noscript><p>Enable JavaScript to compare the model with the recorded curve.</p></noscript>
 </main>
 <script src="border-calibration-data.js"></script>
 <script src="border-cell-model.js"></script>
+<script src="border-navigation.js"></script>
 <script src="lif-calibration.js"></script>
 </body>
 </html>

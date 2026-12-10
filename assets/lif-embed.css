@@ -65,8 +65,8 @@ h2#references ~ h3 ~ p {
 .border-cells-playground iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:white}
 @media(max-width:650px){.border-cells-playground > div{height:1950px}}
 
-.border-bjerknes-lab > div, .place-calibration-lab > div, .hd-calibration-lab > div {width:100% !important;padding-bottom:0 !important;height:1350px}
-.border-bjerknes-lab iframe, .place-calibration-lab iframe, .hd-calibration-lab iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#f4f7fa}
+.border-bjerknes-lab > div, .place-calibration-lab > div, .hd-calibration-lab > div, .grid-calibration-lab > div {width:100% !important;padding-bottom:0 !important;height:1350px}
+.border-bjerknes-lab iframe, .place-calibration-lab iframe, .hd-calibration-lab iframe, .grid-calibration-lab iframe {width:100% !important;height:100% !important;border:1px solid #dbe4e9 !important;border-radius:10px;background:#f4f7fa}
 
 .speed-calibration-lab, .border-calibration-lab {container-type:inline-size}
 .speed-calibration-lab > div {width:100% !important;padding-bottom:0 !important;height:990px}

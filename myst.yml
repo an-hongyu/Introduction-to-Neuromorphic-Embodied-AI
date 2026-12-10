@@ -39,7 +39,13 @@ project:
   - assets/calibration-track.js
   - assets/calibration-markers.js
   - assets/place-calibration.html
-  - assets/place-calibration.js
+  - assets/spatial-calibration.js
+  - assets/spatial-calibration-model.js
+  - assets/grid-calibration.html
+  - assets/grid-calibration-model.js
+  - assets/grid-calibration-metrics.js
+  - assets/grid-calibration-data.js
+  - assets/animal-navigation/gardner-rat-r-grid-cell.zip
   - assets/place-calibration-data.js
   - assets/place-calibration-model.js
   - assets/animal-navigation/grieves-ca1-place-cell.zip

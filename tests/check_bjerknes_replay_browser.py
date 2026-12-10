@@ -26,12 +26,59 @@ try:
         # Glancing LiDAR rays far north of the barrier tip cannot excite its field.
         assert page.evaluate("BjerknesModel.scan(32, 60, 0, true, 'aligned')") > 30
         assert abs(page.evaluate("BjerknesModel.scan(32, 12, 0, true, 'aligned')") - 2) < 1e-6
+        def image(name):
+            return page.locator(f"#{name}").evaluate("(canvas) => canvas.toDataURL()")
+
+        rat_plots = [image("rat-track"), image("rat-map")]
+        full_robot = [image("robot-track"), image("robot-map")]
         page.locator("#speed").select_option("60")
         page.get_by_role("button", name="Play replay").click()
         page.wait_for_function("Number(document.querySelector('#time').value) > 50")
-        page.get_by_role("button", name="Pause replay").click()
-        page.locator("#restart").click()
+        page.get_by_role("button", name="Reset robot").click()
         expect(page.locator("#time")).to_have_value("0")
+        expect(page.locator("#readout")).to_contain_text("0 simulated spikes")
+        expect(page.locator("#error")).to_have_text("—")
+        assert [image("rat-track"), image("rat-map")] == rat_plots
+        empty_robot = [image("robot-track"), image("robot-map")]
+        assert empty_robot != full_robot
+        # The first trial has no barrier. The path interior and every map bin are clear.
+        assert page.locator("#robot-track").evaluate("""canvas => {
+            const size = canvas.width;
+            const pixels = canvas.getContext("2d")
+                .getImageData(size * .12, size * .075, size * .80, size * .78).data;
+            return pixels.every((value, i) => value === pixels[i % 4]);
+        }""")
+        assert page.locator("#robot-map").evaluate("""canvas => {
+            const ctx = canvas.getContext("2d");
+            const scale = canvas.width / 360;
+            const side = BjerknesModel.SIDE;
+            const tile = 306 * scale / side;
+            for (let row = 0; row < side; row++) {
+                for (let col = 0; col < side; col++) {
+                    const pixel = ctx.getImageData(32 * scale + (col + .5) * tile,
+                                                   16 * scale + (row + .5) * tile, 1, 1).data;
+                    if (pixel.join() !== "228,235,239,255") return false;
+                }
+            }
+            return true;
+        }""")
+        page.get_by_role("button", name="Play replay").click()
+        page.wait_for_function("Number(document.querySelector('#time').value) > 500")
+        page.get_by_role("button", name="Pause replay").click()
+        expect(page.locator("#robot-map-title")).to_contain_text("replay so far")
+        assert image("robot-track") not in (empty_robot[0], full_robot[0])
+        assert image("rat-map") == rat_plots[1]
+        page.locator("#time").evaluate("""input => {
+            input.value = 22500;
+            input.dispatchEvent(new Event("input"));
+        }""")
+        assert image("robot-map") not in (empty_robot[1], full_robot[1])
+        expect(page.locator("#readout")).to_contain_text("simulated spikes so far")
+        page.locator("#time").press("End")
+        expect(page.locator("#error")).to_have_text("0.49 Hz")
+        assert image("robot-map") == full_robot[1]
+        page.get_by_role("button", name="Reset robot").click()
+        assert [image("robot-track"), image("robot-map")] == empty_robot
         page.locator("#width").press("End")
         expect(page.locator("#width-value")).to_have_text("20 cm")
         page.locator("#fit").click()

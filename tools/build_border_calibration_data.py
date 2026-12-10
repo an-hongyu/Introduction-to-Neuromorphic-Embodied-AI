@@ -42,20 +42,24 @@ def summarize(t, position_cm, spikes, edges):
     }
 
 
-def export(path):
+def export(path, wall_band=False):
+    session, unit = ("11207-10070501", 0) if wall_band else ("10073-17010302", 6)
     with h5py.File(path, "r") as nwb:
         led = nwb["processing/behavior/Position/SpatialSeriesLED1"]
         t = led["timestamps"][:]
         position_cm = led["data"][:] * float(led["data"].attrs["conversion"]) * 100
         units = nwb["units"]
-        row, = np.flatnonzero(units["id"][:] == 6)
+        row, = np.flatnonzero(units["id"][:] == unit)
         ends = units["spike_times_index"][:]
         spikes = units["spike_times"][int(ends[row - 1]) if row else 0:int(ends[row])]
+    if wall_band:
+        # Rotate the recorded east wall to the lab's lower edge, without changing distances.
+        position_cm = np.column_stack((position_cm[:, 1], -position_cm[:, 0]))
     split = int(0.6 * len(t))
     edges = np.arange(0, 101, 10)
     summary = {
-        "session": "10073-17010302",
-        "unit": 6,
+        "session": session,
+        "unit": unit,
         "wall": "south",
         "distance_edges_cm": edges.tolist(),
         "min_occupancy_s": 5,
@@ -66,7 +70,7 @@ def export(path):
     # intervals; quantize positions to 0.01 cm for the browser replay.
     dt = np.diff(t)
     if not np.allclose(dt, 0.02) or not np.all(np.isfinite(position_cm)):
-        raise ValueError("Expected the continuous 50 Hz session 10073-17010302")
+        raise ValueError(f"Expected the continuous 50 Hz session {session}")
     positions = np.rint(position_cm * 100).astype(np.int16)
     interval = np.searchsorted(t, spikes, side="right") - 1
     interval = interval[(interval >= 0) & (interval < len(dt))]
@@ -121,17 +125,23 @@ def draw_rat_figure(positions, intervals, step_ms, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("nwb", type=Path, help="Sargolini DANDI 000582 session 10073-17010302")
-    parser.add_argument("output", nargs="?", type=Path,
-                        default=ROOT / "assets/border-calibration-data.js")
-    parser.add_argument("--figure", type=Path,
-                        default=ROOT / "assets/animal-navigation/border-rat-spatial.webp")
+    parser.add_argument("nwb", type=Path, help="Sargolini DANDI 000582 NWB session")
+    parser.add_argument("output", nargs="?", type=Path)
+    parser.add_argument("--wall-band", action="store_true", help="Use session 11207-10070501 unit 0")
+    parser.add_argument("--figure", type=Path, help="Render a rat-only figure to this path")
     args = parser.parse_args()
-    summary, replay, positions, intervals = export(args.nwb)
-    args.output.write_text(
+    summary, replay, positions, intervals = export(args.nwb, args.wall_band)
+    asset_suffix = "wall-data" if args.wall_band else "data"
+    output = args.output or ROOT / f"assets/border-calibration-{asset_suffix}.js"
+    prefix = "borderWall" if args.wall_band else "borderCell"
+    output.write_text(
         "// Generated from DANDI 000582 by tools/build_border_calibration_data.py.\n"
-        f"const borderCellRecording = {json.dumps(summary)};\n"
-        f"const borderCellReplay = {json.dumps(replay, separators=(',', ':'))};\n",
+        f"const {prefix}Recording = {json.dumps(summary)};\n"
+        f"const {prefix}Replay = {json.dumps(replay, separators=(',', ':'))};\n",
         encoding="utf-8",
     )
-    draw_rat_figure(positions, intervals, replay["step_ms"], args.figure)
+    figure = args.figure
+    if figure is None and not args.wall_band:
+        figure = ROOT / "assets/animal-navigation/border-rat-spatial.webp"
+    if figure:
+        draw_rat_figure(positions, intervals, replay["step_ms"], figure)

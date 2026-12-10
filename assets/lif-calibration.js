@@ -9,7 +9,8 @@ const isBorder = document.body.dataset.calibration === "border";
 const probe = byId(isBorder ? "probe-distance" : "probe-speed");
 const yaw = byId("probe-yaw");
 const fieldWidth = byId("field-width");
-const recording = isBorder ? borderCellRecording : speedCellRecording;
+const wallBand = isBorder && new URLSearchParams(window.location.search).get("recording") === "wall";
+const recording = isBorder ? (wallBand ? borderWallRecording : borderCellRecording) : speedCellRecording;
 const edges = isBorder ? recording.distance_edges_cm : recording.speed_edges_cm_s;
 const inputMax = edges.at(-1);
 const inputUnit = isBorder ? "cm" : "cm/s";
@@ -271,7 +272,12 @@ function update() {
   drawTrace();
 }
 
-const spatial = isBorder ? mountBorderSpatial(borderCellReplay, () => ({
+if (wallBand) {
+  for (const label of document.querySelectorAll("[data-rat-unit]")) {
+    label.textContent = `Rat MEC unit ${recording.unit} · session ${recording.session}`;
+  }
+}
+const spatial = isBorder ? mountBorderSpatial(wallBand ? borderWallReplay : borderCellReplay, () => ({
   rest, refractory, resistance, timeToSpike, tau: tau.valueAsNumber,
   threshold: threshold.valueAsNumber, bias: baseline.valueAsNumber,
   gain: gain.valueAsNumber, width: fieldWidth.valueAsNumber,
@@ -282,7 +288,7 @@ const spatial = isBorder ? mountBorderSpatial(borderCellReplay, () => ({
   tau.value = example.tau;
   threshold.value = example.threshold;
   update();
-}) : null;
+}, wallBand) : null;
 const controls = [baseline, gain, tau, threshold, probe, yaw, fieldWidth].filter(Boolean);
 for (const input of controls) input.addEventListener("input", update);
 if (isBorder) {

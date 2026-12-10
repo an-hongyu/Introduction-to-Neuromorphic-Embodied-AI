@@ -19,6 +19,7 @@ window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters
   const clock = byId("spatial-clock");
   const play = byId("spatial-play");
   let replayLidar, explore, poses, modeName;
+  let robotSpikes, robotMaps;
   let pending = false, animation = null, startedAt, startedFrame;
 
   function readDeltas(encoded, apply) {
@@ -224,14 +225,14 @@ window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters
       }
       poses = explore.poses;
     }
-    const spikes = simulate(modeName === "matched" ? replayLidar : explore.lidar);
-    const map = analyze(poses, spikes);
-    const robotMap = map[block.value];
-    plotPath(byId("robot-spatial-path"), poses, spikes, start, end, "robot");
+    robotSpikes = simulate(modeName === "matched" ? replayLidar : explore.lidar);
+    robotMaps = analyze(poses, robotSpikes);
+    const robotMap = robotMaps[block.value];
+    plotPath(byId("robot-spatial-path"), poses, robotSpikes, start, end, "robot");
     plotRate(byId("robot-spatial-rate"), robotMap);
     byId("robot-spatial-count").textContent = `${robotMap.counts.reduce((sum, count) => sum + count, 0)} spikes`;
-    byId("spatial-train-error").value = modeName === "matched" ? spatialRmse(ratMap.train, map.train) : "—";
-    byId("spatial-test-error").value = modeName === "matched" ? spatialRmse(ratMap.test, map.test) : "—";
+    byId("spatial-train-error").value = modeName === "matched" ? spatialRmse(ratMap.train, robotMaps.train) : "—";
+    byId("spatial-test-error").value = modeName === "matched" ? spatialRmse(ratMap.test, robotMaps.test) : "—";
     drawCursor();
   }
 
@@ -314,6 +315,17 @@ window.mountBorderSpatial = function mountBorderSpatial(recording, lifParameters
   selectData();
   return {
     update: schedule,
+    // The book figure uses these same simulated spikes, spatial bins and errors.
+    snapshot() {
+      return {
+        duration: intervals * step / 1000,
+        scaleMax,
+        rat: { poses: rat.xy, spikes: rat.spikes, rates: ratMap.full.rates },
+        robot: { poses, spikes: robotSpikes, rates: robotMaps.full.rates },
+        rmse: modeName === "matched" ? [spatialRmse(ratMap.train, robotMaps.train),
+          spatialRmse(ratMap.test, robotMaps.test)] : null,
+      };
+    },
     reset() {
       for (const input of spatialSliders) input.value = input.defaultValue;
       localized.checked = localized.defaultChecked;

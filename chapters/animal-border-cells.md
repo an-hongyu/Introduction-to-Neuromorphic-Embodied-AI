@@ -44,10 +44,11 @@ The van Wijngaarden source archive documents the original boundary-coding analys
 
 The reference is a real 10-minute free-exploration recording from a Long–Evans rat in a 100 × 100 cm square enclosure, session `10073-17010302`, MEC layer II unit 6 (`t3c4`) [[7]](#animal-border-cells-ref-7) [[8]](#animal-border-cells-ref-8). This session used an open field with no inserted barrier. The NWB file contains position and spike timing for this boundary-tuned example. The archive identifies the unit by tetrode and cluster rather than by physiological cell type.
 
-```{figure} ../assets/animal-navigation/border-rat-spatial.webp
-:alt: Real rat trajectory with red spike locations and a 10 by 10 spatial firing-rate map. The largest firing regions are at the lower left and below the center of the one-meter square.
+```{figure} ../assets/animal-navigation/border-firing-comparison.webp
+:label: border-firing-comparison
+:alt: Rat at left and LiDAR-to-LIF robot at right. The top row shows identical gray trajectories with recorded or simulated red spike locations. The bottom row shows 2D rate maps on a shared 0 to 16 Hz color scale. The distance-only and two-field fits give held-out RMSEs of 3.98 and 2.60 Hz, respectively.
 
-Rat reference redrawn from the NWB file [[8]](#animal-border-cells-ref-8). The left panel overlays 1,731 measured spikes on the tracked path. The right panel divides spike count by tracked time in each 10 × 10 cm tile. The teal edge marks the modeled south wall. Peak tile rate is 14.04 Hz.
+Matched-track comparison of the recorded rat [[8]](#animal-border-cells-ref-8) and the fitted two-field LiDAR-to-LIF model. Panels A–B overlay measured or simulated spike locations on the same tracked path. Panels C–D divide spike counts by time spent in each 10 × 10 cm tile. The error table reports occupancy-weighted RMSE between the maps, calculated separately for calibration and held-out intervals. [Rat-only reference](../assets/animal-navigation/border-rat-spatial.webp) · [Figure rendering code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/render_border_firing_comparison.py).
 ```
 
 ### Matched arena, recording and analysis
@@ -77,7 +78,7 @@ The [Chapter 7 LiDAR encoder](08-lidar-encoding.md) transforms the scan returns 
 3. **Check the held-out map.** Lock the parameters and switch to **Held out · last 40%**. A lower occupancy-weighted map RMSE means the robot’s tile rates are closer to the rat’s. Rate patterns can shift between the two blocks, and biological spike timing varies from pass to pass.
 4. **Change the route.** Keep the neuron settings and switch to **Autonomous exploration**. Compare which tiles the robot visits and where its spikes occur. The square and session duration are shared. Different dwell times and headings make this a transfer demonstration. The matched-track error is reported in the replay mode.
 
-With the recorded track held fixed, the distance-only fit at the default width gives **2.86 Hz** calibration map RMSE and **3.98 Hz** held-out map RMSE. The two-field example gives **1.75 Hz** and **2.60 Hz**, respectively. The maps recover two broad regions of stronger firing. The recorded map shows more structure and a higher peak tile rate, 14.04 Hz versus 11.73 Hz. These errors are from two blocks of one recording.
+The fitted robot recovers two broad regions of stronger firing. The recorded map shows finer structure and a higher peak tile rate, 14.04 Hz versus 11.73 Hz. The comparison uses two blocks of one recording.
 
 The distance-only baseline below the spatial plots pools firing along the wall into 10 cm distance bins. A bin requires 5 s of tracking per block. **Fit bias and gain** operates on that 1D baseline. Its **Run robot** and **Step** buttons run a separate feedback exercise for following the four walls. [Raw NWB download](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) · [Google Drive copy](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view) · [Data and figure extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_border_calibration_data.py).
 

@@ -2,8 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import subprocess
-import sys
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
@@ -18,6 +16,7 @@ RESEARCH_PAGES = {
     "13-private-research-chapter-3": "private-research-chapter-3",
 }
 RESEARCH_ASSETS = {
+    "book-session-nav.js",
     "private-chapter-access.html",
     "research-chapter-2-access.html",
     "research-chapter-2-stage1.html",
@@ -63,13 +62,9 @@ for item in walk_toc(toc):
     assert item.get("file") not in research_files, f"Retired chapter remains in the TOC: {item}"
 
 static_files = config["project"]["static_files"]
-assert static_files.count("assets/book-session-nav.js") == 1
 assert not {f"assets/{name}" for name in RESEARCH_ASSETS}.intersection(static_files)
 for directory in (ROOT / "assets", ROOT / "chapters"):
     assert not any(p.name in PRIVATE_PAYLOADS for p in directory.rglob("*")), "Protected files entered public source."
-
-subprocess.run(["node", str(ROOT / "tests" / "test_book_session_nav.cjs")], check=True)
-subprocess.run([sys.executable, str(ROOT / "tests" / "test_session_publication.py")], check=True)
 
 if args.built:
     site = ROOT / "_build" / "html"
@@ -80,11 +75,10 @@ if args.built:
     assert not any(p.name in PRIVATE_PAYLOADS for p in site.rglob("*")), "Protected files entered the public build."
 
     nav_script = '<script defer src="/Introduction-to-Neuromorphic-Embodied-AI/book-session-nav.js"></script>'
-    assert (site / "book-session-nav.js").read_text() == (ROOT / "assets" / "book-session-nav.js").read_text()
     for page_file in site.rglob("*.html"):
         html = page_file.read_text()
         if 'class="myst-primary-sidebar' in html:
-            assert html.count(nav_script) == 1, f"Missing or duplicate account navigation script: {page_file}"
+            assert nav_script not in html, f"Retired Research navigation script remains in {page_file}"
             assert 'title="Research"' not in html, f"Retired Research group remains in {page_file}"
 
     search = json.loads((site / "myst.search.json").read_text())

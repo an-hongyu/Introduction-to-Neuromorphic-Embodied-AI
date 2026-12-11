@@ -59,7 +59,6 @@ project:
   - assets/border-spatial-comparison.js
   - assets/lif-calibration.css
   - assets/lif-calibration.js
-  - assets/book-session-nav.js
   toc:
   - file: index.md
   - file: chapters/preface.md

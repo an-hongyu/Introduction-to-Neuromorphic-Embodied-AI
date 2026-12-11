@@ -106,7 +106,7 @@ Mouse32-140822, archived wake epoch. Left, time at each angle. Right, firing rat
 [2] A. Peyrache, M. M. Lacroix, P. C. Petersen, and G. Buzsáki, “Internally organized mechanisms of the head direction sense,” *Nat. Neurosci.*, vol. 18, pp. 569–575, 2015, doi: [10.1038/nn.3968](https://www.nature.com/articles/nn.3968).
 
 (animal-head-direction-cells-ref-3)=
-[3] A. Peyrache et al., “Internally-organized mechanisms of the head-direction sense,” DANDI Archive, Dandiset 000056, ver. 0.261106.1949. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000056/0.261106.1949).
+[3] A. Peyrache et al., “Internally organized mechanisms of the head direction sense,” DANDI Archive, Dandiset 000056, ver. 0.261106.1949, 2026, doi: [10.48324/dandi.000056/0.261106.1949](https://dandiarchive.org/dandiset/000056/0.261106.1949).
 
 (animal-head-direction-cells-ref-4)=
 [4] E. Lomi, K. J. Jeffery, and A. S. Mitchell, “Convergence of location, direction, and theta in the rat anteroventral thalamic nucleus,” *iScience*, vol. 26, no. 7, Art. no. 106993, 2023, doi: [10.1016/j.isci.2023.106993](https://pubmed.ncbi.nlm.nih.gov/37448560/).

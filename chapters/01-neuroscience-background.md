@@ -191,7 +191,7 @@ See *Computational Cognitive Neuroscience* [[5]](#neuro-ref-2), *Neuronal Dynami
 
 (neuro-ref-1)=
 
-[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013, chs. 2, 6–8, 10–13, and 66–67. [Online]. Available: [Publisher](https://www.mheducation.com/highered/mhp/product/principles-neural-science-fifth-edition.html).
+[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013, chs. 2, 6–8, 10–13, and 66–67. [Online]. Available: [Publisher](https://neurology.mhmedical.com/book.aspx?bookID=1049).
 
 (neuro-ref-5)=
 
@@ -215,4 +215,4 @@ See *Computational Cognitive Neuroscience* [[5]](#neuro-ref-2), *Neuronal Dynami
 
 (neuro-ref-4)=
 
-[7] E. R. Kandel, J. H. Schwartz, and T. M. Jessell, Eds., *Principles of Neural Science*, 4th ed. New York, NY, USA: McGraw-Hill, 2000, ch. 2, Fig. 2-10. [Online]. Available: [Chapter 2 source](https://neurodatasharing.bme.gatech.edu/cloud/Fong%20et%20al/Additional%20Data/Images/Imaging%20resources/KSJ_Ch2.pdf).
+[7] E. R. Kandel, J. H. Schwartz, and T. M. Jessell, Eds., *Principles of Neural Science*, 4th ed. New York, NY, USA: McGraw-Hill, 2000, ch. 2, Fig. 2-10. [Online]. Available: [Chapter 2, Fig. 2-10 (University of Waterloo copy)](https://compneuro.uwaterloo.ca/files/Kandel-Principles.of.Neural.Science.pdf#page=36).

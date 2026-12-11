@@ -324,7 +324,7 @@ Read Hebb's original proposal [[1]](#hebb-ref-1) alongside the course lecture's 
 
 (hebb-ref-2)=
 
-[2] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013, chs. 65–67. [Online]. Available: [Publisher](https://www.mheducation.com/highered/mhp/product/principles-neural-science-fifth-edition.html).
+[2] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013, chs. 65–67. [Online]. Available: [Publisher](https://neurology.mhmedical.com/book.aspx?bookID=1049).
 
 (hebb-ref-3)=
 

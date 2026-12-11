@@ -18,7 +18,7 @@ The fifth-edition source is distinct from the supplied first-edition PDF snapsho
 | `ccn-excitation-inhibition.png` | `fig_vm_as_tug_of_war.png` | `fig-vm-as-tug-of-war` | `9f95f54b1dc842934793d7f232150596dca7bf7e0abcfd56a1f2451cafca0b9f` |
 | `ccn-integration-cases.png` | `fig_vm_as_tug_of_war_cases.png` | `fig-vm-as-tug-of-war-cases` | `d156a4532fe61acc1c1bc5e1068f0a31a6a0dbfd7e50c97e9e6ee45a69f13c92` |
 
-The two tug-of-war images are retained as attributed source assets but are no longer displayed in Chapter 1. The chapter uses the original `excitation-inhibition-balance.svg` teaching illustration instead.
+The two tug-of-war images are retained as attributed source assets but are no longer displayed in Chapter 1. The current chapter illustrates EPSP/IPSP summation with `ch1-neuroscience/epsp-ipsp-summation.webp`, credited there to the supplied course lecture.
 
 
 ## Original RC circuit and LIF examples

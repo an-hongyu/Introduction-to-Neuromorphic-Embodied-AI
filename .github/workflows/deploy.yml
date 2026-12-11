@@ -42,7 +42,6 @@ jobs:
           jupyter book build --html --strict
           python tools/publish_spatial_redirects.py
           python tools/build_exercise_center.py --post-build
-          python tools/publish_session_navigation.py
       - name: Check generated pages and links
         run: |
           python tests/check_build.py

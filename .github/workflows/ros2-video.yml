@@ -1,0 +1,50 @@
+name: Record a Gazebo student demonstration
+
+on:
+  push:
+    branches: [demo/ros2-video-20261211]
+    paths:
+      - 'demo/ros2-video/**'
+      - '.github/workflows/ros2-video.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ros2-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: ros:jazzy-ros-base-noble
+      options: --shm-size=1g
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      EGL_PLATFORM: surfaceless
+      ROS_DOMAIN_ID: '42'
+      NEAI_TEXTBOOK_BASE_COMMIT: '51b4d23e78bb825599a75991da06ddd22dc5d116'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the existing simulation and recording dependencies
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge \
+            python3-colcon-common-extensions python3-pytest \
+            libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg python3-pil
+      - name: Run the unchanged neural loop and record an overhead Gazebo camera
+        shell: bash
+        run: bash demo/ros2-video/run_recording.sh "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/_build/ros2-video"
+      - name: Preserve the actual video, timestamps, measurements, and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazebo-student-video-and-results
+          path: _build/ros2-video/
+          if-no-files-found: error
+          retention-days: 30

@@ -83,16 +83,6 @@ project:
       children:
       - file: notebooks/nengo_single_neuron.ipynb
     - file: chapters/10-associative-learning-robot.md
-  - file: chapters/14-animal-navigation-calibration.md
-    children:
-    - file: chapters/animal-barnes-maze.md
-    - file: chapters/animal-t-maze.md
-    - file: chapters/animal-place-cells.md
-    - file: chapters/animal-grid-cells.md
-    - file: chapters/animal-head-direction-cells.md
-    - file: chapters/animal-border-cells.md
-    - file: chapters/animal-speed-cells.md
-    - file: chapters/animal-time-cells.md
   - title: Computational Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb
@@ -105,6 +95,16 @@ project:
     - file: notebooks/head_direction_cells.ipynb
     - file: notebooks/border_cells.ipynb
     - file: notebooks/speed_cells.ipynb
+  - file: chapters/14-animal-navigation-calibration.md
+    children:
+    - file: chapters/animal-barnes-maze.md
+    - file: chapters/animal-t-maze.md
+    - file: chapters/animal-place-cells.md
+    - file: chapters/animal-grid-cells.md
+    - file: chapters/animal-head-direction-cells.md
+    - file: chapters/animal-border-cells.md
+    - file: chapters/animal-speed-cells.md
+    - file: chapters/animal-time-cells.md
   - title: Context and Roadmap
     children:
     - file: chapters/course-reading-map.md

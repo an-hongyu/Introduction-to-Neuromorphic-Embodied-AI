@@ -41,7 +41,8 @@ group_index = next(i for i, item in enumerate(toc) if item.get("title") == "Enco
 children = toc[group_index]["children"]
 assert children[-1]["file"] == "chapters/10-associative-learning-robot.md"
 assert not any(item.get("file") == CHAPTER for item in children)
-calibration = toc[group_index + 1]
+assert toc[group_index + 1]["title"] == "Computational Laboratories"
+calibration = toc[group_index + 2]
 assert calibration["file"] == "chapters/14-animal-navigation-calibration.md"
 assert [item["file"] for item in calibration["children"]] == [
     "chapters/animal-barnes-maze.md",
@@ -53,7 +54,6 @@ assert [item["file"] for item in calibration["children"]] == [
     "chapters/animal-speed-cells.md",
     "chapters/animal-time-cells.md",
 ]
-assert toc[group_index + 2]["title"] == "Computational Laboratories"
 research = next(item for item in toc if item.get("title") == "Research")
 assert research["children"][0]["file"] == "chapters/research.md"
 assert research["children"][1] == {"file": CHAPTER}

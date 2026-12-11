@@ -31,29 +31,44 @@ Open-field example from the Sargolini recording. The position smoother uses a Ga
 | NIRD speed-cell release. Cleaned positions and matching MATLAB unit files. | Ye et al., *Proceedings of the National Academy of Sciences* [[4]](#animal-speed-cells-ref-4). NIRD release [[2]](#animal-speed-cells-ref-2). | [NIRD source files](https://archive.sigma2.no/dataset/760051d3-2801-4bfa-8680-903ea8ebab8c) | [Ye four-session ZIP](https://drive.google.com/file/d/1TjMceB7zj1xQzTFbOrMuvl4eqJ-5uCn7/view) |
 | DANDI 000582. The page’s example curve is from session 10073-17010302. | Sargolini et al., *Science* [[5]](#animal-speed-cells-ref-5). DANDI release [[3]](#animal-speed-cells-ref-3). | [Pinned collection](https://dandiarchive.org/dandiset/000582/0.251111.2151) · [Download example NWB](https://api.dandiarchive.org/api/assets/2b9e441b-56bc-4be2-893e-0e02d22d239d/download/) | [10073 NWB](https://drive.google.com/file/d/1cNnxIYZyCzoTQa6xINcbtwOesALyQnuQ/view), [10697 NWB](https://drive.google.com/file/d/1_y1cpcQ1rbqkoxUZwi2ZHvBJ0Np_LFbP/view), [10704 NWB](https://drive.google.com/file/d/1hVLfTPAy6tZZn3foCGpFV8Kod3t3dnM1/view) |
 
+### Research video and recorded-data replay
+
+[Watch the CONICET Dialoga video about Emilio Kropff’s research](https://www.youtube.com/watch?v=E0ct5PDJjuk), linked by his institution, Instituto Leloir [[6]](#animal-speed-cells-ref-6). This Spanish-language research introduction provides background on speed cells. It is not the synchronized camera recording for the neural data used below.
+
+The [side-by-side experiment](#speed-calibration-lab) reconstructs movement from recorded position samples. Its rat icon follows an actual tracked path, and its rat spike ticks come from the recorded unit. The robot follows the same path and drives an independent LIF neuron with the same derived speed. This is a **recorded-data animation**, not original camera footage. For speed tuning, the useful comparison is firing versus running speed and time; a spatial hotspot alone does not establish a speed cell.
+
 ## How to analyze speed tuning
 
 Compute speed in physical units from consecutive positions, rejecting tracking jumps, missing samples, and turns or stops according to the declared analysis. Report the occupied speed range and the threshold for each bin. For each unit compare rate-versus-speed slope, goodness of fit and saturation. Compare models with and without speed on held-out runs, then test whether speed adds prediction after conditioning on position, head direction, acceleration or route. Sample reverse directions and low-speed periods so the model sees the range it will use on the robot.
 
 (speed-calibration-lab)=
-## Interactive experiment · Match the rat's speed tuning
+## Interactive experiment · Rat and robot side by side
 
-Drive the [Chapter 2 leaky integrate-and-fire neuron](03-computational-neuron-models.md) with a speed-dependent current $I(v)=I_0+kv$, with $v$ in m/s. The membrane follows $\tau_m\dot V=V_{\mathrm{rest}}-V+RI(v)$. A threshold crossing produces a spike, resets the voltage to $-65$ mV, and holds it there for 2 ms. The resistance is fixed at $100$ MΩ. For each speed-bin center, the model curve uses the steady-state firing rate from the interspike interval at that constant current. The lower plot shows the simulated voltage and individual spikes at the selected test speed.
+Like the [place-cell](animal-place-cells.md#place-calibration-lab) and [grid-cell](animal-grid-cells.md#grid-calibration-lab) comparisons, the two panels share a trajectory, spatial scale, and replay clock. The left panel displays the recorded rat and its measured spike locations. The right panel displays a virtual robot and independently generated model spikes. **Play**, **Pause**, **Reset replay**, and the time slider control both panels together. The common speed trace, two spike rasters, and trailing firing-rate traces show how neural activity changes as the rat speeds up and slows down.
+
+Drive the [Chapter 2 leaky integrate-and-fire neuron](03-computational-neuron-models.md) with a speed-dependent current $I(v)=I_0+kv$, with $v$ in m/s. The membrane follows $\tau_m\dot V=V_{\mathrm{rest}}-V+RI(v)$. A threshold crossing produces a spike, resets the voltage to $-65$ mV, and holds it there for 2 ms. The resistance is fixed at $100$ MΩ. During replay, the model carries its membrane voltage and refractory state between tracking intervals and integrates the changing speed input. Recorded rat spikes never determine when the model fires.
+
+This robot is a controlled playback model: its speed input is the calibrated speed derived from the rat track, treated as ideal odometry. It does not estimate speed from simulated LiDAR or learn to navigate. Shared input lets the comparison focus on the neural encoder. The speed preprocessing uses offline Gaussian smoothing, so the replay does not demonstrate causal speed estimation on a physical robot.
 
 ```{iframe} /Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html
 :label: speed-calibration-interactive
 :class: speed-calibration-lab
-:title: Compare a speed-driven LIF neuron with measured rat firing rates
+:title: Replay recorded rat movement and spikes beside a speed-driven LIF robot
 :width: 100%
 ```
 
 [Open the experiment at full width](https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/speed-calibration.html).
 
-1. **Find the threshold for firing.** Set the test speed to zero. Raise the bias current until the membrane crosses threshold. Check what happens to the rate near zero speed.
-2. **Tune the speed input.** Adjust the speed current gain to match the measured points at higher speeds, or select **Fit bias and gain**. This searches for low occupancy-weighted error using the calibration block and the selected membrane settings.
-3. **Test the membrane parameters.** Change the time constant or threshold at a fixed test speed. Watch the interval between spikes change. Then fit the bias and gain again and compare validation errors. Several combinations can give similar tuning curves. The fit estimates parameters of this teaching model from firing rates.
+1. **Replay a speed change.** Start with Block A and play the two panels. Scrub to a pause, a slow run, and a fast run. Compare the common speed trace with the recorded and simulated spike rasters. The trailing rates count spikes over the previous 2 s; they summarize activity rather than predict individual recorded spike times.
+2. **Tune the speed input.** Adjust the bias and speed-current gain, or select **Fit bias and gain**. The fit minimizes occupancy-weighted error using Block A and the selected membrane settings. The replay recomputes the robot spikes when parameters change; the rat recording stays fixed.
+3. **Hold the parameters fixed.** Select **Lock model parameters**, then switch to Block B. Inspect the speed tuning and the temporal response on the held-out part of the recording. Rate agreement does not imply millisecond-by-millisecond spike agreement.
+4. **Inspect spike generation.** In the constant-speed membrane panel, set the test speed to zero and raise the bias until the membrane crosses threshold. Change the membrane time constant or threshold, then fit again. Several parameter combinations can produce similar tuning curves.
 
-The experiment uses MEC unit 0 from Sargolini session `10073-17010302` [[3]](#animal-speed-cells-ref-3). The first 60% of tracking samples supplies the calibration block and the remaining 40% supplies validation. Positions within each block are smoothed independently with a Gaussian of approximately 0.10 s standard deviation. Within each 5 cm/s bin, firing rate is the recorded spike count divided by the tracked time. Both error scores use bins with at least 5 s in each block and weight the squared errors by that block's tracked time. This is a within-session calibration of an example MEC unit. [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_speed_calibration_data.py).
+The experiment uses MEC unit 0 from Sargolini session `10073-17010302` [[3]](#animal-speed-cells-ref-3). The first 60% of tracking samples supplies Block A for calibration and the remaining 40% supplies Block B for validation. Positions within each block are smoothed independently with a Gaussian of approximately 0.10 s standard deviation. Speed is the distance between successive smoothed positions divided by their timestamp difference. Each retained recorded spike is aligned to its preceding valid tracking interval. The animation draws these smoothed positions and breaks a path at an invalid interval; it does not invent movement across missing data.
+
+The replay retains 1,127 recorded spikes across 359.98 s in Block A and 632 across 239.98 s in Block B. The 0.02 s tracking interval between blocks is omitted. All retained speeds appear in the replay, including brief values above 50 cm/s; those speeds are outside the fitted tuning range. The tuning curve uses 5 cm/s bins between 0 and 50 cm/s. Recorded rate is the spike count divided by tracked time in that bin. Both error scores use bins with at least 5 s in each block and weight squared errors by that block's tracked time. The orange tuning curve and its RMSE use the **steady-state LIF rate at each speed-bin center**. The replay’s spike rasters and 2 s rate traces instead come from integrating the neuron over the changing speed input. They are different summaries and need not coincide exactly. The lower membrane panel isolates the response to a selected constant test speed.
+
+This is a within-session calibration of an **example MEC unit, not a cell independently classified here as a speed cell**. It does not reproduce Kropff’s bottomless-car experiment or validate the model against a population of identified speed cells. [Download both tracking blocks and recorded spikes (ZIP)](/sargolini-speed-replay.zip) · [Data extraction code](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/tools/build_speed_calibration_data.py).
 
 ## What the authors found
 
@@ -75,3 +90,6 @@ Kropff et al. described a population of MEC neurons whose firing rate increased 
 
 (animal-speed-cells-ref-5)=
 [5] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” *Science*, vol. 312, no. 5774, pp. 758–762, 2006, doi: [10.1126/science.1125572](https://www.science.org/doi/10.1126/science.1125572).
+
+(animal-speed-cells-ref-6)=
+[6] Instituto Leloir, “Video del CONICET sobre los estudios del GPS cerebral liderados por el Dr. Emilio Kropff,” Jul. 5, 2018. [Online]. Available: [Institutional video introduction](https://www.leloir.org.ar/video-del-conicet-sobre-los-estudios-del-gps-cerebral-liderados-por-el-dr-emilio-kropff).

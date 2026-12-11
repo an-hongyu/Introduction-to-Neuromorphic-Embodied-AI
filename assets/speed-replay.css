@@ -1,0 +1,68 @@
+#speed-replay { margin-bottom: 14px; padding: 18px; }
+.speed-heading, .speed-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.speed-eyebrow { margin-bottom: 5px; color: #64768a; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.speed-badge { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #bfdcdd; border-radius: 20px; background: #f0f9f8; color: #0b6371; font-size: 11px; font-weight: 650; }
+.speed-provenance { margin-top: 10px; padding: 9px 11px; color: #536474; background: #f5f7fa; border-radius: 6px; font-size: 12px; line-height: 1.5; }
+.speed-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 18px; margin: 14px 0 10px; }
+.speed-controls > label { display: grid; gap: 4px; font-size: 12px; font-weight: 650; max-width: 100%; }
+.speed-controls select { max-width: 100%; min-height: 34px; padding: 5px 8px; color: var(--ink); background: white; border: 1px solid #b4c2cc; border-radius: 5px; font: inherit; font-size: 12px; }
+.speed-controls label.speed-lock { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.speed-lock input { margin: 0; accent-color: var(--recording); }
+.speed-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.speed-timeline { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; flex: 1 1 200px; margin-left: 8px; font-size: 12px; font-weight: 650; }
+.speed-timeline output { font-size: 12px; font-variant-numeric: tabular-nums; }
+.speed-timeline input { grid-column: 1 / -1; margin-top: 4px; }
+.speed-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.speed-arena { min-width: 0; border: 1px solid #dce5eb; border-radius: 9px; padding: 12px 12px 8px; background: #fcfdfe; }
+.speed-arena h2 { font-size: 16px; }
+.speed-arena > p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.speed-tag { font-size: 10px; font-weight: 700; letter-spacing: .02em; padding: 3px 6px; border-radius: 4px; }
+.speed-tag.measured { color: #0b6371; background: #e8f5f4; }
+.speed-tag.simulated { color: #a63d25; background: #fceee9; }
+.speed-arena canvas { display: block; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 3px auto; }
+.speed-readout { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 11px; color: var(--muted); }
+.speed-readout output { color: var(--ink); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.speed-replay-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 15px; font-size: 11px; color: var(--muted); margin: 9px 0 13px; }
+.speed-replay-legend > span::before { content: ""; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.speed-path-key::before { width: 14px; height: 2px; background: #637b91; }
+.speed-rat-key::before { width: 6px; height: 6px; border-radius: 50%; background: #0b6371; }
+.speed-model-key::before { width: 6px; height: 6px; border-radius: 50%; background: #a63d25; }
+.speed-context-key::before { width: 14px; height: 2px; background: #d8e2ea; }
+.speed-statistics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.speed-statistics > div { padding: 9px 11px; background: #f3f7f9; border-radius: 7px; }
+.speed-statistics span { display: block; color: var(--muted); font-size: 11px; }
+.speed-statistics output { display: block; margin-top: 2px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#replay-rat-rate { color: #0b6371; }
+#replay-model-rate { color: #a63d25; }
+.speed-range-note { margin-top: 7px; color: var(--muted); font-size: 11px; }
+.speed-statistics output.extrapolated, .speed-range-note.extrapolated { color: #9b5b13; }
+.speed-signals { margin: 16px 0 9px; }
+.speed-signals figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; color: var(--ink); font-size: 12px; margin-bottom: 5px; }
+.speed-signals figcaption span { font-size: 11px; color: var(--muted); }
+#speed-replay-signals { display: block; width: 100%; height: 310px; }
+.speed-methods { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.speed-methods summary { cursor: pointer; font-weight: 650; color: #31506a; }
+.speed-methods p { margin-top: 8px; }
+.speed-fit-title { font-size: 20px; letter-spacing: -.02em; }
+button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 680px) {
+  .speed-heading { align-items: start; flex-direction: column; gap: 7px; }
+  .speed-badge { padding: 4px 8px; }
+  .speed-pair { gap: 8px; }
+  .speed-panel-heading { align-items: start; flex-direction: column; gap: 4px; }
+  .speed-arena { padding: 9px 7px 7px; }
+  .speed-arena h2 { font-size: 14px; }
+  .speed-statistics > div { padding: 8px; }
+  .speed-statistics output { font-size: 16px; }
+}
+@media (max-width: 470px) {
+  #speed-replay { padding: 12px; }
+  .speed-pair { grid-template-columns: minmax(0, 1fr); }
+  .speed-panel-heading { flex-direction: row; align-items: center; }
+  .speed-arena canvas { max-width: 340px; }
+  .speed-timeline { margin-left: 0; flex-basis: 100%; margin-top: 3px; }
+  .speed-statistics { gap: 4px; }
+  .speed-statistics span { font-size: 10px; }
+  .speed-statistics output { font-size: 14px; }
+  #speed-replay-signals { height: 300px; }
+}

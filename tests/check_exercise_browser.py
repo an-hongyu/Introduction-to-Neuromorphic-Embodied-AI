@@ -60,7 +60,7 @@ def check_speed_calibration(book, base):
         lab.get_by_role('link', name='Download binned data and model rates (CSV)').click()
     downloaded = event.value.path().read_text().splitlines()
     assert len(downloaded) == 11 and downloaded[1].startswith('0,5,92.64,231,')
-    lab.get_by_role('button', name='Reset').click()
+    lab.get_by_role('button', name='Reset', exact=True).click()
     assert calibration.inner_text() == '2.14 Hz'
     assert lab.locator('[data-spike]').count() == 5
     book.set_viewport_size({'width': 390, 'height': 844})

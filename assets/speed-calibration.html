@@ -3,15 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calibrate a speed-driven LIF neuron</title>
+  <title>Speed Cell Robot Lab | Recorded rat and LIF replay</title>
   <link rel="stylesheet" href="lif-calibration.css">
+  <link rel="stylesheet" href="speed-replay.css">
 </head>
 <body>
 <main>
+  <section id="speed-replay" class="panel" aria-labelledby="replay-title">
+    <header class="speed-heading">
+      <div>
+        <p class="speed-eyebrow">Animal recording → model calibration</p>
+        <h1 id="replay-title">Speed cell robot lab</h1>
+      </div>
+      <span class="speed-badge">One clock · one speed input</span>
+    </header>
+    <p class="source">Replay a real rat’s tracked movement and recorded spikes beside a virtual robot driven by the same running speed.</p>
+    <p class="speed-provenance">This is a reconstruction from tracking and spike timestamps, not camera footage. MEC unit 0 is an example for speed-tuning analysis; this extract does not classify it as a speed cell.</p>
+
+    <div class="speed-controls">
+      <label for="replay-block">Recording block
+        <select id="replay-block">
+          <option value="0">A · Calibration · first 60%</option>
+          <option value="1">B · Validation · last 40%</option>
+        </select>
+      </label>
+      <label for="replay-speed">Playback
+        <select id="replay-speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="60">60×</option></select>
+      </label>
+      <label class="speed-lock"><input id="replay-lock" type="checkbox"> Lock model parameters</label>
+    </div>
+    <div class="speed-transport">
+      <button type="button" id="replay-play" class="primary">Play replay</button>
+      <button type="button" id="replay-reset">Reset replay</button>
+      <label class="speed-timeline" for="replay-time">Time <output id="replay-clock" for="replay-time">0.00 / 359.98 s</output>
+        <input id="replay-time" type="range" min="0" max="359.98" step="0.02" value="0">
+      </label>
+    </div>
+
+    <div class="speed-pair">
+      <article class="speed-arena" aria-labelledby="rat-replay-title">
+        <div class="speed-panel-heading"><h2 id="rat-replay-title">Recorded rat</h2><span class="speed-tag measured">Measured</span></div>
+        <p>Camera track + recorded spikes · recent 12 s</p>
+        <canvas id="speed-rat-track" role="img" aria-label="Rat trajectory reconstruction with recorded spike locations"></canvas>
+        <div class="speed-readout"><span>Recorded spikes so far</span><output id="replay-rat-count">0</output></div>
+      </article>
+      <article class="speed-arena" aria-labelledby="robot-replay-title">
+        <div class="speed-panel-heading"><h2 id="robot-replay-title">Virtual robot + LIF</h2><span class="speed-tag simulated">Simulated</span></div>
+        <p>Same path + LIF spikes · recent 12 s</p>
+        <canvas id="speed-robot-track" role="img" aria-label="Virtual robot following the same path with independently simulated LIF spikes"></canvas>
+        <div class="speed-readout"><span>Model spikes so far</span><output id="replay-model-count">0</output></div>
+      </article>
+    </div>
+    <div class="speed-replay-legend" aria-label="Replay legend">
+      <span class="speed-path-key">Recent trajectory</span><span class="speed-rat-key">Recorded spike</span><span class="speed-model-key">LIF spike</span><span class="speed-context-key">Whole-block path</span>
+    </div>
+    <div class="speed-statistics">
+      <div><span>Common running speed</span><output id="replay-current-speed">—</output></div>
+      <div><span>Rat rate · trailing 2 s</span><output id="replay-rat-rate">—</output></div>
+      <div><span>LIF rate · trailing 2 s</span><output id="replay-model-rate">—</output></div>
+    </div>
+    <p id="replay-range-note" class="speed-range-note">The tuning fit covers 0–50 cm/s. Higher recorded speeds remain in this replay and test extrapolation.</p>
+    <figure class="speed-signals">
+      <figcaption><strong>Speed and spikes on the same clock</strong><span>12 s moving window · vertical line marks replay time</span></figcaption>
+      <canvas id="speed-replay-signals" role="img" aria-label="Aligned running speed, recorded and simulated spike raster, and two-second trailing firing rates"></canvas>
+    </figure>
+    <p id="replay-status" class="hint" aria-live="polite">Fit the speed tuning below, then replay Block A or test the same parameters on Block B.</p>
+    <details class="speed-methods">
+      <summary>What this comparison measures</summary>
+      <p>Both panels use the same calibrated, Gaussian-smoothed camera trajectory (σ = 0.10 s). The centered smoother uses past and future tracking samples, so this is an offline calibration rather than a causal speed estimator. The robot receives that trajectory’s speed as an ideal odometry input: I(v) = I₀ + kv, with v in m/s. Its LIF neuron evolves continuously with a 2 ms refractory period. Rat spikes never drive the model.</p>
+      <p>The panels compare firing as speed changes; spike dots are locations of events, not place-field maps. The replay’s transient spike rates can differ from the constant-speed prediction used for the tuning fit below. Matching a tuning curve does not imply matching each recorded spike.</p>
+      <p>Block A and B are smoothed independently. Tracking gaps, if present, interrupt the displayed path and reset the model. Rate traces require two complete seconds of valid tracking. <span id="replay-source">Source: Sargolini et al., DANDI 000582.</span></p>
+      <p><a href="sargolini-speed-replay.zip">Download aligned tracks, speeds and spike timestamps (ZIP)</a> · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">Original recording and provenance</a></p>
+    </details>
+  </section>
   <div class="layout">
     <section class="panel" aria-labelledby="exercise-title">
-      <h1 id="exercise-title">Fit the rat’s speed tuning</h1>
-      <p class="source">Real rat recording · MEC unit 0 · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
+      <h2 id="exercise-title" class="speed-fit-title">Fit the rat’s speed tuning</h2>
+      <p class="source">Real rat recording · <span id="speed-unit-label">MEC unit 0</span> · <a href="https://dandiarchive.org/dandiset/000582/0.251111.2151" target="_blank" rel="noopener">DANDI 000582</a></p>
       <div class="legend" aria-label="Legend">
         <span class="calibration-key">Rat · calibration</span>
         <span class="validation-key">Rat · validation</span>
@@ -22,7 +90,7 @@
         <div class="score"><span id="calibration-label">Calibration RMSE</span><output id="calibration-error" aria-labelledby="calibration-label">—</output></div>
         <div class="score"><span id="validation-label">Validation RMSE</span><output id="validation-error" aria-labelledby="validation-label">—</output></div>
       </div>
-      <p class="hint">Lower error means a closer match. Each score weights shared bins by their recorded time. Firing-rate points require at least 5 s of tracking in that block.</p>
+      <p class="hint">These errors compare the constant-speed LIF prediction with measured tuning. Each score weights shared bins by their recorded time. Firing-rate points require at least 5 s of tracking in that block.</p>
       <a id="csv" class="download" href="#" download="rat-speed-tuning.csv">Download binned data and model rates (CSV)</a>
     </section>
     <section class="panel" aria-labelledby="model-title">
@@ -68,5 +136,8 @@
 </main>
 <script src="speed-calibration-data.js"></script>
 <script src="lif-calibration.js"></script>
+<script src="calibration-markers.js"></script>
+<script src="speed-replay-data.js"></script>
+<script src="speed-replay.js"></script>
 </body>
 </html>

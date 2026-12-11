@@ -33,6 +33,10 @@ project:
   - assets/border-cells-lidar-model.js
   - assets/speed-calibration.html
   - assets/speed-calibration-data.js
+  - assets/speed-replay-data.js
+  - assets/speed-replay.js
+  - assets/speed-replay.css
+  - assets/animal-navigation/sargolini-speed-replay.zip
   - assets/border-calibration.html
   - assets/border-calibration-data.js
   - assets/border-calibration-wall-data.js

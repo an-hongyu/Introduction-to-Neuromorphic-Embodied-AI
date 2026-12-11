@@ -10,10 +10,10 @@ The original inventory contained **74 distinct printed DOI strings**. Crossref o
 
 | Scope | Occurrences | Verified | Corrected | Partly verified | Unverified |
 |---|---:|---:|---:|---:|---:|
-| published book | 184 | 148 | 23 | 13 | 0 |
+| published book | 184 | 151 | 23 | 10 | 0 |
 | legacy notebook | 4 | 4 | 0 | 0 | 0 |
-| standalone interactive lab | 3 | 2 | 0 | 1 | 0 |
-| **Total** | **191** | **154** | **23** | **14** | **0** |
+| standalone interactive lab | 3 | 3 | 0 | 0 | 0 |
+| **Total** | **191** | **158** | **23** | **10** | **0** |
 
 **Status definitions.** “Verified” means the identifying metadata and the stated use were checked to the extent recorded in the evidence notes. “Corrected” identifies an occurrence for which a bibliographic detail, link, locator, or nearby source-based assertion was amended; it also includes explicitly labeled metadata completions and byline normalization. “Partly verified” distinguishes confirmed identity/provenance from a specific inaccessible edition, private deck, or uninspected pinpoint. The table's notes remain material to every status. The audit does not report an inaccessible full text as a nonexistent publication.
 
@@ -64,16 +64,15 @@ Several differences between records are legitimate and were not converted into e
 - **Gardner dataset:** the pinned Figshare version and DataCite support 2022 even though another generated citation string uses 2021.
 - **Ye speed-cell dataset:** its title contains “2017,” its archive publication is **2018**, and the archive explicitly associates it with the 2018 PNAS paper.
 - **Frontiers 2025:** the paper identity and original MathML for equations (1), (3), and (7) match the textbook's attribution. The chapter distinguishes its own normalization and parameter choices.
-- **JETCAS 2026:** Crossref and the [MTU institutional record](https://digitalcommons.mtu.edu/michigantech-p2/3029/) confirm the paper's title, authors, journal, year and DOI. A registry placeholder page range was not treated as final pagination.
+- **JETCAS 2026:** Crossref and the [MTU institutional record](https://digitalcommons.mtu.edu/michigantech-p2/3029/) confirm the paper's title, authors, journal, year and DOI. An author-supplied IEEE proof was inspected: **§III-D, equation (8)**, on PDF page 6 / printed page 5, confirms the attributed cosine form and its spatial-frequency, gain, baseline and projection parameters. This resolves all three equation-provenance occurrences in the chapter, notebook and standalone lab. These are verification conclusions; the source proof is not redistributed. The checked version is an author proof, so no final volume, issue or pagination is inferred.
+- **Solstad et al. (2008):** The [public author-uploaded original](https://www.researchgate.net/publication/23676906_Representation_of_Geometric_Borders_in_the_Entorhinal_Cortex) confirms cell 205 of rat 12018 and the Figure 2 apparatus details: the stretched enclosure (A), inserted internal wall (B), retained edge fields with a 60-cm drop after wall removal (C), and recordings in a different room (D). The original text also confirms the additional field on the same allocentric side of the inserted wall relative to distal cues. This resolves the exact figure-level limitation for the border-cell chapter.
 
 ## Remaining verification limits
 
-1. **Seven private lecture-deck occurrences.** Repository extraction records document source filenames, figures and slide positions. The full original decks were unavailable in this audit; three Chapter 1 lecture-year assertions remain independently unconfirmed. The other deck entries already use an unspecified date.
+1. **Seven private lecture-deck occurrences.** Repository extraction records document source filenames, figures and slide positions. A bounded search of the available saved materials did not locate the exact full original decks; three Chapter 1 lecture-year assertions remain independently unconfirmed. The other deck entries already use an unspecified date.
 2. **Two CCN first-edition PDF-snapshot occurrences.** The first-edition work is identifiable, but the specifically described August 25, 2016 generated snapshot was unavailable. The separately cited fifth-edition 2024 metadata and pinned source files were checked.
-3. **Three JETCAS 2026 occurrences.** The bibliographic identity is verified. The claimed author-manuscript §III-D, equation (8), could not be rechecked without the manuscript/full text.
-4. **Foley et al. second-edition pinpoint.** Publisher metadata verifies the authors, title, C-language second edition and copyright 1996. The particular §13.3.4/Fig. 13.33 locator was not independently inspected in an original-book copy; the HSV method itself is supported by the separately cited original Smith 1978 paper.
-5. **One Solstad et al. border-cell occurrence.** The original paper's identity and broad border-cell result are verified. The chapter's exact cell 205 / rat 12018 / Figure 2B apparatus details could not be independently rechecked in a retrievable publisher figure or full text during this audit.
-6. **Lecture-derived figure provenance.** Some visual-perception and LiDAR illustrations have only deck-level attribution or incomplete original-source details. The manifests preserve those limits; no guessed author, edition or source has been inserted. The four archived CCN Chapter 2 assets were checked against their recorded hashes and pinned source bytes. The seven spatial-figure source records were reviewed alongside the cited publications, with the unavailable full-source details recorded where relevant.
+3. **Foley et al. second-edition pinpoint.** Publisher metadata verifies the authors, title, C-language second edition and copyright 1996. The particular §13.3.4/Fig. 13.33 locator was not independently inspected in an original-book copy; the HSV method itself is supported by the separately cited original Smith 1978 paper.
+4. **Lecture-derived figure provenance.** Some visual-perception and LiDAR illustrations have only deck-level attribution or incomplete original-source details. The manifests preserve those limits; no guessed author, edition or source has been inserted. The four archived CCN Chapter 2 assets were checked against their recorded hashes and pinned source bytes. The seven spatial-figure source records were reviewed alongside the cited publications, with the unavailable full-source details recorded where relevant.
 
 Raw-data checking in this pass included the source/publication relationships and archive metadata, plus targeted recomputation of the small Barnes-maze source summaries. Full large-recording replay reconstruction is outside the evidence claimed by this reference audit; the per-occurrence notes identify the checks actually performed.
 
@@ -83,7 +82,8 @@ Raw-data checking in this pass included the source/publication relationships and
 - `python tests/check_ieee_references.py` passes with **188 entries across 31 chapter/notebook files** after the changes.
 - `git diff --check` passes.
 - Comparison with the base confirms that the two edited notebooks change **Markdown cells only**; code cells, outputs and notebook metadata retain their original values.
-- The pull-request workflow runs notebook execution, the strict Jupyter Book build, generated-page/reference checks, and existing numerical/browser checks. Its final result is recorded on the associated pull request; publishing remains a separate merge/deployment action.
+- The source-correction pull-request workflow, [run 405](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/actions/runs/48852857833), completed successfully for commit `4db295c37f08b420d5736c70061b2359dcff33d2`. Notebook execution, the strict Jupyter Book build, generated-page/reference checks, and the existing numerical/browser checks passed. The deployment job was skipped in this pull-request run; publishing remains a separate merge/deployment action.
+- A post-fix NCBI check covered all **34 current PubMed citation occurrences** and found **zero DOI/PMID mismatches**.
 - A supplementary GET sweep covered **137 original and replacement reference URLs**, confirming the old Kandel PDF's HTTP 404 and the fifth-edition product page's generic-search redirect. Restricted or challenge responses were checked through the available publisher, registry, or archive evidence recorded in the table.
 - Source hyperlinks are retained in each CSV row. Registry discrepancies were resolved using the original publication or the archive's explicit recommended citation where available. HTTP 403/429, verification challenges and transport failures were not treated as proof of an invalid reference.
 

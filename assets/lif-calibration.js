@@ -347,3 +347,17 @@ if (frame?.closest(".speed-calibration-lab, .border-calibration-lab")) {
   }).observe(main);
 }
 update();
+
+// Reuse the displayed steady-state scores when the speed replay saves a run.
+// These are not scores of its dynamically integrated spike train.
+if (!isBorder) globalThis.SpeedTuningExperiment = {
+  snapshot: () => ({
+    speed_edges_cm_s: edges,
+    calibration: { dwell_s: bins.map(b => b.aTime), spike_counts: bins.map(b => b.aSpikes), rates_hz: bins.map(b => b.aRate) },
+    validation: { dwell_s: bins.map(b => b.bTime), spike_counts: bins.map(b => b.bSpikes), rates_hz: bins.map(b => b.bRate) },
+    model_steady_state_rates_hz: bins.map(b => modelRate(b.input)),
+    shared_scoring_bins: bins.map(b => b.aRate !== null && b.bRate !== null),
+    calibration_rmse_hz: weightedError("aRate", "aTime"), validation_rmse_hz: weightedError("bRate", "bTime"),
+    definition: "Constant-speed LIF rate at each bin center; RMSE weights shared valid bins by that block's dwell time.",
+  }),
+};

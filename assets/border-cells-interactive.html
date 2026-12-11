@@ -68,6 +68,9 @@
   </div>
   <noscript>Enable JavaScript to run this experiment. The notebook below contains a Python version.</noscript>
 </main>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="lab-experiment-export.js"></script>
 <script src="border-cells-lidar-model.js"></script>
 <script>
 (function(){
@@ -168,6 +171,14 @@ document.addEventListener('visibilitychange',()=>{available=0;lastFrame=performa
 reset();
 function frame(now){const elapsed=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;if(playing&&!busy&&!document.hidden){available+=elapsed*Number($('speed').value);let changed=false;while(available>=M.DT){advance();available-=M.DT;changed=true;}if(changed)draw();}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+
+NEAILabExport.attach({id:'lab-9-border',title:'Lab 9 — Circular boundary response',capture(){
+ return {configuration:{seed,sigma_m:sigma(),arena_radius_m:M.R,dt_s:M.DT,lif_dt_s:.001,scan_sectors:M.SECTORS,lif:{tau_s:M.TAU,g_leak_S:M.G_LEAK,rest_V:M.EL,reset_V:M.RESET,threshold_V:M.THRESHOLD,refractory_s:M.REFRACTORY}},
+ protocol:{scope:'Cumulative occupancy and spike maps; bounded recent voltage, raster, and trajectory',trace_window_s:TRACE_WINDOW,path_limit_points:2000,map:{shape:[N,N],x_bounds_m:[-M.R,M.R],y_bounds_m:[M.R,-M.R],order:'row-major; y decreases with row',minimum_occupancy_s:MIN_EXPOSURE}},
+ state:{time_s:state.time,steps:state.steps,playing,batch_running:busy,robot:{x_m:state.robot.x,y_m:state.robot.y,heading_rad:state.robot.heading}},
+ results:{total_spikes:state.counts,nearest_range:state.nearest,current_A:state.current,scan:state.hits,occupancy_s:state.occupancy,spike_counts:state.bins,rate_Hz:Array.from(state.occupancy,(occ,i)=>occ>=MIN_EXPOSURE-1e-8?state.bins[i]/occ:null),recent_samples:state.samples.map(s=>({time_s:s.t,voltage_V:s.v,fired:s.fired})),recent_spike_times_s:state.spikeTimes,recent_path_xy_m:state.path},
+ limitations:['The synthetic LiDAR response is a constructed boundary-proximity code, not biological border-cell learning.','Unsampled or underexposed bins have null rates. Recent traces are truncated while maps accumulate since reset.']};
+}});
 })();
 </script>
 </body>

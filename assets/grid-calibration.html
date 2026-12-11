@@ -13,6 +13,9 @@
   <script defer src="spatial-calibration-model.js"></script>
   <script defer src="grid-calibration-model.js"></script>
   <script defer src="grid-calibration-metrics.js"></script>
+  <script defer src="experiment-build.js"></script>
+  <script defer src="experiment-export.js"></script>
+  <script defer src="calibration-experiment-export.js"></script>
   <script defer src="spatial-calibration.js"></script>
 </head>
 <body data-cell="grid">
@@ -110,8 +113,10 @@
     <div class="actions">
       <button id="fit" type="button">Load Block A fit</button>
       <label class="inline"><input id="lock" type="checkbox"> Lock parameters</label>
+      <button id="save-experiment" type="button">Save experiment</button>
     </div>
     <p id="fit-status" class="note" aria-live="polite">Initial values are fitted to Block A. Block B uses the same values.</p>
+    <p id="export-status" class="note" role="status">Save the current parameters, analysis and results as JSON.</p>
     <div id="metrics">
       <p class="metric">Occupancy-weighted RMSE <strong id="rmse"></strong> · Map correlation <strong id="map-correlation"></strong></p>
       <table>

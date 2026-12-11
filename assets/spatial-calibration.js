@@ -420,6 +420,7 @@
       "Manual settings. Use Fit on Arena 1 to restore the baseline.";
     cancelAnimationFrame(pending);
     pending = requestAnimationFrame(() => {
+      pending = 0;
       if (driving()) { stop(); resetDriver(); }
       updateModel();
     });
@@ -447,4 +448,87 @@
       frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;
     }).observe(main);
   }
+
+  const exporter = NEAICalibrationExport;
+  const exportState = () => ({
+    parameters: settings(), model_options: { encoder: isGrid ? "three-axis cosine grid" : "Gaussian place field" },
+    selected_recording_index: Number(trial.value), mode: motion.value, parameters_locked: lock.checked,
+    replay_cursor_ms: clock, replay_playing: Boolean(raf) && !driving(), map_view: mapView?.value ?? "rate",
+    robot_target_cm: driving() ? robot.goal : null,
+  });
+  exporter.mount({
+    experiment: { id: isGrid ? "animal-grid-calibration" : "animal-place-calibration",
+      title: isGrid ? "Recorded grid cell and LiDAR–LIF robot" : "Recorded place cell and LiDAR–LIF robot", kind: "animal-calibration" },
+    filename: isGrid ? "grid-cell-experiment.json" : "place-cell-experiment.json",
+    readState: exportState,
+    exposure: () => ({ exposed: Number(trial.value) > 0, reason: "The second recording's rat map and model comparison were displayed." }),
+    actions: [
+      [trial, "change", "select_recording"], [motion, "change", "select_motion_mode"],
+      [lock, "change", "change_parameter_lock"], [byId("fit"), "click", "restore_training_fit"],
+      ...knobs.map(input => [input, "input", `change_parameter:${input.id}`]),
+      [time, "input", "scrub_replay"], [play, "click", "play_or_pause"],
+      [byId("replay-reset"), "click", "reset_replay"], [byId("drive-reset"), "click", "reset_navigation"],
+      [byId("drive-controls"), "submit", "navigate_to_target"], [plots[1], "click", "select_arena_target"],
+      [mapView, "change", "select_map_view"],
+    ],
+    capture: () => {
+      if (pending) {
+        cancelAnimationFrame(pending); pending = 0;
+        if (driving()) { stop(); resetDriver(); }
+        updateModel();
+      }
+      const index = Number(trial.value), selected = data(), matched = !driving() && full();
+      const length = driving() ? robot.path.x.length : full() ? frames() : Math.floor(clock / model.DT);
+      const activeTrack = driving() ? robot.path : selected.track;
+      const spikes = (driving() ? robot.spikes : prediction.spikes).filter(t => t < length * model.DT);
+      const activeMap = matched ? robotMap : model.makeMap(activeTrack, spikes, length);
+      const comparison = matched ? model.compare(selected.rat, activeMap) : null;
+      if (comparison && grid) Object.assign(comparison, {
+        map_correlation: grid.correlation(selected.rat, activeMap),
+        rat_gridness: grid.gridness(selected.rat.rates), robot_gridness: grid.gridness(activeMap.rates),
+      });
+      return {
+        provenance: exporter.sources[isGrid ? "grid" : "place"],
+        configuration: { parameters: settings(), parameter_units: isGrid ?
+          { spacing: "cm", angle: "degrees", x: "cm", y: "cm", gain: "pA", cutoff: "dimensionless" } :
+          { x: "cm", y: "cm", width: "cm", gain: "pA" },
+          seed: null, randomness: "Deterministic replay and navigation", offline_fit_seed: isGrid ? 142 : null,
+          lif: { rest_mV: -65, reset_mV: -65, threshold_mV: -50, resistance_Mohm: 100,
+            tau_ms: isGrid ? 30 : 50, refractory_ms: 2, bias_pA: 140 },
+          sensor: "Ideal west/south wall ranges in the known square", arena_size_cm: model.SIZE },
+        protocol: {
+          selected_recording: { index, label: isGrid ? `Block ${index ? "B" : "A"}` : `Arena ${index + 1}`,
+            role: index ? "validation" : "calibration", samples: frames(),
+            source_sample_range_s: isGrid ? [7577 + index * 720, 8296.98 + index * 720] :
+              index ? [4299.02001953, 5505.97998047] : [0.02, 1581.97998047] },
+          fit: isGrid ? "Stored Block A steady-state fit; no fitting occurs on Block B." :
+            "Steady-state LIF fit to Arena 1 raw bin counts/dwell only; timed spikes are simulated independently.",
+          analysis: { map_side_bins: model.SIDE, bin_cm: model.BIN, minimum_raw_dwell_s: isGrid ? 0.5 : 1,
+            smoothing: { counts_and_dwell_separately: true, Gaussian_sigma_bins: isGrid ? 1 : 0.85, radius_bins: 3, boundary: "zero padding" },
+            invalid_samples: "Nonfinite/out-of-arena samples excluded; grid also excludes speeds outside 2.5–200 cm/s. Final sample is masked.",
+            spike_alignment: "Preceding valid 20 ms tracking interval; within-interval offsets retained.",
+            rmse: "Dwell-weighted Hz error across shared finite bins, using rat dwell as weights.",
+            peak_error: "Euclidean distance in cm between peak-bin centers.",
+            gridness: isGrid ? { annulus_cm: [0.55 * source.fit.spacing, 1.35 * source.fit.spacing],
+              definition: "min(c60,c120)-max(c30,c90,c150); fixed Block A annulus; at least 30 overlapping map bins and 35 ring pairs" } : null },
+        },
+        state: { model_sample_count: length, whole_recording_comparison: matched,
+          navigation: driving() ? { time_ms: robot.time, x_cm: robot.x, y_cm: robot.y, heading_rad: robot.heading,
+            neuron: robot.neuron, target_cm: robot.goal } : null },
+        results: {
+          recorded_track: exporter.xyTrack(selected.track, model.DT),
+          animal: { scope: "whole selected recording", spike_times_ms: selected.track.spikes, map: exporter.map(selected.rat) },
+          model: { scope: driving() ? "own navigation since last reset" : matched ? "whole selected replay" : "replay prefix since reset",
+            sample_count: length, track: driving() ? exporter.xyTrack(activeTrack, model.DT) : { shared_recorded_track: true, sample_count: length },
+            spike_times_ms: spikes, map: exporter.map(activeMap) },
+          comparison: { available: matched, reason: matched ? "Matched whole-recording occupancy" :
+            "Whole-recording comparison is hidden during partial replay or independent navigation.", metrics: comparison },
+        },
+        limitations: ["Single selected teaching cell; validation is within the same session/environment.",
+          "Only the selected recording and the current model run are included; original archive and other recordings remain in the source downloads.",
+          "Null samples/bins are missing or masked. Model spikes are simulated, never copied from recorded spikes.",
+          "Current-run export does not imply blind validation; consult interaction_history and cell-selection provenance."],
+      };
+    },
+  });
 })();

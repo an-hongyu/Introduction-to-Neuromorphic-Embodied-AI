@@ -1,0 +1,51 @@
+{
+  "description": "Measured reference run of the repository's ROS 2 / Gazebo acceptance experiment.",
+  "date": "2026-12-11",
+  "workflow_url": "https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/actions/runs/48878650166",
+  "artifact_url": "https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/actions/runs/48878650166/artifacts/16572020296",
+  "workflow_head": "0ac19d4fbea30b3d68f5abbbc13f17a852dc8855",
+  "tested_checkout": "55ca7ce3e4ca3ab3bd6cdc32b757a8e1972ca0b8",
+  "scope": "Acceptance summary only. Full telemetry, odometry, and software manifest are in the workflow artifact; this is not the complete experiment export.",
+  "checks": {
+    "actual_lif_events": true,
+    "bounded_commands": true,
+    "forward_clearance": true,
+    "fresh_sensor_recovery": true,
+    "lab3_formula_matches_logged_input": true,
+    "measured_motion": true,
+    "measured_stop": true,
+    "measured_turn": true,
+    "real_lidar_frames": true,
+    "scan_outage_exercised": true,
+    "sensor_and_neural_telemetry": true,
+    "spike_window_drives_turn": true,
+    "stale_command_stops": true
+  },
+  "metrics": {
+    "gate_events": [
+      {
+        "enabled": false,
+        "time_s": 20.051000000000002
+      },
+      {
+        "enabled": true,
+        "time_s": 22.05
+      }
+    ],
+    "minimum_forward_range_m": 1.8676204681396484,
+    "odometry_samples": 1502,
+    "path_m": 5.688875000048501,
+    "resumed_path_m": 1.631505000018369,
+    "resumed_rows": 739,
+    "sensor_frames": {
+      "forwarded": 561,
+      "raw": 601,
+      "valid_forward": 561
+    },
+    "settled_outage_path_m": 0,
+    "stale_rows": 159,
+    "telemetry_rows": 3004,
+    "yaw_travel_rad": 2.6099999998059933
+  },
+  "passed": true
+}

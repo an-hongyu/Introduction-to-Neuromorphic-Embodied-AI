@@ -299,7 +299,7 @@ A place-like population might provide context, an action population might descri
 
 For example, test whether a robot can recall an association from a partial cue, whether unrelated associations interfere, whether the rule changes behavior after a goal moves, and whether the same behavior appears with learning disabled. Keep training experiences separate from held-out evaluation conditions. A weight heatmap alone demonstrates a parameter change; a controlled behavioral comparison is needed to establish a benefit to navigation.
 
-Later SFN material will build on these ideas as a proposed research framework. Its rules, capacity, and consolidation behavior should be identified as hypotheses until evaluated; they should not be presented as consequences of Hebb's original proposal.
+Further robot experiments can build on these ideas as a proposed research framework. Its rules, capacity, and consolidation behavior should be identified as hypotheses until evaluated; they should not be presented as consequences of Hebb's original proposal.
 
 ## 3.10 Exercises
 

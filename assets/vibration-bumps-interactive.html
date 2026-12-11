@@ -149,6 +149,9 @@
     <svg id="voltage-plot" class="plot" role="img" aria-label="Membrane voltage rising to −50 mV and resetting to −65 mV at each spike"></svg>
   </figure>
 </main>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="lab-experiment-export.js"></script>
 <script src="border-cell-model.js"></script>
 <script>
   const byId = id => document.getElementById(id);
@@ -454,6 +457,13 @@
   }
   new ResizeObserver(resize).observe(main);
   resize();
+
+  NEAILabExport.attach({id:'lab-4-vibration',title:'Lab 4 — Vibration and LIF response',capture(){
+    return {configuration:{seed:null,duration_s:durationS,sample_Hz:sampleHz,departure_s:departureS,speed_m_s:speedMps,wheelbase_m:wheelbaseM,bump_width_m:widthM,bumps,calibration_samples:calibrationSamples,rms_window_samples:windowSamples,rms_threshold_m_s2:threshold,current_gain_A_per_m_s2:gainA,lif_dt_s:lifStepS,lif:{tau_s:lif.TAU,g_leak_S:lif.G_LEAK,rest_V:lif.EL,reset_V:lif.RESET,threshold_V:lif.THRESHOLD,refractory_s:lif.REFRACTORY}},
+      protocol:{scope:'Full precomputed run; playback position is stored separately',bias_calibration:'Mean of the first calibration_samples acceleration samples; trailing RMS thereafter'},state:{playback_time_s:timeS,playing:frameId!==null},
+      results:{estimated_bias_m_s2:bias,acceleration_and_current:samples.map(s=>({time_s:s.tS,acceleration_m_s2:s.imu,rms_m_s2:s.rms,detected:s.detected,current_A:s.currentA})),detection_intervals_s:activeSpans,spike_times_s:spikeTimes,voltage_samples:voltageSamples.map((s,i)=>({time_s:i*lifStepS,voltage_mV:s.mv,fired:s.fired,cumulative_spikes:s.spikeCount}))},
+      limitations:['Synthetic acceleration from the terrain geometry with deterministic ripple; no recorded IMU data or physical suspension model.']};
+  }});
 </script>
 </body>
 </html>

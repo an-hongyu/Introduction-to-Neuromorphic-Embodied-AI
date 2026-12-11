@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const {makeRecord, normalize} = require('../assets/experiment-export.js');
+const data = new Float64Array([1, NaN, Infinity, -2]);
+global.NEAI_BUILD = {source_commit: 'abc123', built_at: '2026-01-01T00:00:00Z', dirty: false};
+const record = makeRecord({experiment: {id: 'test', title: 'Test', kind: 'synthetic'}, configuration: {seed: null}, results: {data}});
+assert.equal(record.schema, 'neai.experiment.v1');
+assert.equal(record.provenance.source_commit, 'abc123');
+assert.equal(record.provenance.source_dirty, false);
+assert.deepEqual(record.results.data, [1, null, null, -2]);
+assert(Number.isNaN(data[1]));
+assert.equal(JSON.parse(JSON.stringify(record)).configuration.seed, null);
+assert.throws(() => makeRecord({experiment: {id: 'missing'}}));
+delete global.NEAI_BUILD;
+assert.equal(makeRecord({experiment: {id: 'test', title: 'Test', kind: 'synthetic'}}).provenance.source_commit, null);
+assert.deepEqual(normalize({date: new Date('2026-01-01Z'), value: undefined}), {date:'2026-01-01T00:00:00.000Z', value:null});
+console.log('Common experiment record: typed arrays, nulls, immutability, and revision provenance pass.');

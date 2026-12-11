@@ -164,6 +164,9 @@
     </svg>
   </figure>
 </main>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="lab-experiment-export.js"></script>
 <script src="border-cell-model.js"></script>
 <script>
   const model = BorderCellModel;
@@ -323,6 +326,17 @@
   rateCurve.setAttribute("y1", rateY(neuronAtDistance(1).rateHz));
   rateCurve.setAttribute("y2", rateY(neuronAtDistance(wallPositionM).rateHz));
   render();
+
+  NEAILabExport.attach({id:'lab-3-lidar',title:'Lab 3 — Single-beam LiDAR to LIF',capture(){
+    const positionM=slider.valueAsNumber,distanceM=wallPositionM-positionM,n=neuronAtDistance(distanceM),events=[];
+    for(let t=n.chargeS;t<=1+1e-12;t+=n.periodS)events.push(t);
+    const times=Array.from({length:501},(_,i)=>i*voltageWindowS/500);
+    const voltage=times.map(t=>{const first=t<n.chargeS,phase=first?t:(t-n.chargeS)%n.periodS;return !first&&phase<model.REFRACTORY?model.RESET:n.infinityV+(model.RESET-n.infinityV)*Math.exp(-(first?phase:phase-model.REFRACTORY)/model.TAU);});
+    return {configuration:{seed:null,wall_position_m:wallPositionM,sensor_max_m:sensorMaxM,approach_speed_m_s:speedMPerSecond,lif:{tau_s:model.TAU,g_leak_S:model.G_LEAK,rest_V:model.EL,reset_V:model.RESET,threshold_V:model.THRESHOLD,refractory_s:model.REFRACTORY}},
+      protocol:{scope:'A constant-distance probe at the current robot position; reset at probe time zero',raster_duration_s:1,voltage_duration_s:voltageWindowS},state:{robot_position_m:positionM,distance_m:distanceM,playing:frameId!==null},
+      results:{current_A:n.currentA,analytical_rate_Hz:n.rateHz,spike_times_s:events,voltage_time_s:times,voltage_V:voltage},
+      limitations:['The approach animation redraws independent constant-input probes; it does not integrate one neuron continuously over the whole approach.','Synthetic one-beam geometry, without missing sensor packets or measurement noise.']};
+  }});
 </script>
 </body>
 </html>

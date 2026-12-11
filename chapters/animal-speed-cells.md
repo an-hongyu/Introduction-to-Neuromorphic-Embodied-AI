@@ -83,7 +83,7 @@ Kropff et al. described a population of MEC neurons whose firing rate increased 
 [2] J. Ye, “Speed cell data Ye et al. (2017),” NIRD Research Data Archive, 2018, doi: [10.11582/2018.00004](https://archive.sigma2.no/dataset/760051d3-2801-4bfa-8680-903ea8ebab8c).
 
 (animal-speed-cells-ref-3)=
-[3] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000582/0.251111.2151).
+[3] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151, 2025, doi: [10.48324/dandi.000582/0.251111.2151](https://dandiarchive.org/dandiset/000582/0.251111.2151).
 
 (animal-speed-cells-ref-4)=
 [4] J. Ye, M. P. Witter, M.-B. Moser, and E. I. Moser, “Entorhinal fast-spiking speed cells project to the hippocampus,” *Proc. Natl. Acad. Sci. U.S.A.*, vol. 115, no. 7, pp. E1627–E1636, 2018, doi: [10.1073/pnas.1720855115](https://www.pnas.org/doi/10.1073/pnas.1720855115).

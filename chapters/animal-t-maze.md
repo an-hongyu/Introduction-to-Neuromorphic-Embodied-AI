@@ -66,4 +66,4 @@ For the robot lab, begin with a matched path segment and the same choice rule. S
 [4] M. A. A. van der Meer, “MotivationalT,” DataLad. [Online]. Available: [Dataset and files](https://datasets.datalad.org/?dir=/labs/mvdm/MotivationalT).
 
 (animal-t-maze-ref-5)=
-[5] E. Pastalkova, Y. Wang, K. Mizuseki, and G. Buzsáki, “Hippocampus: hc-5,” CRCNS.org. [Online]. Available: [Dataset documentation](https://crcns.org/data-sets/hc/hc-5/about-hc-5).
+[5] E. Pastalkova, Y. Wang, K. Mizuseki, and G. Buzsáki, “Simultaneous extracellular recordings from left and right hippocampal areas CA1 and right entorhinal cortex from a rat performing a left / right alternation task and other behaviors,” CRCNS.org, 2015, doi: [10.6080/K0KS6PHF](https://crcns.org/data-sets/hc/hc-5/about-hc-5).

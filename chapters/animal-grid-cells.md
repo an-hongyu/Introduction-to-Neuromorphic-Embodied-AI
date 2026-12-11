@@ -111,7 +111,7 @@ The Block A fit places neighboring peaks **57.6 cm** apart at **18.3°** relativ
 [1] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” *Science*, vol. 312, no. 5774, pp. 758–762, 2006, doi: [10.1126/science.1125572](https://www.science.org/doi/10.1126/science.1125572).
 
 (animal-grid-cells-ref-2)=
-[2] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000582/0.251111.2151).
+[2] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151, 2025, doi: [10.48324/dandi.000582/0.251111.2151](https://dandiarchive.org/dandiset/000582/0.251111.2151).
 
 (animal-grid-cells-ref-3)=
 [3] R. J. Gardner et al., “Toroidal topology of population activity in grid cells,” *Nature*, vol. 602, pp. 123–128, 2022, doi: [10.1038/s41586-021-04268-7](https://www.nature.com/articles/s41586-021-04268-7).

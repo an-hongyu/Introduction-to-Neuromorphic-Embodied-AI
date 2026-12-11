@@ -71,7 +71,7 @@ Here $N_i$ is a spike count, $\Delta t$ is in seconds, and $r_i$ is in Hz. Estim
 
 O'Keefe and Dostrovsky reported hippocampal neurons whose discharge depended on where a freely moving rat was located [[4]](#spatial-ref-4). A region associated with elevated firing is a **place field**. Place cells are especially well studied among CA1 and CA3 pyramidal neurons. A population with different preferred locations can provide information about position, although an individual neuron's activity is usually ambiguous and variable.
 
-A place field is not a permanent GPS coordinate. Rotating a salient cue, changing the enclosure, or changing contextual conditions can alter the spatial activity pattern. Such changes are described as **remapping**; a change in preferred location and a change in firing rate within an otherwise similar field are not the same observation [[5]](#spatial-ref-5). Some cells have more than one field, particularly in larger or structured environments.
+A place field is not a permanent GPS coordinate. Rotating a salient cue can rotate firing fields, whereas changing the enclosure's shape can reorganize the spatial firing pattern [[5]](#spatial-ref-5). The latter is described as **remapping**; coherent cue-following rotation should be distinguished from this reorganization. A change in preferred location and a change in firing rate within an otherwise similar field are also different observations. Some cells have more than one field, particularly in larger or structured environments.
 
 ### 4.3.2 How to read a place-cell figure
 
@@ -541,7 +541,7 @@ See the [worked solutions at the end of the book](solutions-foundations.md#spati
 
 (spatial-ref-1)=
 
-[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013. [Online]. Available: [Publisher](https://www.mheducation.com/highered/mhp/product/principles-neural-science-fifth-edition.html).
+[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013. [Online]. Available: [Publisher](https://neurology.mhmedical.com/book.aspx?bookID=1049).
 
 (spatial-ref-2)=
 
@@ -553,7 +553,7 @@ See the [worked solutions at the end of the book](solutions-foundations.md#spati
 
 (spatial-ref-4)=
 
-[4] J. O'Keefe and J. O. Dostrovsky, “The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat,” *Brain Res.*, vol. 34, no. 1, pp. 171–175, 1971, doi: [10.1016/0006-8993(71)90358-1](https://pubmed.ncbi.nlm.nih.gov/5124915/).
+[4] J. O'Keefe and J. Dostrovsky, “The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat,” *Brain Res.*, vol. 34, no. 1, pp. 171–175, 1971, doi: [10.1016/0006-8993(71)90358-1](https://pubmed.ncbi.nlm.nih.gov/5124915/).
 
 (spatial-ref-5)=
 

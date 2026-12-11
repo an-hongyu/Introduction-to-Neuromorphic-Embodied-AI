@@ -72,7 +72,7 @@ The explanations and teaching assets in this textbook are original. References s
 ### Book references
 
 (reading-ref-1)=
-[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013. [Online]. Available: [Publisher](https://www.mheducation.com/highered/mhp/product/principles-neural-science-fifth-edition.html).
+[1] E. R. Kandel, J. H. Schwartz, T. M. Jessell, S. A. Siegelbaum, and A. J. Hudspeth, Eds., *Principles of Neural Science*, 5th ed. New York, NY, USA: McGraw-Hill, 2013. [Online]. Available: [Publisher](https://neurology.mhmedical.com/book.aspx?bookID=1049).
 
 (reading-ref-2)=
 [2] M. F. Bear, B. W. Connors, and M. A. Paradiso, *Neuroscience: Exploring the Brain*, 4th ed. Philadelphia, PA, USA: Wolters Kluwer, 2016. [Online]. Available: [National Library of Medicine catalog](https://www.ncbi.nlm.nih.gov/nlmcatalog/101647616).

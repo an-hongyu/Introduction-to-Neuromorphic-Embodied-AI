@@ -161,7 +161,7 @@ Solstad et al. found entorhinal cells that fired near geometric boundaries and c
 [7] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” *Science*, vol. 312, no. 5774, pp. 758–762, 2006, doi: [10.1126/science.1125572](https://www.science.org/doi/10.1126/science.1125572).
 
 (animal-border-cells-ref-8)=
-[8] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151. [Online]. Available: [NWB recordings](https://dandiarchive.org/dandiset/000582/0.251111.2151).
+[8] F. Sargolini et al., “Conjunctive representation of position, direction, and velocity in entorhinal cortex,” DANDI Archive, Dandiset 000582, ver. 0.251111.2151, 2025, doi: [10.48324/dandi.000582/0.251111.2151](https://dandiarchive.org/dandiset/000582/0.251111.2151).
 
 (animal-border-cells-ref-9)=
 [9] T. L. Bjerknes, E. I. Moser, and M.-B. Moser, “Representation of geometric borders in the developing rat,” *Neuron*, vol. 82, no. 1, pp. 71–78, 2014, doi: [10.1016/j.neuron.2014.02.014](https://pubmed.ncbi.nlm.nih.gov/24613417/).

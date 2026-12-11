@@ -136,10 +136,10 @@ Foster et al. modeled relocation of a hidden platform in a simulated Morris wate
 ## References
 
 (animal-barnes-maze-ref-1)=
-[1] C. A. Barnes, “Memory deficits associated with senescence: A neurophysiological and behavioral study in the rat,” *J. Comp. Physiol. Psychol.*, vol. 93, no. 1, pp. 74–104, 1979, doi: [10.1037/h0077579](https://pubmed.ncbi.nlm.nih.gov/221552/).
+[1] C. A. Barnes, “Memory deficits associated with senescence: A neurophysiological and behavioral study in the rat,” *J. Comp. Physiol. Psychol.*, vol. 93, no. 1, pp. 74–104, 1979, doi: [10.1037/h0077579](https://pubmed.ncbi.nlm.nih.gov/221551/).
 
 (animal-barnes-maze-ref-2)=
-[2] F. E. Harrison, R. S. Reiserer, A. J. Tomarken, and M. P. McDonald, “Spatial and nonspatial escape strategies in the Barnes maze,” *Learn. Mem.*, vol. 13, no. 6, pp. 809–819, 2006, doi: [10.1101/lm.334306](https://pubmed.ncbi.nlm.nih.gov/17101863/).
+[2] F. E. Harrison, R. S. Reiserer, A. J. Tomarken, and M. P. McDonald, “Spatial and nonspatial escape strategies in the Barnes maze,” *Learn. Mem.*, vol. 13, no. 6, pp. 809–819, 2006, doi: [10.1101/lm.334306](https://pubmed.ncbi.nlm.nih.gov/17101874/).
 
 (animal-barnes-maze-ref-3)=
 [3] J.-Y. Lee, D. Jung, and S. Royer, “Stochastic characterization of navigation strategies in an automated variant of the Barnes maze,” *eLife*, vol. 12, Art. no. RP88648, 2024, doi: [10.7554/eLife.88648.4](https://elifesciences.org/articles/88648).

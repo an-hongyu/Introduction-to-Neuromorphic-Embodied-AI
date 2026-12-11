@@ -60,7 +60,7 @@ counts = rng.poisson(rate_hz * dt_s, size=200)
 print("Spikes in one simulated second:", counts.sum())
 ```
 
-The expected total is 20; an individual realization need not equal 20. Independent Poisson sampling does not include an absolute refractory period, adaptation, or history-dependent firing. It is a baseline assumption to test, not a definition of biological spiking [[1]](#models-ref-1).
+The expected total is 20; an individual realization need not equal 20. Independent Poisson sampling does not include an absolute refractory period, adaptation, or history-dependent firing. It is a baseline assumption to test, not a definition of biological spiking [[1]](#models-ref-1), secs. 7.2–7.3.
 
 ## 2.4 Leaky integrate-and-fire: integrate, cross threshold, reset
 
@@ -895,7 +895,7 @@ The LIF illustrations are extracted from Hongyu An's *Neuromorphic Robotic Syste
 
 (models-ref-1)=
 
-[1] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, chs. 1–3 and 5–6. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).
+[1] W. Gerstner, W. M. Kistler, R. Naud, and L. Paninski, *Neuronal Dynamics: From Single Neurons to Networks and Models of Cognition*. Cambridge, U.K.: Cambridge University Press, 2014, chs. 1–3 and 5–7. [Online]. Available: [Online textbook](https://neuronaldynamics.epfl.ch/online/).
 
 (models-ref-2)=
 

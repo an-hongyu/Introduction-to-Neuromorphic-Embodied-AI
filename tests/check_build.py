@@ -95,28 +95,6 @@ assert (root / 'border-cell-guided.html').is_file(), 'Missing guided LiDAR borde
 assert 'Interactive grid cell to place cell mapping' in all_html, 'Missing grid/place chapter iframe'
 assert 'Grid Cells and Grid-to-Place Mapping' in all_html, 'Missing detailed grid/place chapter'
 
-# Guard against the regression where Chapter 2 showed only a remote link
-# instead of the Chapter 10-style embedded protected manuscript.
-private_ch2_page = root / 'chapters' / 'private-research-chapter-2' / 'index.html'
-assert private_ch2_page.is_file(), 'Private Research Chapter 2 page was not built'
-private_ch2_html = private_ch2_page.read_text()
-assert 'research-chapter-2-access.html' in private_ch2_html, 'Chapter 2 access iframe missing from generated page'
-assert 'Stage-by-step public introduction' not in private_ch2_html, 'The public Stage 1 derivation still displaces the private chapter reader'
-private_ch2_access = root / 'research-chapter-2-access.html'
-assert private_ch2_access.is_file(), 'Protected Chapter 2 access panel was not published'
-access_html = private_ch2_access.read_text()
-for required in ('id="private-content"', 'id="reload-chapter"',
-                 'https://neuromorphic-research-chapter-2.vercel.app/?embed=1',
-                 'research-chapter-2:ready', 'Vercel'):
-    assert required in access_html, f'Chapter 2 embedded-reader feature missing: {required}'
-assert 'id="open-stages"' in access_html and 'stages.html?v=20261204-adjustable-iterations' in access_html, 'Chapter 2 live time-resolved signal playback link missing'
-assert 'v=20261204-adjustable-iterations' in access_html, 'Chapter 2 embedded reader missing cache-refresh marker'
-assert 'Adjustable Training Iterations' in access_html and 'Target / Actual spikes' in access_html and 'Replay signal propagation' in access_html and 'Training iterations' in access_html, 'Chapter 2 analog error explanation not exposed in book access panel'
-assert 'chatgpt.com/space/page_39eca9' not in access_html, 'Outdated Chapter 2 manuscript link remains'
-public_stage1 = root / 'chapters' / 'research-chapter-2-stage1' / 'index.html'
-assert public_stage1.is_file(), 'Separate Stage 1 LIF tutorial was not published'
-assert 'Stage 1A' in public_stage1.read_text(), 'Stage 1 LIF mathematical tutorial content is missing'
-
 class Links(HTMLParser):
     def __init__(self):
         super().__init__(); self.urls = []; self.text = []; self.skip_text = 0

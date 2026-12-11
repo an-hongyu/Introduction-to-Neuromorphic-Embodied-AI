@@ -11,6 +11,9 @@
   <script defer src="calibration-track.js"></script>
   <script defer src="calibration-markers.js"></script>
   <script defer src="border-bjerknes-model.js"></script>
+  <script defer src="experiment-build.js"></script>
+  <script defer src="experiment-export.js"></script>
+  <script defer src="calibration-experiment-export.js"></script>
   <script defer src="border-bjerknes-interactive.js"></script>
 </head>
 <body>
@@ -114,8 +117,10 @@
     <div class="actions">
       <button id="fit" type="button">Fit width and gain on trial 1</button>
       <label class="inline"><input id="lock" type="checkbox"> Lock LIF parameters</label>
+      <button id="save-experiment" type="button">Save experiment</button>
     </div>
     <p id="fit-status" aria-live="polite">Initial values are fitted to trial 1. Switch trials with the same values to test transfer and repeatability.</p>
+    <p id="export-status" class="note" role="status">Save the current parameters, analysis and results as JSON.</p>
     <div id="error-panel">
       <p class="metric">Occupancy-weighted map RMSE <strong id="error"></strong></p>
       <table>

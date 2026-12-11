@@ -223,6 +223,9 @@
     <p class="note">One LIF cell per heading is plotted. Within a group, rows run from 0° at the top to 350° at the bottom.</p>
   </section>
 </main>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="lab-experiment-export.js"></script>
 <script src="border-cell-model.js"></script>
 <script src="head-direction-model.js"></script>
 <script>
@@ -540,6 +543,14 @@
       iframe.parentElement.style.height = Math.ceil(main.getBoundingClientRect().height + 2) + "px";
     }
   }).observe(main);
+
+  NEAILabExport.attach({id:'lab-8-head-direction',title:'Lab 8 — Head-direction rings',capture(){
+    const active=network[mode];
+    return {configuration:{seed:null,mode,dt_s:dt,preferred_headings_rad:headings,cue_enabled:cueSwitch.checked,gyro_bias_deg_s:bias.valueAsNumber},protocol:{scope:'Current ring states, rolling raster, and retained visual trail',raster_window_s:1.5,raster_population:'First of four LIF copies per preferred heading; three groups HD/CCW/CW',trail_limit_points:250},
+      state:{time_s:active.time,pose,gyro_rad_s:lastGyro,motion:motion?{type:motion.type,remaining:motion.remaining,speed:motion.speed}:null},
+      results:{decoded_heading_rad:active.decode(),heading_error_rad:wrap(active.decode()-pose.yaw),active_rates_Hz:active.rates,rate_model_rates_Hz:network.rate.rates,lif_model_rates_Hz:network.lif.rates,raster_events:spikes.map(s=>({time_s:s.time,group:s.group,heading_index:s.heading})),trail_xy_m:trail.map(([x,y])=>[(x-150)/pixelsPerMeter,(150-y)/pixelsPerMeter])},
+      limitations:['Exploration uses unseeded Math.random; this snapshot does not promise exact future trajectory replay.','The raster and visual trail are bounded histories, not a complete session recording.','The landmark cue uses mapped geometry and known position.']};
+  }});
 </script>
 </body>
 </html>

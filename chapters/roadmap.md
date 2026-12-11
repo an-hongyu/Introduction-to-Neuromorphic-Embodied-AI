@@ -4,7 +4,7 @@ title: Curriculum and Development Roadmap
 
 # Curriculum and Development Roadmap
 
-The book has nine numbered chapters and ten numbered labs. Chapter 4 covers spatial-cell models. The [course-to-book map](course-reading-map.md) identifies the corresponding lecture topics. Available text and executed synthetic models are distinguished from simulator and hardware validation.
+The book has ten numbered chapters and ten numbered labs. Chapter 4 covers spatial-cell models, and Chapter 10 connects animal-navigation recordings with model calibration. The [course-to-book map](course-reading-map.md) identifies the lecture topics, lab preparation, and expected submissions. Available text, browser experiments, executable notebooks, and recorded-data examples are distinguished from validation of a complete robot or hardware deployment.
 
 ## Part I — Foundations: available
 
@@ -21,11 +21,17 @@ The book has nine numbered chapters and ten numbered labs. Chapter 4 covers spat
 8. [Nengo, ROS 2, and Gazebo Integration](09-nengo-ros-gazebo.md)
 9. [Capstone: An Associative Learning Robot](10-associative-learning-robot.md)
 
-The HH, conditioning, sensory, and single-neuron Nengo examples execute in Python. The ROS 2/Gazebo material is a staged integration guide, not a supplied and validated robot deployment. No neuromorphic hardware result is claimed by these teaching examples.
+The HH, conditioning, sensory, and single-neuron Nengo examples execute in Python. Chapter 8 also supplies a [ROS 2/Gazebo LiDAR-to-LIF closed-loop implementation](ros2-lidar-closed-loop.md), including a world, controller, and automated headless acceptance procedure with measured-response logs. The wider multisensor and associative robot remains staged work, and no neuromorphic hardware result is claimed by these teaching examples.
+
+## Part III — Animal evidence and calibration: available
+
+10. [Calibrating Embodied AI with Animal Navigation Data](14-animal-navigation-calibration.md): Barnes-maze and T-maze behavior; place, grid, head-direction, border, speed, and time-cell evidence; selected recording replays and model-comparison activities.
+
+These activities make animal evidence available for analysis and comparison. A replay or fitted tuning curve does not, by itself, validate an integrated robot, establish biological cell identity, or demonstrate that the robot uses the animal's neural mechanism.
 
 ## Computational laboratories: available
 
-See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence. The publishing workflow runs each published notebook.
+See the [laboratory table](course-reading-map.md#eight-executable-laboratories) for the complete sequence and the [run guide](course-reading-map.md#laboratory-run-modes) for the distinction between browser and Python work. Lab 3 is browser-only. The other nine numbered labs contain executable Python; the publishing workflow runs their code cells. Each lab includes a submission checklist, expected trends, and interpretation limits.
 
 ## Advanced spatial representations and networks: planned
 
@@ -34,20 +40,21 @@ See the [laboratory table](course-reading-map.md#eight-executable-laboratories) 
 - Path integration and multimodal spatial representations
 - Learning spatial representations and population decoding
 - Associative memory capacity, interference, and consolidation
-- Spike Flow Networks: explicit models and testable hypotheses
 - Reward-guided navigation, goal relocation, and planning
 
 ## Embodied validation and hardware: planned
 
-- A complete reproducible ROS 2/Gazebo robot package and recorded controlled trials
+- Recorded camera/IMU association trials and physical-robot transfer beyond the supplied LiDAR closed-loop project
 - Spatial-cell networks driven by robot measurements
 - Neuromorphic hardware implementation and measured energy
-- Calibration with rodent electrophysiology
+- End-to-end comparison of a complete robot against held-out rodent behavior and electrophysiology, extending the recording-level activities already available in Chapter 10
 - Benchmarks, ablations, failure cases, and open problems
 
 ## Writing and evidence conventions
 
 Define variables and units at their first use and distinguish biological observations from chosen model assumptions.
+
+This roadmap describes the public textbook's teaching and validation scope. Further research methods require a separate, explicit decision about what is ready for public teaching; they are not promised as forthcoming chapters here.
 
 The neuroscience foundation uses *Principles of Neural Science*, fifth edition, as a reference. Original teaching figures and examples are created for this book. A chapter should distinguish prior experimental evidence, established modeling precedents, pedagogical assumptions, and proposed research. Planned material is not evidence of a completed model or validated robot.
 

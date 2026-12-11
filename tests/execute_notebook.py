@@ -11,6 +11,10 @@ expected_figures = {
     'border_cells.ipynb': 1, 'speed_cells.ipynb': 1,
     'hodgkin_huxley.ipynb': 2, 'nengo_single_neuron.ipynb': 1,
 }
+# Remove stale saved results so a missing export cell cannot pass validation.
+for saved in (root / 'notebooks' / 'experiment-results').glob('lab-*.json'):
+    saved.unlink()
+
 for name, minimum in expected_figures.items():
     path = root / 'notebooks' / name
     notebook = nbformat.read(path, as_version=4)

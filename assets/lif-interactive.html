@@ -58,6 +58,9 @@ main{max-width:1040px;margin:auto;padding:20px}h1{font-size:25px;line-height:1.2
   </div>
   <noscript>This example needs JavaScript. The chapter and downloadable Python notebook contain the equations, code, and reference results.</noscript>
 </main>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="lab-experiment-export.js"></script>
 <script id="lif-model">
 "use strict";
 (function () {
@@ -168,6 +171,15 @@ main{max-width:1040px;margin:auto;padding:20px}h1{font-size:25px;line-height:1.2
  byId('large-capacitance').addEventListener('click',()=>preset({capacitance:400}));
  byId('fast').addEventListener('click',()=>preset({current:350}));
  render();
+
+ NEAILabExport.attach({id:'lab-1-lif',title:'Lab 1 — LIF neuron',capture(){
+   const parameters=Object.fromEntries(ids.map(id=>[id,Number(byId(id).value)]));
+   const result=simulate(parameters);
+   return {configuration:{seed:null,parameters,units:{current:'pA',capacitance:'pF',leak:'nS',threshold:'mV',reset:'mV',refractory:'ms'},rest_mV:-65,dt_ms:result.dt,duration_ms:result.duration},
+     protocol:{scope:'Complete deterministic simulation for the current controls',integration:'Exact passive update; threshold and reset at step endpoints'},
+     state:{complete:true},results:{time_ms:Array.from(result.voltages,(_,i)=>i*result.dt),voltage_mV:result.voltages,spike_times_ms:result.spikes,interval_rate_Hz:result.intervalRate,analytical_rate_Hz:analyticalRate(parameters)},
+     limitations:['Synthetic single-neuron teaching model. The interval rate is null with fewer than two events.']};
+ }});
 })();
 </script>
 </body>

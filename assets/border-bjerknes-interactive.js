@@ -328,7 +328,9 @@
     }
     driver.path.x.push(driver.x);
     driver.path.y.push(driver.y);
+    driver.path.heading.push(driver.heading);
     const measured = model.scan(driver.x, driver.y, driver.heading, data().barrier, surfaces.value);
+    driver.measuredDistances.push(measured);
     const start = driver.robotTime;
     const end = start + model.DT;
     BorderNavigation.advanceLif(driver.neuron, model.currentFor(measured, settings()), p, start, end,
@@ -347,7 +349,7 @@
   function resetDriver() {
     stop();
     driver = {
-      x: 12, y: 12, heading: 0, robotTime: 0, pending: 0, path: { x: [], y: [] },
+      x: 12, y: 12, heading: 0, robotTime: 0, pending: 0, path: { x: [], y: [], heading: [] }, measuredDistances: [],
       route: [], goal: null, spikes: [], neuron: BorderNavigation.newNeuron(model.lif.rest, 0), status: "Select a target",
     };
   }
@@ -421,7 +423,7 @@
     knob.addEventListener("input", () => {
       byId("fit-status").textContent = "Manual values. Use trial 1 to calibrate before switching to trials 2 and 3.";
       cancelAnimationFrame(pending);
-      pending = requestAnimationFrame(editModel);
+      pending = requestAnimationFrame(() => { pending = 0; editModel(); });
     });
   }
   lock.addEventListener("change", () => {
@@ -468,4 +470,73 @@
       frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;
     }).observe(main);
   }
+
+  const exporter = NEAICalibrationExport;
+  exporter.mount({
+    experiment: { id: "animal-border-bjerknes-calibration", title: "Recorded border cell and LiDAR–LIF robot", kind: "animal-calibration" },
+    filename: "border-cell-experiment.json",
+    readState: () => ({ parameters: settings(), model_options: { accepted_surfaces: surfaces.value },
+      selected_recording_index: Number(trial.value), mode: motion.value, parameters_locked: lock.checked,
+      replay_cursor_ms: clock, replay_playing: playing, robot_target_cm: driving() ? driver.goal : null }),
+    exposure: () => ({ exposed: Number(trial.value) > 0, reason: "The barrier-transfer or final-baseline trial was displayed." }),
+    actions: [
+      [trial, "change", "select_recording"], [motion, "change", "select_motion_mode"],
+      [surfaces, "change", "change_lidar_surfaces"], [lock, "change", "change_parameter_lock"],
+      [byId("fit"), "click", "restore_trial_1_fit"], ...knobs.map(input => [input, "input", `change_parameter:${input.id}`]),
+      [time, "input", "scrub_replay"], [play, "click", "play_or_pause"],
+      [byId("restart"), "click", "reset_replay"], [byId("clear"), "click", "reset_navigation"],
+      [byId("drive-controls"), "submit", "navigate_to_target"], [plots[2], "click", "select_arena_target"],
+    ],
+    capture: () => {
+      if (pending) { cancelAnimationFrame(pending); pending = 0; editModel(); }
+      const selected = data(), index = Number(trial.value), matched = !driving() && wholeReplay();
+      const length = driving() ? driver.path.x.length : matched ? selected.track.x.length : Math.floor(clock / model.DT);
+      const activeTrack = driving() ? driver.path : {
+        x: selected.track.x.subarray(0, length), y: selected.track.y.subarray(0, length), heading: selected.track.heading.subarray(0, length),
+      };
+      const spikes = (driving() ? driver.spikes : result.prediction.spikes).filter(t => t < length * model.DT);
+      const occupancy = matched ? selected.occupancy : model.tally(activeTrack, selected.barrier);
+      const response = matched ? result.bot : model.accumulate(spikes, occupancy);
+      const measures = (rates, exposure) => ({ rates_hz: exporter.series(rates.rates), dwell_s: exporter.series(exposure.dwell),
+        strip_rates_hz: rates.regionalRates, strip_dwell_s: exposure.regionDwell });
+      return {
+        provenance: exporter.sources.border,
+        configuration: { parameters: settings(), parameter_units: { width: "cm", gain: "nA", tau: "ms" },
+          seed: null, randomness: "Deterministic LiDAR replay and waypoint navigation",
+          lif: { rest_mV: -65, reset_mV: -65, threshold_mV: -50, resistance_Mohm: 100, refractory_ms: 2, bias_pA: 145 },
+          lidar: { rays: 36, east_aperture_half_angle_deg: 45, accepted_surfaces: surfaces.value,
+            arena_cm: model.SIZE, barrier_present: selected.barrier, approximate_barrier_cm: model.WALL },
+          heading_source: "Direction of motion; not the archived measured head angle" },
+        protocol: {
+          selected_recording: { index, trial: index + 1, role: index === 0 ? "calibration" : index === 1 ? "barrier transfer" : "baseline repeatability",
+            samples: selected.track.x.length, source_clock: "Nominal 50 Hz trial-relative clock starting at 0 s" },
+          fit: "Width and gain search uses timed model spikes on trial 1 only, with tau fixed at 240 ms.",
+          analysis: { map_side_bins: model.SIDE, bin_cm: model.BIN, minimum_dwell_s: 1, smoothing: "none",
+            rate: "Spike count divided by valid tracked time in each spatial bin.",
+            spike_alignment: "floor(spike_time_ms/20), with invalid tracking excluded.",
+            rmse: "Shared finite map bins, weighted by rat dwell time, in Hz.",
+            strip_names: ["right outer wall", "left of inserted barrier", "right of inserted barrier"], strip_width_cm: model.CLOSE_BAND,
+            strip_rate: "Total spikes divided by total strip dwell; barrier strips exist only in trial 2." },
+        },
+        state: { model_sample_count: length, whole_recording_comparison: matched,
+          navigation: driving() ? { time_ms: driver.robotTime, x_cm: driver.x, y_cm: driver.y, heading_rad: driver.heading,
+            remaining_route_cm: driver.route, neuron: driver.neuron, status: driver.status } : null },
+        results: {
+          recorded_track: { ...exporter.xyTrack(selected.track, model.DT), movement_heading_rad: exporter.series(selected.track.heading) },
+          animal: { scope: "whole selected trial", spike_times_ms: selected.track.spikes, map: measures(selected.rat, selected.occupancy) },
+          model: { scope: driving() ? "own navigation since last reset" : matched ? "whole selected replay" : "replay prefix since reset",
+            sample_count: length, track: driving() ? { ...exporter.xyTrack(activeTrack, model.DT), movement_heading_rad: exporter.series(activeTrack.heading) } :
+              { shared_recorded_track: true, sample_count: length },
+            wall_normal_distance_cm: exporter.series(driving() ? driver.measuredDistances : distances(selected), length),
+            spike_times_ms: spikes, map: measures(response, occupancy) },
+          comparison: { available: matched, metrics: matched ? { rmse_hz: model.rmse(selected.rat.rates, response.rates, occupancy.dwell) } : null,
+            reason: matched ? "Matched whole-trial spatial exposure" : "The whole-trial comparison is hidden during partial replay or independent navigation." },
+        },
+        limitations: ["Barrier location is estimated from a tracking gap, not a measured apparatus reconstruction.",
+          "Only the selected teaching trial and current model run are exported, not the original multi-animal archive.",
+          "Null distance means invalid tracking or no accepted LiDAR return; use track validity to distinguish them.",
+          "Locking LIF parameters does not lock the surface ablation selector; all changes and validation exposure are logged."],
+      };
+    },
+  });
 })();

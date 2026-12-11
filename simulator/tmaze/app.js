@@ -69,17 +69,34 @@ function paint(){
  $('runLabel').textContent=complete?'Run complete':(running?'Pause exploration':(state.time>0?'Resume exploration':'Start exploration'));$('runIcon').textContent=running?'Ⅱ':'▶';$('runButton').disabled=complete||connectionFailed||state.status==='starting';
  $('statusPill').innerHTML=`<i></i> ${connectionFailed?'DISCONNECTED':(error?'ERROR':(complete?'COMPLETE':(running?'EXPLORING':(state.time?'PAUSED':'READY'))))}`;
  $('timeValue').textContent=fmt(state.time);$('timeCaption').textContent=`of ${fmt(state.duration).replace('.0','')}`;$('distanceValue').innerHTML=`${state.path.toFixed(2)} <em>m</em>`;$('coverageValue').innerHTML=`${(state.coverage*100).toFixed(1)} <em>%</em>`;$('coverageCaption').textContent=`${(state.cells||[]).filter(c=>c.visits>0).length} / ${(state.cells||[]).length} grid locations`;$('rewardValue').textContent=state.rewards;
- $('mazeHint').textContent=error?state.error:(complete?'Exploration finished · export or reset to begin again':(running?`Target ${state.targetsVisited+1} · coverage-biased random exploration`:(state.time?'Paused · robot and neural clock are held':'Press start to begin a new exploration')));
+ $('mazeHint').textContent=error?state.error:(complete?'Exploration finished · save or reset to begin again':(running?`Target ${state.targetsVisited+1} · coverage-biased random exploration`:(state.time?'Paused · robot and neural clock are held':'Press start to begin a new exploration')));
+ const ng=state.spatial?.config?.n_grid||12,np=state.spatial?.config?.n_place||18;
+ $('populationSummary').textContent=`${state.nNeurons||36} LIDAR · ${ng+np} SPATIAL`;
+ $('spatialRatesCanvas').setAttribute('aria-label',`Measured firing rates for ${ng} grid and ${np} place neurons`);
  $('neuronName').textContent=`N${String(selected).padStart(2,'0')}`;const names={0:'FRONT',9:'LEFT',18:'REAR',27:'RIGHT'};$('neuronAngle').textContent=`${selected*10}°${names[selected]?' · '+names[selected]:''}`;$('sectorBounds').textContent=`Sector ${selected*10-5}° to ${selected*10+5}°`;
  const d=state.ranges[selected];$('selectedRange').textContent=d===null?'No valid return':`${d.toFixed(2)} m`;$('selectedTarget').textContent=`${state.targets[selected].toFixed(1)} Hz`;$('selectedRate').textContent=`${state.rates[selected].toFixed(0)} Hz`;$('selectedStatus').textContent=state.time<.5?'WARMUP':(state.sectorStatus?.[selected]||state.scanStatus);$('spikeTotal').textContent=`${state.totalSpikes.toLocaleString()} total spikes`;
  $('frameRate').textContent=running?`${fps} display fps${live?' · 5 Hz telemetry':''}`:(complete?'Session complete':'Paused');
 }
 async function api(command,data={}){if(busy)return;busy=true;try{const r=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command,...data})});if(!r.ok)throw Error((await r.json()).error||`HTTP ${r.status}`);const d=await r.json();state=d;connectionFailed=false;}catch(e){toast(e.message);}finally{busy=false;paint();}}
 $('runButton').onclick=()=>{if(live)api(state.status==='running'?'pause':'start');else{engine.running=!engine.running;state=engine.snapshot();paint();}};
-function reset(){const seed=Number($('seedInput').value),duration=Number($('durationInput').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){toast('Seed must be an integer from 0 to 4294967295');return;}
- if(live)api('reset',{seed,duration});else{engine.reset(seed,duration);state=engine.snapshot();fieldCache.clear();paint();}}
-$('resetButton').onclick=reset;$('seedInput').onchange=reset;$('durationInput').onchange=reset;$('speedInput').onchange=()=>{speed=Number($('speedInput').value);};$('showRays').onchange=paint;
-$('exportButton').onclick=async()=>{let exportState=state;if(live){try{const r=await fetch('/api/export',{cache:'no-store'});if(!r.ok)throw Error('Export unavailable');exportState=await r.json();}catch(e){toast(e.message);return;}}const record={schema:'brainx-interactive-36-v1',source:state.source,exportedAt:new Date().toISOString(),model:{neurons:36,lidar_neurons:36,grid_neurons:12,place_neurons:18,sectorDegrees:10,tauM:.020,tauRef:.002,dt:.001,rateWindow:.5,rangeRateGain:20,distanceOffset:.05,rateCap:100},...exportState,rasterScope:'Most recent 4 simulated seconds only; full trajectory, aggregate totals and final rates included.'};const blob=new Blob([JSON.stringify(record)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`brainx-${state.source}-seed-${state.seed}-${Math.floor(state.time)}s.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Session exported · current 4 s raster included');};
+function refreshExperiment(){
+ state=engine.snapshot();$('gridCount').value=String(engine.gridCount);$('placeSource').value=engine.placeMode;
+ for(const option of $('placeSource').options)option.disabled=engine.gridCount!==12&&option.value!=='pattern';
+ gridIndex=Math.min(gridIndex,engine.gridCount-1);fieldCache.clear();refreshGridOptions();lastFrame=performance.now();paint();
+}
+function reset(reason='manual_reset'){const seed=Number($('seedInput').value),duration=Number($('durationInput').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){toast('Seed must be an integer from 0 to 4294967295');return;}
+ if(live)api('reset',{seed,duration});else{engine.reset(seed,duration,{reason});refreshExperiment();}}
+$('resetButton').onclick=()=>reset();$('seedInput').onchange=()=>reset('seed_changed');$('durationInput').onchange=()=>reset('duration_changed');$('speedInput').onchange=()=>{speed=Number($('speedInput').value);};$('showRays').onchange=paint;
+function experimentView(){return {map_view:$('spatialMapMode').value,grid_cell:gridIndex,place_cell:placeIndex,lidar_sector:selected,playback_speed:speed};}
+$('exportButton').onclick=async()=>{
+ try{
+  let exportState=live?state:engine.snapshot();
+  if(live){const response=await fetch('/api/export',{cache:'no-store'});if(!response.ok)throw Error('Experiment data are unavailable.');exportState=await response.json();}
+  const record=BrainXExperiment.makeRecord(exportState,experimentView());
+  NEAIExperimentExport.download(record,`brainx-${exportState.source}-seed-${exportState.seed}-${Math.floor(exportState.time)}s.json`);
+  toast('Experiment saved · latest 4 s of spikes included');
+ }catch(error){toast(error.message);}
+};
 $('lidarCanvas').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2-2;selected=((Math.round((-Math.atan2(dy,dx)-Math.PI/2)/(Math.PI/18))%36)+36)%36;paint();};
 $('ratesCanvas').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();selected=Math.max(0,Math.min(35,Math.floor((e.clientX-r.left-26)/(r.width-33)*36)));paint();};
 for(const id of ['lidarCanvas','ratesCanvas'])$(id).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();selected=(selected+(e.key==='ArrowRight'?1:35))%36;paint();}};
@@ -89,20 +106,21 @@ async function poll(){if(!live||busy)return;try{const r=await fetch('/api/state'
 function frame(now){const delta=Math.min(.1,Math.max(0,(now-lastFrame)/1000));lastFrame=now;frameCount++;if(now-lastFps>1000){fps=Math.round(frameCount*1000/(now-lastFps));frameCount=0;lastFps=now;}
  if(!live){engine.advance(delta*speed);state=engine.snapshot();}if(now-lastPaint>65){paint();lastPaint=now;}if(live&&now-lastPoll>200){lastPoll=now;poll();}requestAnimationFrame(frame);}
 const spatialConfig=BrainXSpatial.configuration();
-$('gridCount').onchange=()=>{if(live){toast('Population switching is available in browser mode only');$('gridCount').value='12';return;}const n=Number($('gridCount').value);engine.setGridCount(n);if(n!==12)$('placeSource').value='pattern';state=engine.snapshot();gridIndex=Math.min(gridIndex,n-1);fieldCache.clear();refreshGridOptions();paint();};
+$('gridCount').onchange=()=>{if(live){toast('Population switching is available in browser mode only');$('gridCount').value=String(state.spatial?.config?.n_grid||12);return;}engine.setGridCount(Number($('gridCount').value));refreshExperiment();toast('New experiment ready · press Start exploration');};
 function refreshGridOptions(){const n=state.spatial?.config?.n_grid||12;const el=$('gridCellSelect');el.textContent='';for(let i=0;i<n;i++){const o=document.createElement('option');o.value=i;o.textContent=`G${String(i).padStart(2,'0')}`;el.append(o);}el.value=String(Math.min(gridIndex,n-1));}
 
-$('placeSource').onchange=()=>{if(live){toast('Mapped mode is currently available in the browser model only');$('placeSource').value='reference';return;}if(engine.gridCount!==12&&$('placeSource').value!=='pattern'){toast('24/36 Grid inputs currently use pattern mode');$('placeSource').value='pattern';}engine.setPlaceMode($('placeSource').value);state=engine.snapshot();fieldCache.clear();paint();};let gridIndex=4,placeIndex=5;const fieldCache=new Map();
+$('placeSource').onchange=()=>{if(live){toast('Mapped mode is currently available in the browser model only');$('placeSource').value=state.spatial?.place_mode||'reference';return;}engine.setPlaceMode($('placeSource').value);refreshExperiment();toast('New experiment ready · press Start exploration');};let gridIndex=4,placeIndex=5;const fieldCache=new Map();
 refreshGridOptions();
 for(let i=0;i<18;i++){const o=document.createElement('option');o.value=i;o.textContent=`P${String(i).padStart(2,'0')}`;$('placeCellSelect').append(o);}
 $('gridCellSelect').value='4';$('placeCellSelect').value='5';
 function fieldColor(value,dim=1){const t=Math.max(0,Math.min(1,value/40)),stops=[[231,242,238],[128,199,163],[23,136,121],[200,164,70]],j=Math.min(2,Math.floor(t*3)),a=t*3-j;return `rgb(${stops[j].map((c,i)=>Math.round(247*(1-dim)+(c+(stops[j+1][i]-c)*a)*dim)).join(',')})`;}
 function drawField(id,index){
  const {ctx,w,h}=canvas(id),scale=Math.min((w-45)/8,(h-30)/5.6),ox=(w-8*scale)/2,oy=(h-5.6*scale)/2,X=x=>ox+(x+4)*scale,Y=y=>oy+(4.6-y)*scale,observed=$('spatialMapMode').value==='observed',sp=state.spatial;
+ const fieldMapping=sp?.grid_to_place_mapping||(sp?.place_mode==='pattern'?BrainXSpatial.patternMapping(.4,sp.config.n_grid):sp?.place_mode==='coincidence'?BrainXSpatial.COINCIDENCE:BrainXSpatial.MAPPING);
  const key=`${id}:${index}:${w}:${h}:${sp?.config?.n_grid||12}:${sp?.place_mode||'reference'}:${observed?Math.floor(state.time*2):'reference'}`;let field=fieldCache.get(key);
  if(!field){field=document.createElement('canvas');field.width=Math.max(1,Math.round(w));field.height=Math.max(1,Math.round(h));const c=field.getContext('2d');c.fillStyle='#f7fafa';c.fillRect(0,0,w,h);
   if(observed){for(const row of sp?.maps||[]){if(row[1]<.05)continue;const ix=row[0]%80,iy=Math.floor(row[0]/80),x=-4+ix*.1,y=-1+iy*.1;c.fillStyle=fieldColor(row[index+2]/row[1]);c.fillRect(X(x),Y(y+.1),.1*scale+.4,.1*scale+.4);}}
-  else{for(let iy=0;iy<56;iy++)for(let ix=0;ix<80;ix++){const x=-4+(ix+.5)*.1,y=-1+(iy+.5)*.1,inside=(Math.abs(x)<=.7&&y>=-.7&&y<=4.2)||(Math.abs(x)<=3.7&&y>=2.8&&y<=4.2),ref=BrainXSpatial.rates([x,y]),ng=sp?.config?.n_grid||12,gr=BrainXSpatial.gridPopulationRates([x,y],ng),rate=index<ng?gr[index]:sp?.place_mode==='reference'?ref[index-ng+12]:(sp?.place_mode==='pattern'?BrainXSpatial.patternRates(gr,BrainXSpatial.patternMapping(.4,ng)):sp?.place_mode==='coincidence'?BrainXSpatial.coincidenceRates(gr.slice(0,12)):BrainXSpatial.mappedRates(gr.slice(0,12)))[index-ng];c.fillStyle=fieldColor(rate,inside?1:.24);c.fillRect(X(x-.05),Y(y+.05),.1*scale+.4,.1*scale+.4);}}
+  else{for(let iy=0;iy<56;iy++)for(let ix=0;ix<80;ix++){const x=-4+(ix+.5)*.1,y=-1+(iy+.5)*.1,inside=(Math.abs(x)<=.7&&y>=-.7&&y<=4.2)||(Math.abs(x)<=3.7&&y>=2.8&&y<=4.2),ref=BrainXSpatial.rates([x,y]),ng=sp?.config?.n_grid||12,gr=BrainXSpatial.gridPopulationRates([x,y],ng),rate=index<ng?gr[index]:sp?.place_mode==='reference'?ref[index-ng+12]:(sp?.place_mode==='pattern'?BrainXSpatial.patternRates(gr,fieldMapping):sp?.place_mode==='coincidence'?BrainXSpatial.coincidenceRates(gr.slice(0,12),fieldMapping):BrainXSpatial.mappedRates(gr.slice(0,12),fieldMapping))[index-ng];c.fillStyle=fieldColor(rate,inside?1:.24);c.fillRect(X(x-.05),Y(y+.05),.1*scale+.4,.1*scale+.4);}}
   for(const [x,y,sx,sy] of WALLS){c.fillStyle='#819799';c.fillRect(X(x-sx/2),Y(y+sy/2),sx*scale,sy*scale);}
   text(c,'x (m)',w-8,h-5,7,colors.muted,'right');for(const x of [-3,0,3])text(c,x,X(x),h-5,7,colors.muted,'center');
   if(index>=(sp?.config?.n_grid||12)){const p=spatialConfig.place[index-(sp?.config?.n_grid||12)].center_m;c.strokeStyle='#a87826';c.lineWidth=1;const x=X(p[0]),y=Y(p[1]);c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.stroke();line(c,x-8,y,x+8,y,'#a87826');line(c,x,y-8,x,y+8,'#a87826');}
@@ -112,17 +130,20 @@ function drawField(id,index){
 }
 function drawMapping(){
  const box=$('mappingPanel');box.style.display=state.spatial?.place_mode!=='reference'?'block':'none';if(box.style.display==='none')return;
- const map=state.spatial?.place_mode==='pattern'?BrainXSpatial.patternMapping(.4,state.spatial.config.n_grid):state.spatial?.place_mode==='coincidence'?BrainXSpatial.COINCIDENCE:BrainXSpatial.MAPPING,{ctx,w,h}=canvas('mappingCanvas'),left=37,top=13,cw=(w-left-8)/(map.weights[0].length),ch=(h-top-25)/18;
+ const map=state.spatial.grid_to_place_mapping||(state.spatial?.place_mode==='pattern'?BrainXSpatial.patternMapping(.4,state.spatial.config.n_grid):state.spatial?.place_mode==='coincidence'?BrainXSpatial.COINCIDENCE:BrainXSpatial.MAPPING),{ctx,w,h}=canvas('mappingCanvas'),left=37,top=13,cw=(w-left-8)/(map.weights[0].length),ch=(h-top-25)/18;
+ const ng=map.weights[0].length;
+ $('mappingTitle').textContent=`Grid → Place synaptic weights (18 × ${ng})`;
+ $('mappingDescription').textContent=`Rows are place cells; columns are grid cells. Ridge weights can be positive or negative. Coincidence uses the top six connections. Pattern uses all ${ng} grid inputs with inhibitory mismatch. Weights stay fixed during exploration.`;
  let mx=0;for(const row of map.weights)for(const value of row)mx=Math.max(mx,Math.abs(value));
  for(let p=0;p<18;p++){text(ctx,'P'+String(p).padStart(2,'0'),5,top+(p+.7)*ch,9);for(let g=0;g<map.weights[p].length;g++){const v=map.weights[p][g]/mx,a=Math.abs(v);ctx.fillStyle=v>=0?`rgba(16,130,105,${.12+.88*a})`:`rgba(65,100,210,${.12+.88*a})`;ctx.fillRect(left+g*cw+.5,top+p*ch+.5,cw-1,ch-1);}}
  for(let g=0;g<map.weights[0].length;g++)text(ctx,'G'+String(g).padStart(2,'0'),left+(g+.5)*cw,h-5,8,colors.muted,'center');
- $('mappingInfo').textContent=state.spatial.place_mode==='pattern'?`Full 12-grid template · σ=${map.width} normalized feature units · P${String(placeIndex).padStart(2,'0')} template: ${map.weights[placeIndex].map(v=>v.toFixed(2)).join(', ')} · Offline fixed anchors, no plasticity`:state.spatial.place_mode==='coincidence'?`Thresholded grid coincidence · top ${map.k} afferents per Place cell · selected P${String(placeIndex).padStart(2,'0')} inputs: ${map.weights[placeIndex].map((v,i)=>v?`G${i}`:null).filter(Boolean).join(', ')} · drive threshold ${map.thresholds[placeIndex].toFixed(1)} Hz`:`${map.training_samples} synthetic training points · ridge ${map.ridge} · selected P${String(placeIndex).padStart(2,'0')} weights: ${map.weights[placeIndex].map(v=>v.toFixed(2)).join(', ')} · bias ${map.bias[placeIndex].toFixed(2)}`;
+ $('mappingInfo').textContent=state.spatial.place_mode==='pattern'?`Full ${ng}-grid template · σ=${map.width} normalized feature units · P${String(placeIndex).padStart(2,'0')} template: ${map.weights[placeIndex].map(v=>v.toFixed(2)).join(', ')} · Offline fixed anchors, no plasticity`:state.spatial.place_mode==='coincidence'?`Thresholded grid coincidence · top ${map.k} afferents per Place cell · selected P${String(placeIndex).padStart(2,'0')} inputs: ${map.weights[placeIndex].map((v,i)=>v?`G${i}`:null).filter(Boolean).join(', ')} · drive threshold ${map.thresholds[placeIndex].toFixed(1)} Hz`:`${map.training_samples} synthetic training points · ridge ${map.ridge} · selected P${String(placeIndex).padStart(2,'0')} weights: ${map.weights[placeIndex].map(v=>v.toFixed(2)).join(', ')} · bias ${map.bias[placeIndex].toFixed(2)}`;
 }
 function drawSpatial(){
  drawMapping();
  const sp=state.spatial,ng=sp?.config?.n_grid||12,observed=$('spatialMapMode').value==='observed';drawField('gridFieldCanvas',gridIndex);drawField('placeFieldCanvas',ng+placeIndex);
  const g=(sp?.config?.grid||spatialConfig.grid)[gridIndex],p=spatialConfig.place[placeIndex],fmtRate=(a,i)=>`${(a?.[i]||0).toFixed(1)} Hz`;
- $('gridParams').textContent=`Spacing ${g.spacing_m.toFixed(2)} m · axes ${(g.orientation_rad*180/Math.PI).toFixed(0)}° + 0/60/120°`;$('placeParams').textContent=`Center (${p.center_m.map(v=>v.toFixed(2)).join(', ')}) m · σ ${p.sigma_m.toFixed(2)} m`;
+ $('gridParams').textContent=`Spacing ${g.spacing_m.toFixed(2)} m · axes ${(g.orientation_rad*180/Math.PI).toFixed(0)}° + 0/60/120°`;$('placeParams').textContent=sp?.place_mode==='reference'?`Center (${p.center_m.map(v=>v.toFixed(2)).join(', ')}) m · σ ${p.sigma_m.toFixed(2)} m`:`Anchor (${p.center_m.map(v=>v.toFixed(2)).join(', ')}) m · ${sp?.place_mode} readout`;
  $('gridTarget').textContent=fmtRate(sp?.targets_hz,gridIndex);$('gridObserved').textContent=fmtRate(sp?.rates_hz,gridIndex);$('placeTarget').textContent=fmtRate(sp?.targets_hz,ng+placeIndex);$('placeObserved').textContent=fmtRate(sp?.rates_hz,ng+placeIndex);$('gridName').textContent=`G${String(gridIndex).padStart(2,'0')}`;$('placeName').textContent=`P${String(placeIndex).padStart(2,'0')}`;
  $('spatialMapNote').textContent=observed?'Measured spike count / occupied seconds; gray bins are unvisited or < 0.05 s.':(sp?.place_mode==='reference'?'Gaussian reference field; outside-maze dimmed.':'Predicted mapping from ideal grid rates, not measured spiking; switch to Observed for real spike maps.');$('spatialTotal').textContent=`${(sp?.total_spikes||0).toLocaleString()} spatial spikes`;
  const {ctx,w,h}=canvas('spatialRatesCanvas'),left=30,bottom=h-24,top=9,cw=(w-left-16)/(ng+18);
@@ -132,4 +153,4 @@ function drawSpatial(){
 $('gridCellSelect').onchange=()=>{gridIndex=Number($('gridCellSelect').value);paint();};$('placeCellSelect').onchange=()=>{placeIndex=Number($('placeCellSelect').value);paint();};$('spatialMapMode').onchange=()=>{fieldCache.clear();paint();};$('spatialJump').onclick=()=>$('spatialPanel').scrollIntoView({behavior:'smooth'});
 
 window.addEventListener('resize',paint);document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden&&!live&&engine.running){engine.running=false;state=engine.snapshot();paint();}});
-window.BrainXLab={getState:()=>state,getSelected:()=>selected,engine};paint();detectBackend();requestAnimationFrame(frame);
+window.BrainXLab={getState:()=>state,getSelected:()=>selected,makeRecord:()=>BrainXExperiment.makeRecord(live?state:engine.snapshot(),experimentView()),engine};paint();detectBackend();requestAnimationFrame(frame);

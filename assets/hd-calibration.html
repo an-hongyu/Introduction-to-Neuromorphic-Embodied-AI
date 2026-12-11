@@ -11,6 +11,9 @@
   <script defer src="calibration-markers.js"></script>
   <script defer src="hd-calibration-data.js"></script>
   <script defer src="hd-calibration-model.js"></script>
+  <script defer src="experiment-build.js"></script>
+  <script defer src="experiment-export.js"></script>
+  <script defer src="calibration-experiment-export.js"></script>
   <script defer src="hd-calibration.js"></script>
 </head>
 <body>
@@ -87,8 +90,10 @@
     <div class="actions">
       <button id="fit" type="button">Fit on Block A</button>
       <label class="inline"><input id="lock" type="checkbox"> Lock parameters</label>
+      <button id="save-experiment" type="button">Save experiment</button>
     </div>
     <p id="fit-status" class="note" aria-live="polite">The initial fit uses Block A. Block B starts with the same parameters.</p>
+    <p id="export-status" class="note" role="status">Save the current parameters, analysis and results as JSON.</p>
     <div id="metrics">
       <p class="metric">Tuning RMSE <strong id="rmse"></strong> · Preferred direction error <strong id="angle-error"></strong></p>
       <table>

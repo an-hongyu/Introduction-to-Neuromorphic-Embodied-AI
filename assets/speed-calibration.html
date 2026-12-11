@@ -119,8 +119,10 @@
       <div class="actions">
         <button type="button" class="primary" id="fit">Fit bias and gain</button>
         <button type="button" id="reset">Reset</button>
+        <button type="button" id="save-experiment">Save experiment</button>
       </div>
       <p class="hint">Fit uses the first 60% of the recording at the selected time constant and threshold. The last 40% is held out.</p>
+      <p id="export-status" class="hint" role="status">Save the current parameters, analysis and results as JSON.</p>
     </section>
   </div>
   <section class="panel membrane" aria-labelledby="trace-title">
@@ -138,6 +140,9 @@
 <script src="lif-calibration.js"></script>
 <script src="calibration-markers.js"></script>
 <script src="speed-replay-data.js"></script>
+<script src="experiment-build.js"></script>
+<script src="experiment-export.js"></script>
+<script src="calibration-experiment-export.js"></script>
 <script src="speed-replay.js"></script>
 </body>
 </html>

@@ -5,14 +5,14 @@ title: "Chapter 8 · Nengo, ROS 2, and Gazebo Integration"
 (id-9-1-learning-objectives-and-scope)=
 ## 8.1 Learning objectives and scope
 
-Bringing a neural model into a robot requires more than running a neuron simulation: sensor messages, neural updates, and motor commands must agree on timing, units, and interfaces. This chapter begins with an executable single-neuron Nengo experiment and then develops a step-by-step integration and validation plan for ROS 2 and Gazebo. **The ROS 2/Gazebo material is a guide, not a claim that a complete simulated robot has been implemented and validated in this release.**
+Bringing a neural model into a robot requires more than running a neuron simulation: sensor messages, neural updates, and motor commands must agree on timing, units, and interfaces. This chapter begins with an executable single-neuron Nengo experiment and then introduces the [LiDAR-to-LIF closed-loop project](ros2-lidar-closed-loop.md): a supplied ROS 2/Gazebo implementation with an automated acceptance procedure. Use the matching acceptance report and telemetry to assess each tested revision. The broader camera, IMU, and associative-learning robot remain staged integration work.
 
 By the end of this chapter, you should be able to:
 
 - Run and inspect a single leaky integrate-and-fire (LIF) neuron in Nengo.
 - Distinguish Nengo's normalized neural variables from quantities expressed in physical units.
 - Specify a sensor-to-controller message contract, including topic types, timing, and reference frames.
-- Organize a staged ROS 2 and Gazebo validation plan and distinguish executable demonstrations from future implementation tasks.
+- Run the supplied ROS 2/Gazebo acceptance procedure and distinguish neural-model checks, measured simulator responses, and later integration tasks.
 
 (id-9-2-one-lif-neuron-in-nengo)=
 ## 8.2 One LIF neuron in Nengo
@@ -57,14 +57,16 @@ The repository pins Nengo 4.0.0 with NumPy 1.26.4. For Colab, run `%pip install 
 (id-9-3-a-reproducible-teaching-profile)=
 ## 8.3 A reproducible teaching profile
 
-Use Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic for a documented long-term-support pairing [[2]](#nengo-ref-2). Record exact package versions in the experiment log. Existing Humble installations should follow their supported Gazebo pairing rather than mixing commands across distributions. This profile is a recommendation for the integration exercise, not evidence that this repository has installed or tested that simulator stack.
+Use Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic for the project's fixed long-term-support pairing [[2]](#nengo-ref-2). Record exact package versions in the experiment log. Existing Humble installations should follow their supported Gazebo pairing rather than mixing commands across distributions. The [project companion](ros2-lidar-closed-loop.md#ros2-lidar-run) gives the package, launch command, headless acceptance procedure, and evidence to inspect.
 
 Begin with a robot that can publish sensor messages and accept velocity commands without a neural model. Then test the encoder on recorded messages. Only afterward connect the neural output. This ordering lets a failed stage be diagnosed independently.
+
+The first supplied closed loop uses one measured forward LiDAR ray, Lab 3's distance-to-current calibration, a physical-unit LIF neuron, and a fixed event-window motor rule. It uses ROS directly and does not require Nengo. Its membrane voltages in mV and currents in pA must not be substituted into Section 8.2's normalized Nengo model without a conversion.
 
 (id-9-4-topic-and-timing-contract)=
 ## 8.4 Topic and timing contract
 
-The following names are proposed teaching interfaces; inspect the running robot because actual names and message types vary. ROS message definitions specify units and fields [[3]](#nengo-ref-3).
+The following names are proposed interfaces for the broader multisensor project; inspect the running robot because actual names and message types vary. ROS message definitions specify units and fields [[3]](#nengo-ref-3). The supplied LiDAR project's [concrete topic contract](ros2-lidar-closed-loop.md#ros2-lidar-loop-contract) additionally defines its scan gate, simulation clock, telemetry type, and odometry recorder.
 
 | Proposed topic | Message | Required interpretation |
 |---|---|---|
@@ -79,13 +81,15 @@ Some controllers use stamped velocity commands. Match the controller's configure
 (id-9-5-validation-milestones)=
 ## 8.5 Validation milestones
 
+The LiDAR companion provides a bounded first integration: it tests range input, neural events, motor commands, measured odometry, and an intentional two-second scan outage. Its [saved acceptance report and telemetry](ros2-lidar-closed-loop.md#ros2-lidar-artifacts) are the evidence for that run. The following milestones extend this structure to the larger multisensor and learning project.
+
 1. **Simulator baseline:** demonstrate camera, IMU, and range topics; record frames, rates, and a short bag. Confirm zero commands stop the robot.
 2. **Encoder replay:** feed the same recorded inputs into the sensory notebook functions; compare features with the synthetic tests.
 3. **Neural replay:** reproduce the single-neuron rate check and separate voltage/event plots; reset state between trials.
 4. **Controller connection:** gate a bounded velocity command using a declared event-window criterion. Stop on stale or invalid required inputs; log the reason.
 5. **Learning trials:** follow Chapter 9's pairing, frozen tests, and controls with identical preprocessing and controller settings.
 
-Save sensor features, model parameters, random seed, software versions, spikes, weights, commands, and measured pose. An ideal command of 0.1 m/s for 2 s predicts 0.2 m of straight travel; actual displacement needs odometry or ground-truth measurement and may differ because of acceleration limits, contact, or slip. The notebook does not measure that displacement.
+Save sensor features, model parameters, random seed, software versions, spikes, weights, commands, and measured pose. An ideal command of 0.1 m/s for 2 s predicts 0.2 m of straight travel; actual displacement needs odometry or ground-truth measurement and may differ because of acceleration limits, contact, or slip. The single-neuron Nengo notebook does not measure that displacement; the ROS project records the simulator's odometry separately from its commands.
 
 (id-9-6-exercises)=
 ## 8.6 Exercises

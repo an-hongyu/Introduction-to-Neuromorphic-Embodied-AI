@@ -1,0 +1,65 @@
+name: ROS 2 closed-loop validation
+
+on:
+  pull_request:
+    paths:
+      - 'ros2/**'
+      - '.github/workflows/ros2-closed-loop.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ros2/**'
+      - '.github/workflows/ros2-closed-loop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ros2-closed-loop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify equations, sensor failures, resets, and acceptance
+        env:
+          PYTHONPATH: ros2/neai_lidar_loop
+        run: python -m unittest discover -s ros2/neai_lidar_loop/test -v
+
+  gazebo:
+    needs: model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: ros:jazzy-ros-base-noble
+      options: --shm-size=1g
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      EGL_PLATFORM: surfaceless
+      ROS_DOMAIN_ID: '42'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Harmonic bridge and software rendering
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge \
+            python3-colcon-common-extensions python3-pytest \
+            libegl1 libegl-mesa0 libgl1-mesa-dri
+      - name: Run actual sensor to spikes to motor closed loop
+        shell: bash
+        run: bash ros2/run_closed_loop.sh "$GITHUB_WORKSPACE/_build/ros2-closed-loop"
+      - name: Preserve measured experiment and failure logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ros2-closed-loop-evidence
+          path: _build/ros2-closed-loop/
+          if-no-files-found: warn

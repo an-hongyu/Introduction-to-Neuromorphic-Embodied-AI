@@ -30,8 +30,14 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Prepare licensed spatial-cell figures
         run: python tools/fetch_spatial_figures.py
-      - name: Execute Place Cell notebook
-        run: python tests/execute_notebook.py
+      - name: Stamp experiment source revision
+        run: python tools/build_experiment_metadata.py
+      - name: Verify non-destructive teaching asset generation
+        run: python tests/check_course_asset_regeneration.py
+      - name: Execute all laboratory notebooks
+        run: |
+          python tests/execute_notebook.py
+          python tests/check_notebook_exports.py
       - name: Verify student-editable laboratory experiments
         run: python tests/check_editable_labs.py
       - name: Build Jupyter Book
@@ -50,6 +56,9 @@ jobs:
           python tools/build_exercise_center.py --check
       - name: Test border-cell numerical and staged models
         run: |
+          node tests/test_experiment_export.cjs
+          node tests/test_calibration_experiment_exports.cjs
+          node tests/test_tmaze.cjs
           node tests/test_border_cell_maze.cjs
           node tests/test_border_cell_guided.cjs
           node tests/test_border_cells_lidar.cjs
@@ -57,6 +66,12 @@ jobs:
         run: node tests/test_visual_ensemble.cjs
       - name: Test speed replay against recorded data and analytic LIF timing
         run: node tests/test_speed_replay.cjs
+      - name: Include standalone T-maze simulator in published site
+        run: |
+          mkdir -p ./_build/html/simulator
+          cp -R ./simulator/tmaze ./_build/html/simulator/tmaze
+          test -f ./_build/html/simulator/tmaze/index.html
+          test -f ./_build/html/simulator/tmaze/spatial.js
       - name: Test interactive questions in Chromium
         run: |
           python -m pip install playwright==1.56.0
@@ -69,6 +84,9 @@ jobs:
           python tests/check_hd_calibration_browser.py
           python tests/check_grid_calibration_browser.py
           python tests/check_speed_calibration_browser.py
+          python tests/check_lab_exports_browser.py
+          python tests/check_animal_experiment_exports_browser.py
+          python tests/check_tmaze_browser.py
       - name: Preserve exercise browser checks
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,12 +94,6 @@ jobs:
           name: exercise-browser-qa
           path: ./_build/exercise-qa
           if-no-files-found: ignore
-      - name: Include standalone T-maze simulator in published site
-        run: |
-          mkdir -p ./_build/html/simulator
-          cp -R ./simulator/tmaze ./_build/html/simulator/tmaze
-          test -f ./_build/html/simulator/tmaze/index.html
-          test -f ./_build/html/simulator/tmaze/spatial.js
       - name: Preserve build diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

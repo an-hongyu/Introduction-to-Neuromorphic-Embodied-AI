@@ -1,6 +1,7 @@
 /* Reimplementation of explicit tuning equations, not learned grid-to-place weights. */
 (function(root){'use strict';
-const PEAK=40,N=30,DT=.001;
+const PEAK=40,DT=.001,TAU=.020,REF=.002,RATE_WINDOW=.5,RASTER_WINDOW=4;
+const traceTau=mode=>mode==='reference'?null:(mode==='pattern'?.6:.15);
 function configuration(){const grid=[];[.6,1,1.6].forEach((s,m)=>{for(let p=0;p<4;p++)grid.push({spacing_m:s,orientation_rad:m*Math.PI/9,phase_m:[s*(p%2)/3,s*Math.floor(p/2)/3],kappa:.5,baseline:0});});const place=[];for(let i=0;i<11;i++)place.push({center_m:[Number((-3+.6*i).toFixed(10)),3.5],sigma_m:.3});for(let i=0;i<7;i++)place.push({center_m:[0,Number((.45*i).toFixed(10))],sigma_m:.3});return {grid,place,peak_hz:PEAK,n_grid:12,n_place:18,position_source:'privileged map position; no path integration',model_scope:'paper tuning equations; no learned grid-to-place mapping or multimodal gating'};}
 const CONFIG=configuration();
 function rates(p){if(p.length!==2||!p.every(Number.isFinite))throw Error('Finite x/y position required');const r=CONFIG.grid.map(g=>{const q=4*Math.PI/(Math.sqrt(3)*g.spacing_m),dx=p[0]-g.phase_m[0],dy=p[1]-g.phase_m[1];let sum=0;for(let a=0;a<3;a++){const t=g.orientation_rad+a*Math.PI/3;sum+=Math.cos(q*(dx*Math.cos(t)+dy*Math.sin(t)));}return PEAK*Math.max(0,g.kappa*sum+g.baseline)/(3*g.kappa+g.baseline);});for(const c of CONFIG.place)r.push(PEAK*Math.exp(-((p[0]-c.center_m[0])**2+(p[1]-c.center_m[1])**2)/(2*c.sigma_m**2)));return r;}
@@ -109,7 +110,7 @@ function patternMapping(width=.4,nGrid=12){
  if(![12,24,36].includes(nGrid))throw Error('Invalid grid population');
  return {weights:CONFIG.place.map(c=>gridPopulationRates(c.center_m,nGrid).map(v=>v/PEAK)),
   width,learning:'none',input_count:nGrid,output_count:18,training_samples:18,
-  description:'12-dimensional normalized grid spike-pattern template; squared mismatch provides opponent inhibition; fixed place anchors'};
+  description:`${nGrid}-dimensional normalized grid spike-pattern template; squared mismatch provides opponent inhibition; fixed place anchors`};
 }
 const PATTERN=patternMapping();
 function patternRates(gridHz,mapping=PATTERN){
@@ -120,18 +121,18 @@ function patternRates(gridHz,mapping=PATTERN){
 function bin(p){if(!(p[0]>=-4&&p[0]<4&&p[1]>=-1&&p[1]<4.6))throw Error('Position outside map bounds');return Math.floor((p[1]+1)/.1)*80+Math.floor((p[0]+4)/.1);}
 class Bank{
  constructor(mode='reference',nGrid=12){if(!['reference','mapped','coincidence','pattern'].includes(mode))throw Error('Invalid place mode');if(![12,24,36].includes(nGrid))throw Error('Grid population must be 12/24/36');if(nGrid!==12&&mode!=='pattern')throw Error('Expanded grids require pattern mode');this.mode=mode;this.nGrid=nGrid;this.nTotal=nGrid+18;this.mapping=mode==='coincidence'?COINCIDENCE:mode==='pattern'?patternMapping(.4,nGrid):MAPPING;this.gridTrace=new Array(nGrid).fill(0);this.steps=0;this.targets=new Array(this.nTotal).fill(0);this.current=new Array(this.nTotal).fill(0);this.voltage=Array.from({length:this.nTotal},(_,i)=>i*.95/(this.nTotal-1));this.ref=new Array(this.nTotal).fill(0);this.counts=new Array(this.nTotal).fill(0);this.events=Array.from({length:this.nTotal},()=>[]);this.spikes=[];this.total=0;this.maps=new Map();this.heldBin=bin([0,0]);}
- hold(p){this.targets=[...gridPopulationRates(p,this.nGrid),...rates(p).slice(12)];this.current=this.targets.map((f,i)=>f>0&&!(this.mode!=='reference'&&i>=this.nGrid)?-1/Math.expm1((.002-1/f)/.020):0);this.heldBin=bin(p);}
+ hold(p){this.targets=[...gridPopulationRates(p,this.nGrid),...rates(p).slice(12)];this.current=this.targets.map((f,i)=>f>0&&!(this.mode!=='reference'&&i>=this.nGrid)?-1/Math.expm1((REF-1/f)/TAU):0);this.heldBin=bin(p);}
  step(){this.steps++;const t=this.steps*DT;let row=this.maps.get(this.heldBin);if(!row){row=[this.heldBin,0,...new Array(this.nTotal).fill(0)];this.maps.set(this.heldBin,row);}row[1]+=DT;
   if(this.mode!=='reference'){
-   // Decay the presynaptic exponential spike traces (tau=150 ms).
-   const decay=Math.exp(-DT/(this.mode==='pattern'?.6:.15));
+   // Pattern readout uses 600 ms traces; ridge/coincidence use 150 ms.
+   const decay=Math.exp(-DT/traceTau(this.mode));
    for(let i=0;i<this.nGrid;i++)this.gridTrace[i]*=decay;
    const pred=this.mode==='pattern'?patternRates(this.gridTrace,this.mapping):this.mode==='coincidence'?coincidenceRates(this.gridTrace):mappedRates(this.gridTrace);
-   for(let j=0;j<18;j++){const f=pred[j];this.targets[this.nGrid+j]=f;this.current[this.nGrid+j]=f>0?-1/Math.expm1((.002-1/f)/.020):0;}
+   for(let j=0;j<18;j++){const f=pred[j];this.targets[this.nGrid+j]=f;this.current[this.nGrid+j]=f>0?-1/Math.expm1((REF-1/f)/TAU):0;}
   }
-  for(let i=0;i<this.nTotal;i++){this.ref[i]-=DT;const delta=Math.max(0,Math.min(DT,DT-this.ref[i])),j=this.current[i];let v=this.voltage[i]-(j-this.voltage[i])*Math.expm1(-delta/.020);if(v>1){const sp=DT+.020*Math.log1p(-(v-1)/(j-1));this.ref[i]=.002+sp;v=0;this.counts[i]++;row[i+2]++;this.total++;if(this.mode!=='reference'&&i<this.nGrid)this.gridTrace[i]+=1/(this.mode==='pattern'?.6:.15);this.events[i].push(t);this.spikes.push([t,i]);}this.voltage[i]=Math.max(0,v);}}
- trim(){const t=this.steps*DT;for(const q of this.events)while(q.length&&q[0]<=t-.5+1e-9)q.shift();while(this.spikes.length&&this.spikes[0][0]<t-4)this.spikes.shift();}
- snapshot(){this.trim();return {config:{...CONFIG,grid:populationGrids(this.nGrid),n_grid:this.nGrid,n_place:18},targets_hz:this.targets,rates_hz:this.events.map(q=>q.length/.5),total_spikes:this.total,counts:this.counts,time_s:this.steps*DT,spikes:this.spikes,window_s:.5,maps:[...this.maps.values()],map_grid:{xmin:-4,ymin:-1,spacing_m:.1,nx:80,ny:56},map_definition:'counts / occupied seconds; unvisited bins are unknown; no smoothing',gating_enabled:false,learned_mapping:false,place_mode:this.mode,grid_to_place_mapping:this.mode!=='reference'?this.mapping:null,grid_trace_hz:this.mode!=='reference'?[...this.gridTrace]:null};}
+  for(let i=0;i<this.nTotal;i++){this.ref[i]-=DT;const delta=Math.max(0,Math.min(DT,DT-this.ref[i])),j=this.current[i];let v=this.voltage[i]-(j-this.voltage[i])*Math.expm1(-delta/TAU);if(v>1){const sp=DT+TAU*Math.log1p(-(v-1)/(j-1));this.ref[i]=REF+sp;v=0;this.counts[i]++;row[i+2]++;this.total++;if(this.mode!=='reference'&&i<this.nGrid)this.gridTrace[i]+=1/traceTau(this.mode);this.events[i].push(t);this.spikes.push([t,i]);}this.voltage[i]=Math.max(0,v);}}
+ trim(){const t=this.steps*DT;for(const q of this.events)while(q.length&&q[0]<=t-RATE_WINDOW+1e-9)q.shift();while(this.spikes.length&&this.spikes[0][0]<t-RASTER_WINDOW)this.spikes.shift();}
+ snapshot(){this.trim();return {config:{...CONFIG,grid:populationGrids(this.nGrid),n_grid:this.nGrid,n_place:18},neural_parameters:{dt_s:DT,tau_m_s:TAU,refractory_s:REF,rate_window_s:RATE_WINDOW,presynaptic_trace_tau_s:traceTau(this.mode)},targets_hz:this.targets,rates_hz:this.events.map(q=>q.length/RATE_WINDOW),total_spikes:this.total,counts:this.counts,time_s:this.steps*DT,spikes:this.spikes,window_s:RATE_WINDOW,maps:[...this.maps.values()],map_grid:{xmin:-4,ymin:-1,spacing_m:.1,nx:80,ny:56},map_definition:'counts / occupied seconds; unvisited bins are unknown; no smoothing',gating_enabled:false,learned_mapping:false,place_mode:this.mode,grid_to_place_mapping:this.mode!=='reference'?this.mapping:null,grid_trace_hz:this.mode!=='reference'?[...this.gridTrace]:null};}
 }
 const api={Bank,configuration,rates,bin,fitMapping,mappedRates,MAPPING,coincidenceMapping,coincidenceRates,COINCIDENCE,patternMapping,patternRates,PATTERN,populationGrids,gridPopulationRates};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BrainXSpatial=api;
 })(typeof window!=='undefined'?window:globalThis);

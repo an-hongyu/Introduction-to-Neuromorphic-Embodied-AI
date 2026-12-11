@@ -1,8 +1,6 @@
-"""Reproduce original course-aligned notebooks and figures."""
+"""Regenerate original teaching figures; maintained notebooks are never rewritten."""
 from pathlib import Path
-import inspect
 import runpy
-import nbformat
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -264,19 +262,9 @@ else:
     print('Too few events to estimate an interval rate; extend the simulation.')
 '''
 
-def md(text): return nbformat.v4.new_markdown_cell(inspect.cleandoc(text))
-def code(text): return nbformat.v4.new_code_cell(inspect.cleandoc(text))
-
-def notebook(name,title,intro,sources,figures,closing):
-    cells=[md('# '+title+'\n\n'+intro+'\n\nRun all cells, then change one parameter at a time. Figures are synthetic teaching outputs.\n\n[Run in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/'+name+'.ipynb)')]
-    for heading,source in sources:
-        cells.extend([md(heading),code(source)])
-    cells.append(md(closing))
-    nb=nbformat.v4.new_notebook(cells=cells)
-    nb.metadata.kernelspec={'display_name':'Python 3','language':'python','name':'python3'}
-    nb.metadata.language_info={'name':'python'}
-    nb.metadata.myst={'downloads':[{'file':name+'.ipynb','title':'Download this notebook'}]}
-    nbformat.write(nb,ROOT/'notebooks'/f'{name}.ipynb')
+def notebook(name, title, intro, sources, figures, closing):
+    # Historical example definitions below supply figure code only. Numbered
+    # notebooks are independently maintained and are the authoritative lab guides.
     if figures is None:
         return
     scope={}
@@ -290,27 +278,6 @@ def notebook(name,title,intro,sources,figures,closing):
                 plt.close('all')
     finally: plt.show=original
 
-
-def write_sensor_labs():
-    # Lab 4 is maintained in its notebook with the interactive speed bump experiment.
-    imports = 'import numpy as np\nimport matplotlib.pyplot as plt\n'
-    notebook(
-        'visual_perception', 'Lab 2 — Visual Perception',
-        'Turn a red-excess feature from synthetic RGB patches into a current, then use the Lab 1 LIF model to compare spike counts. Read the [visual encoding model](../chapters/06-visual-perception.md#vision-pipeline).',
-        [('## 1. LIF model', LIF),
-         ('## 2. Define the visual feature', RED_FEATURE),
-         ('## 3. Compare feature values and spikes', VISION_DEMO)],
-        None,
-        '## Try a new color patch\n\nAdd a test cell that evaluates `red_feature` on a normalized RGB patch of your choice. Use the same current mapping to calculate its spike count. Compare dark red and bright red at the same color balance. For a separate experiment on shape, open the [3D visual ensemble in Chapter 5](../chapters/06-visual-perception.md#id-6-10-5-interactive-experiment-3d-receptive-fields-and-shape-ensembles).',
-    )
-    notebook(
-        'lidar_encoding', 'Lab 3 — LiDAR Encoding',
-        'Group a synthetic planar scan into 36 sectors. Compare the nearest valid range, the prescribed firing rate, and the validity mask. See [Chapter 7’s neural encoder](../chapters/08-lidar-encoding.md#id-8-9-worked-neural-encoder-36-angular-sectors).',
-        [('## 1. Define the sector encoder', imports + LIDAR_SECTORS),
-         ('## 2. Encode a scan with a missing sector', LIDAR_DEMO)],
-        None,
-        '## Compare a new scan\n\nMake a copy of `ranges` and move the frontal obstacle farther away. Run `sector_encode` again and compare the rate and validity mask with the baseline. Then use the [interactive LiDAR maze in Chapter 7](../chapters/08-lidar-encoding.md#lidar-interactive-border-maze) to compare robot-relative scan responses with a world-fixed boundary response.',
-    )
 
 
 if __name__=='__main__':
@@ -339,5 +306,4 @@ if __name__=='__main__':
       [('## One neuron, a direct current connection, and two separate output plots',NENGO)],
       iter(['nengo-course-neuron.png']),
       '## References\n\n[1] Nengo developers, “Frontend API,” ver. 4.0.0. [Online]. Available: [LIF, Ensemble, Connection, and Probe](https://www.nengo.ai/nengo/v4.0.0/frontend-api.html).\n\n**Model scope.** This is a single-neuron API check, not a learned robot or a Nengo Oja implementation.')
-    write_sensor_labs()
-    print('Generated six course notebooks and eight original figures.')
+    print('Generated eight original figures. Maintained notebooks were not modified.')

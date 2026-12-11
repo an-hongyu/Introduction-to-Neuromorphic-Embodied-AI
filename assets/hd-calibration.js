@@ -353,7 +353,7 @@
   for (const input of knobs) input.addEventListener("input", () => {
     byId("fit-status").textContent = "Manual settings. Fit on Block A restores the calibrated neuron.";
     cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(regenerate);
+    pending = requestAnimationFrame(() => { pending = 0; regenerate(); });
   });
 
   function resize() {
@@ -377,4 +377,68 @@
       frame.parentElement.style.height = `${Math.ceil(main.getBoundingClientRect().height) + 3}px`;
     }).observe(main);
   }
+
+  const exporter = NEAICalibrationExport;
+  exporter.mount({
+    experiment: { id: "animal-head-direction-calibration", title: "Recorded head-direction cell and yaw-driven LIF robot", kind: "animal-calibration" },
+    filename: "head-direction-experiment.json",
+    readState: () => ({ parameters: knobsValue(), model_options: { probe_yaw_deg: yaw.valueAsNumber },
+      selected_recording_index: Number(trial.value), mode: motion.value, parameters_locked: lock.checked,
+      replay_cursor_ms: clock, playing: Boolean(raf) }),
+    exposure: () => ({ exposed: Number(trial.value) > 0, reason: "Block B's recorded tuning and model comparison were made available." }),
+    actions: [
+      [trial, "change", "select_recording"], [motion, "change", "select_motion_mode"],
+      [lock, "change", "change_parameter_lock"], [byId("fit"), "click", "restore_training_fit"],
+      ...knobs.map(input => [input, "input", `change_parameter:${input.id}`]),
+      [time, "input", "scrub_replay"], [play, "click", "play_or_pause"],
+      [byId("replay-reset"), "click", "reset_replay"], [byId("turn-reset"), "click", "reset_turn"],
+      [yaw, "input", "change_probe_yaw"], [byId("hold"), "click", "hold_heading"], [byId("sweep"), "click", "sweep_heading"],
+    ],
+    capture: () => {
+      if (pending) { cancelAnimationFrame(pending); pending = 0; regenerate(); }
+      const selected = data(), index = Number(trial.value), matched = !turning() && whole();
+      const theta = turning() ? (probe?.theta ?? []) : selected.track.theta;
+      const length = turning() ? Math.min(theta.length, Math.floor(clock / model.DT)) :
+        matched ? theta.length : Math.floor(clock / model.DT);
+      const spikes = (turning() ? (probe?.spikes ?? []) : prediction.spikes).filter(t => t < length * model.DT);
+      const activeTuning = matched ? predicted : model.tuning(theta, spikes, length);
+      return {
+        provenance: exporter.sources.hd,
+        configuration: { parameters: knobsValue(), parameter_units: { angle: "degrees", width: "degrees", gain: "pA" },
+          seed: null, randomness: "Deterministic replay and in-place turn",
+          lif: { rest_mV: -65, reset_mV: -65, threshold_mV: -50, resistance_Mohm: 100, tau_ms: 30, refractory_ms: 2, bias_pA: 145 },
+          sensor: "Recorded measured head angle is supplied as known robot yaw", probe_start_yaw_deg: yaw.valueAsNumber },
+        protocol: {
+          selected_recording: { index, label: index ? "Block B" : "Block A", role: index ? "validation" : "calibration",
+            source_trial: "light1", slice: index ? "second half" : "first half", samples: selected.track.theta.length,
+            source_first_sample_s: index ? 263 : 0.02 },
+          fit: "Steady-state LIF rates fitted to Block A raw counts/dwell only; one fixed fit is reused for Block B.",
+          analysis: { angle_bin_degrees: 10, minimum_raw_dwell_s: 1,
+            smoothing: "Counts and dwell separately, circular Gaussian sigma=1 bin, radius=3 bins, then divide.",
+            coordinates: "0 degrees points right; counterclockwise positive; camera y and recorded azimuth negated.",
+            invalid_samples: "Nonfinite, missing and out-of-arena observations and the final incomplete interval are masked.",
+            spike_alignment: "Preceding valid 20 ms tracking sample; within-frame offsets retained.",
+            preferred_direction: "Circular mean weighted by angle-bin rates, excluding masked bins.",
+            concentration: "Resultant length divided by the sum of angle-bin rates.",
+            rmse: "Rat-dwell-weighted error across shared finite angular bins, in Hz.",
+            angle_error: "Absolute shortest angular difference in degrees." },
+          turn: { hold_duration_ms: 2000, sweep_duration_ms: 36000, sweep_degrees: 360 },
+        },
+        state: { model_sample_count: length, whole_recording_comparison: matched, planned_turn_samples: turning() ? theta.length : null },
+        results: {
+          recorded_track: { ...exporter.xyTrack(selected.track, model.DT), measured_heading_deg: exporter.series(selected.track.theta) },
+          animal: { scope: "whole selected recording", spike_times_ms: selected.track.spikes, tuning: exporter.tuning(selected.rat) },
+          model: { scope: turning() ? "in-place turn elapsed so far" : matched ? "whole selected replay" : "replay prefix since reset",
+            sample_count: length, heading_deg: exporter.series(theta, length), spike_times_ms: spikes, tuning: exporter.tuning(activeTuning),
+            position: turning() ? { x_cm: size / 2, y_cm: size / 2 } : { shared_recorded_track: true } },
+          comparison: { available: matched, metrics: matched ? model.compare(selected.rat, activeTuning) : null,
+            reason: matched ? "Matched whole-block heading exposure" : "Whole-block metrics are hidden during partial replay or in-place turning." },
+        },
+        limitations: ["Single author-classified cell; both recorded blocks belong to the same lit trial.",
+          "A known yaw input tests tuning, not gyroscope integration or landmark correction.",
+          "Only the selected recording and elapsed current turn/replay are exported; original files remain available separately.",
+          "Null means missing/masked or undefined. Validation exposure and subsequent parameter changes are recorded in interaction_history."],
+      };
+    },
+  });
 })();

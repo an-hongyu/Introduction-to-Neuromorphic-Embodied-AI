@@ -1,7 +1,8 @@
-"""Create the self-contained grid/place laboratory and NumPy reference fixtures."""
+"""Regenerate grid/place reference fixtures and review plots without changing Lab 7."""
 from pathlib import Path
 import json
-import nbformat
+import matplotlib
+matplotlib.use('Agg')
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=r'''
 import numpy as np
@@ -68,29 +69,6 @@ assert np.isclose(grid_to_place(.12,-.08,make_cells())[2],25)
 print('Grid/place checks passed: lattice spacing, 60-degree symmetry, scaling, aligned peak, and zero-weight output.')
 '''
 if __name__=='__main__':
-    intro='''# Lab 7 — Spatial Cell Models: Grid-to-Place Mapping
-
-Companion to the [grid-to-place model in Chapter 4](../chapters/02-spatial-cells.md#grid-place-readout). This is a fully specified feedforward teaching construction based on Liu et al.'s interference and threshold-sum framework. The phases are deliberately aligned; weights are fixed. No Gaussian place field is inserted, and no synaptic learning or spike generation is claimed.
-
-[Run in Colab](https://colab.research.google.com/github/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/notebooks/grid_to_place.ipynb)
-
-## Model conventions
-
-Spacing is the nearest-neighbor lattice distance in metres. The angular frequency is $k=4\\pi/(\\sqrt3\\lambda)$ in rad/m. Wave axes are $\\theta+30^\\circ+m60^\\circ$, making $\\theta$ a real-space lattice axis. Phase is a translation in metres. Gain and additive offset are dimensionless, followed by a chosen 20 Hz scale.
-
-Grid activities are normalized by their theoretical maxima before weighted averaging. This removes pure multiplicative gain changes when offset is zero. A chosen threshold and rectifier map the pooled drive into a 0–25 Hz proxy. See the chapter for the paper/version distinctions and complete equations.'''
-    nb=nbformat.v4.new_notebook(cells=[nbformat.v4.new_markdown_cell(intro),nbformat.v4.new_code_cell(MODEL),nbformat.v4.new_markdown_cell('## Change one grid parameter and inspect all input fields'),nbformat.v4.new_code_cell(PLOT),nbformat.v4.new_markdown_cell('## Compare repeated versus localized outputs\n\nChange `threshold` or `count` in the examples. Field uniqueness is assessed only within the sampled arena. A fixed readout does not demonstrate learned place-field formation.'),nbformat.v4.new_code_cell(COMPARE),nbformat.v4.new_markdown_cell('''## References and further reading
-
-[1] T. Liu, K. J. Bai, and H. An, “Replicating associative learning of rodents with a neuromorphic robot in an open-field arena,” *Front. Neurosci.*, vol. 19, Art. no. 1565780, 2025, doi: [10.3389/fnins.2025.1565780](https://www.frontiersin.org/articles/10.3389/fnins.2025.1565780/full).
-
-[2] T. Liu, Z. Jin, D. Song, and H. An, “A Neuromorphic Robot as a Digital Twin for Rodent Spatial Representation in Dynamic Environment Navigation,” *IEEE J. Emerg. Sel. Topics Circuits Syst.*, 2026, doi: [10.1109/JETCAS.2026.3733540](https://ieeexplore.ieee.org/document/11690552/).
-
-**Model provenance.** The cosine form was checked against the available author manuscript, sec. III-D, eq. (8).
-
-Read the chapter before treating an imposed peak alignment as learned spatial coding. The notebook's normalization, 20 Hz scale, weights, and threshold are explicit teaching choices.''')])
-    nb.metadata.kernelspec={'display_name':'Python 3','language':'python','name':'python3'}
-    nb.metadata.language_info={'name':'python'}
-    nbformat.write(nb,ROOT/'notebooks/grid_to_place.ipynb')
     scope={};exec(MODEL,scope)
     cases=[]
     for mode in [False,True]:
@@ -100,6 +78,9 @@ Read the chapter before treating an imposed peak alignment as learned spatial co
                 raw,drive,place=scope['grid_to_place'](x,y,pop,count,t)
                 cases.append(dict(cells=pop,count=count,threshold=t,x=x,y=y,rates=raw.tolist(),drive=float(drive),rate=float(place)))
     (ROOT/'tests/grid_place_reference.json').write_text(json.dumps(cases,indent=2)+'\n')
-    exec(PLOT,scope);scope['fig'].savefig('/tmp/grid-input-review.png',dpi=140)
-    exec(COMPARE,scope);scope['fig'].savefig('/tmp/grid-place-review.png',dpi=140)
-    print('Created grid/place laboratory and 24 independent NumPy reference cases.')
+    review = ROOT / '_build' / 'grid-place-review'
+    review.mkdir(parents=True, exist_ok=True)
+    scope['plt'].show = lambda: None
+    exec(PLOT,scope);scope['fig'].savefig(review / 'grid-input-review.png',dpi=140)
+    exec(COMPARE,scope);scope['fig'].savefig(review / 'grid-place-review.png',dpi=140)
+    print('Generated grid/place review plots and 24 NumPy reference cases. Maintained Lab 7 was not modified.')

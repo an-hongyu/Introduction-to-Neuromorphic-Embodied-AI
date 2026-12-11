@@ -12,6 +12,9 @@
   <script defer src="place-calibration-data.js"></script>
   <script defer src="spatial-calibration-model.js"></script>
   <script defer src="place-calibration-model.js"></script>
+  <script defer src="experiment-build.js"></script>
+  <script defer src="experiment-export.js"></script>
+  <script defer src="calibration-experiment-export.js"></script>
   <script defer src="spatial-calibration.js"></script>
 </head>
 <body>
@@ -98,8 +101,10 @@
     <div class="actions">
       <button id="fit" type="button">Fit on Arena 1</button>
       <label class="inline"><input id="lock" type="checkbox"> Lock parameters</label>
+      <button id="save-experiment" type="button">Save experiment</button>
     </div>
     <p id="fit-status" class="note" aria-live="polite">Initial values come from Arena 1. Arena 2 uses the same values.</p>
+    <p id="export-status" class="note" role="status">Save the current parameters, analysis and results as JSON.</p>
     <div id="metrics">
       <p class="metric">Occupancy-weighted RMSE <strong id="rmse"></strong> · Peak location error <strong id="peak-error"></strong></p>
       <table>

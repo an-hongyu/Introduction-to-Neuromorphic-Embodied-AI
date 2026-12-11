@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -71,7 +73,11 @@ def main():
     bridge = (package / "config" / "bridge.yaml").read_text(encoding="utf-8")
     bridge += "\n- ros_topic_name: /recording/overhead/image\n  gz_topic_name: /recording/overhead/image\n  ros_type_name: sensor_msgs/msg/Image\n  gz_type_name: gz.msgs.Image\n  direction: GZ_TO_ROS\n  qos_profile: SENSOR_DATA\n  frame_id: recording_camera_optical\n"
     (runtime / "bridge.yaml").write_text(bridge, encoding="utf-8")
-    revision = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "HEAD"], text=True).strip()
+    revision = os.environ.get("NEAI_SOURCE_COMMIT") or os.environ.get("GITHUB_SHA")
+    if not revision:
+        revision = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "HEAD"], text=True).strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("A complete source commit SHA is required for recording provenance.")
     source_hashes = {str(path.relative_to(repository)): digest(path.read_bytes()) for path in (
         package / "worlds" / "closed_loop.sdf", package / "neai_lidar_loop" / "model.py",
         package / "neai_lidar_loop" / "controller.py", package / "neai_lidar_loop" / "validate.py",

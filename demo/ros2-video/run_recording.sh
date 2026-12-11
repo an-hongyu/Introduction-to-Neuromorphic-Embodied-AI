@@ -17,7 +17,12 @@ for program in colcon ros2 gz ffmpeg ffprobe setsid; do command -v "$program" >/
 export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
 export EGL_PLATFORM="${EGL_PLATFORM:-surfaceless}"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-43}"
-export NEAI_SOURCE_COMMIT="$(git -C "$repository_dir" rev-parse HEAD)"
+if [[ -n "${GITHUB_SHA:-}" ]]; then
+  NEAI_SOURCE_COMMIT="$GITHUB_SHA"
+else
+  NEAI_SOURCE_COMMIT="$(git -C "$repository_dir" rev-parse HEAD)"
+fi
+export NEAI_SOURCE_COMMIT
 export NEAI_RECORDING_RUNTIME="$output_dir/runtime"
 workspace_dir="$(mktemp -d /tmp/neai-gazebo-video.XXXXXXXX)"
 camera_pid=''

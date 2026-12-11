@@ -42,8 +42,8 @@ class CameraRecorder(Node):
         self.ignored_nonmonotonic = 0
         self.max_pixel_variance = 0.0
         self.error = None
-        self.handle = (output / "camera-frames.csv").open("w", newline="", encoding="utf-8")
-        self.writer = csv.DictWriter(self.handle, FIELDS, lineterminator="\n")
+        self.csv_handle = (output / "camera-frames.csv").open("w", newline="", encoding="utf-8")
+        self.writer = csv.DictWriter(self.csv_handle, FIELDS, lineterminator="\n")
         self.writer.writeheader()
         self.create_subscription(ROSImage, TOPIC, self.capture, qos_profile_sensor_data)
         (output / "camera-recorder-ready").write_text("Subscriber created; Gazebo remains paused until connected.\n")
@@ -76,7 +76,7 @@ class CameraRecorder(Node):
             self.get_logger().error(self.error)
 
     def finish(self):
-        self.handle.close()
+        self.csv_handle.close()
         count = len(self.rows)
         encoded, encode_error = False, None
         if count:

@@ -146,6 +146,22 @@ The baseline acceptance requires more than 1.5 m of measured path, more than 0.3
 
 Do not infer robot displacement by integrating `/cmd_vel` alone. Contact, acceleration, and simulator dynamics can make commanded and observed motion differ. An assertion result without the matching telemetry is also insufficient to explain why a run failed or passed.
 
+### Recorded reference run
+
+The first headless acceptance run on December 11, 2026 passed all **13 integrated checks** [[6]](#ros-loop-ref-6). It used the same 30-second protocol and model described above. The archived report associates the run with PR head `0ac19d4` and the tested merge checkout `55ca7ce3`.
+
+| Observed quantity | Reference-run result |
+|---|---:|
+| Raw / forwarded valid LiDAR frames | 601 / 561 |
+| Neural telemetry rows / odometry samples | 3,004 / 1,502 |
+| Traveled path from odometry | 5.689 m |
+| Cumulative absolute yaw change | 2.610 rad |
+| Minimum measured forward range | 1.868 m |
+| Travel during the settled scan outage | 0.000 m |
+| Travel after scan recovery | 1.632 m |
+
+These are measurements from that simulator run, rounded for display; they are not universal targets for every platform or parameter setting. The exact [reference summary](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/blob/main/ros2/reference-run-2026-12-11.json) retains the checks and timestamps. The workflow evidence includes the complete telemetry and software manifest. Compare a new run using the declared acceptance checks and explain any differences in timing or trajectory.
+
 (ros2-lidar-artifacts)=
 ## 6. Saved artifacts and student submission
 
@@ -181,3 +197,6 @@ For a parameter comparison, edit one default in `Parameters` in `ros2/neai_lidar
 
 (ros-loop-ref-5)=
 [5] T. Foote, “Clock and Time,” *ROS 2 design*. [Online]. Available: [ROS time design](https://design.ros2.org/articles/clock_and_time.html).
+
+(ros-loop-ref-6)=
+[6] H. An, “ROS 2 closed-loop validation, run 48878650166,” *GitHub Actions*, Dec. 11, 2026. [Online]. Available: [Measured acceptance log and archived evidence](https://github.com/an-hongyu/Introduction-to-Neuromorphic-Embodied-AI/actions/runs/48878650166).

@@ -62,6 +62,21 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), filename
             page.set_viewport_size({'width': 1000, 'height': 900})
             print('PASS current-run download:', filename)
+        # Exercise the real book wrapper CSS, where added controls formerly
+        # overflowed the fixed mobile LiDAR frame despite standalone fitting.
+        base = f'http://127.0.0.1:{server.server_port}'
+        for filename, wrapper in [('lidar-wall-interactive', 'lidar-wall-playground'),
+                                   ('vibration-bumps-interactive', 'vibration-bumps-playground')]:
+            page.set_content(f'<link rel="stylesheet" href="{base}/lif-embed.css">'
+                '<style>body { margin:0; padding:16px; }</style>'
+                f'<div class="{wrapper}"><div><iframe src="{base}/{filename}.html"></iframe></div></div>')
+            child = page.frames[-1]
+            child.wait_for_function('window.NEAI_LAB_EXPORT !== undefined')
+            for width in (390, 320, 1000):
+                page.set_viewport_size({'width': width, 'height': 844})
+                child.wait_for_function('document.querySelector("main").getBoundingClientRect().height <= innerHeight + 2')
+                assert child.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+            print('PASS responsive book embed:', filename)
         assert not errors, errors
         browser.close()
 finally:

@@ -1,7 +1,7 @@
 # LiDAR → LIF events → Gazebo motion
 
 This first ROS project closes the loop from a real Gazebo GPU LiDAR message to a
-physical differential-drive robot. It reuses the book's Lab 3 distance-to-rate
+physics-simulated differential-drive robot. It reuses the book's Lab 3 distance-to-rate
 equation and LIF parameters. The controller reads only the forward LiDAR ray and
 the simulation clock. Odometry is observed separately for evaluation; it never
 enters the encoder or motor policy.

@@ -13,6 +13,22 @@
       const note = document.createElement('span');
       note.textContent = 'Download the current parameters and results as JSON.';
       panel.append(button, note); main.append(panel);
+      // The added control can wrap onto several lines on a phone. Size the
+      // same-origin book wrapper from the content, including the new panel.
+      function fitEmbed() {
+        try {
+          const frame = root.frameElement;
+          if (!frame || !frame.parentElement) return;
+          const bottom = main.getBoundingClientRect().bottom + root.scrollY;
+          const style = root.getComputedStyle(main);
+          const height = Math.ceil(bottom + (parseFloat(style.marginBottom) || 0) + 4);
+          frame.parentElement.style.setProperty('height', height + 'px', 'important');
+          frame.style.setProperty('height', '100%', 'important');
+        } catch (_) { /* Standalone or cross-origin embeds keep their own layout. */ }
+      }
+      new ResizeObserver(fitEmbed).observe(main);
+      root.addEventListener('resize', fitEmbed);
+      root.requestAnimationFrame(fitEmbed);
       const record = () => {
         const current = capture();
         return root.NEAIExperimentExport.makeRecord({

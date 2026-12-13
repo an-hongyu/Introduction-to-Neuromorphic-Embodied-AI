@@ -70,6 +70,11 @@ project:
   toc:
   - file: index.md
   - file: chapters/preface.md
+  - title: Introduction
+    children:
+    - file: chapters/course-reading-map.md
+    - file: chapters/01-introduction.md
+    - file: chapters/roadmap.md
   - title: Foundations
     children:
     - file: chapters/01-neuroscience-background.md
@@ -110,11 +115,6 @@ project:
     - file: chapters/animal-time-cells.md
     - file: chapters/animal-barnes-maze.md
     - file: chapters/animal-t-maze.md
-  - title: Context and Roadmap
-    children:
-    - file: chapters/course-reading-map.md
-    - file: chapters/01-introduction.md
-    - file: chapters/roadmap.md
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

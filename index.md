@@ -54,7 +54,7 @@ The [course-to-book reading map](chapters/course-reading-map.md) connects lectur
 The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-spatial-cells.md#grid-place-live-example) follows Liu et al.'s model family with complete equations, parameter definitions, an embedded interactive page, and an editable notebook. Change grid spacing, orientation, phase, gain, offset, weights, and readout threshold. Compare repeated grid peaks with a designed place-like output and identify which assumptions are fixed rather than learned.
 
 (computational-laboratories)=
-## Part I · Computational Modeling Laboratories
+## Lab Part I · Computational Modeling Laboratories
 
 - [Lab 1 · Leaky Integrate-and-Fire Neuron](notebooks/lif_neuron.ipynb) explores membrane integration, threshold, and reset.
 - [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
@@ -67,11 +67,11 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 - [Lab 9 · Spatial Cell Models — Border Cells](notebooks/border_cells.ipynb) converts the nearest valid range in a circular arena into LIF spikes and an occupancy-normalized perimeter response.
 - [Lab 10 · Spatial Cell Models — Speed Cells](notebooks/speed_cells.ipynb) uses heading-balanced trials to test apparent speed tuning.
 
-## Part II · Biological Calibration and Validation
+## Lab Part II · Biological Calibration and Validation
 
 [Compare and calibrate computational models against recorded animal neural activity and behavior](chapters/14-animal-navigation-calibration.md).
 
-## Part III · Embodied AI System Integration
+## Lab Part III · Embodied AI System Integration
 
 [ROS 2 and Gazebo integration laboratories](chapters/embodied-ai-system-integration.md) (planned).
 

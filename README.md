@@ -20,7 +20,7 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 
 Original figures, defined units, worked examples, and exercises accompany the chapters. Chapter 4 integrates spatial-cell biology and model derivations. Nine numbered labs provide executable Python; Lab 3 is a browser-only one-beam LiDAR-to-LIF experiment. Its downloadable notebook contains the guide, while Chapter 7 contains the 36-sector encoder.
 
-The laboratory sequence comprises **Part I · Computational Modeling Laboratories**, [**Part II · Biological Calibration and Validation**](chapters/14-animal-navigation-calibration.md), and [**Part III · Embodied AI System Integration**](chapters/embodied-ai-system-integration.md) (planned).
+The laboratory sequence comprises **Lab Part I · Computational Modeling Laboratories**, [**Lab Part II · Biological Calibration and Validation**](chapters/14-animal-navigation-calibration.md), and [**Lab Part III · Embodied AI System Integration**](chapters/embodied-ai-system-integration.md) (planned).
 
 Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, the circular-arena boundary-proximity model, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook and identifies its mode, preparation, and output artifacts.
 

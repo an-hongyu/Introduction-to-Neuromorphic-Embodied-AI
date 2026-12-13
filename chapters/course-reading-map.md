@@ -27,7 +27,7 @@ The foundation sequence is Neurons and Synapses (Chapter 1), Computational Model
 
 (eight-executable-laboratories)=
 (computational-laboratories)=
-## Part I · Computational Modeling Laboratories
+## Lab Part I · Computational Modeling Laboratories
 
 | Lab and guide | Working mode | Prepare first | Main output artifacts |
 |---|---|---|---|

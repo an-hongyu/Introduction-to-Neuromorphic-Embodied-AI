@@ -93,7 +93,7 @@ project:
       - file: notebooks/nengo_single_neuron.ipynb
       - file: chapters/ros2-lidar-closed-loop.md
     - file: chapters/10-associative-learning-robot.md
-  - title: Computational Laboratories
+  - title: Part I · Computational Modeling Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb
     - file: notebooks/visual_perception.ipynb
@@ -115,6 +115,7 @@ project:
     - file: chapters/animal-time-cells.md
     - file: chapters/animal-barnes-maze.md
     - file: chapters/animal-t-maze.md
+  - file: chapters/embodied-ai-system-integration.md
   - title: Solutions to Exercises
     children:
     - file: chapters/solutions-foundations.md

@@ -16,9 +16,11 @@ An open, computational textbook on biological spatial cells, spiking models, ass
 7. LiDAR and Thirty-Six-Channel Spatial Encoding.
 8. Nengo, ROS 2, and Gazebo Integration (single-cell notebook plus a LiDAR-to-LIF closed-loop project with automated simulator acceptance).
 9. Capstone: An Associative Learning Robot (synthetic learning experiment plus robot validation protocol).
-10. [Calibrating Embodied AI with Animal Navigation Data](chapters/14-animal-navigation-calibration.md) compares rodent maze behavior and spatial-cell recordings with the robot labs.
+10. [Biological Calibration and Validation](chapters/14-animal-navigation-calibration.md) compares rodent maze behavior and spatial-cell recordings with the robot labs.
 
 Original figures, defined units, worked examples, and exercises accompany the chapters. Chapter 4 integrates spatial-cell biology and model derivations. Nine numbered labs provide executable Python; Lab 3 is a browser-only one-beam LiDAR-to-LIF experiment. Its downloadable notebook contains the guide, while Chapter 7 contains the 36-sector encoder.
+
+The laboratory sequence comprises **Part I · Computational Modeling Laboratories**, [**Part II · Biological Calibration and Validation**](chapters/14-animal-navigation-calibration.md), and [**Part III · Embodied AI System Integration**](chapters/embodied-ai-system-integration.md) (planned).
 
 Labs 1–5 cover LIF, visual perception, LiDAR, vibration, and Hebbian and associative learning. Labs 6–10 cover place cells, grid-to-place mapping, head-direction cells, the circular-arena boundary-proximity model, and speed cells. The [lab table](chapters/course-reading-map.md#eight-executable-laboratories) links to each notebook and identifies its mode, preparation, and output artifacts.
 

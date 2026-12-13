@@ -40,6 +40,9 @@ parser.add_argument("--built", action="store_true", help="Also check generated p
 args = parser.parse_args()
 config = yaml.safe_load((ROOT / "myst.yml").read_text())
 toc = config["project"]["toc"]
+intro_index = next(i for i, item in enumerate(toc) if item.get("title") == "Introduction")
+assert toc[intro_index + 1]["title"] == "Foundations"
+assert not any(item.get("title") == "Context and Roadmap" for item in toc)
 group_index = next(i for i, item in enumerate(toc) if item.get("title") == "Encoding, Sensing, and Embodied Learning")
 children = toc[group_index]["children"]
 assert children[-1]["file"] == "chapters/10-associative-learning-robot.md"
@@ -47,14 +50,14 @@ assert toc[group_index + 1]["title"] == "Computational Laboratories"
 calibration = toc[group_index + 2]
 assert calibration["file"] == "chapters/14-animal-navigation-calibration.md"
 assert [item["file"] for item in calibration["children"]] == [
+    "chapters/animal-speed-cells.md",
+    "chapters/animal-border-cells.md",
+    "chapters/animal-head-direction-cells.md",
+    "chapters/animal-grid-cells.md",
+    "chapters/animal-place-cells.md",
+    "chapters/animal-time-cells.md",
     "chapters/animal-barnes-maze.md",
     "chapters/animal-t-maze.md",
-    "chapters/animal-place-cells.md",
-    "chapters/animal-grid-cells.md",
-    "chapters/animal-head-direction-cells.md",
-    "chapters/animal-border-cells.md",
-    "chapters/animal-speed-cells.md",
-    "chapters/animal-time-cells.md",
 ]
 research_files = {f"chapters/{name}.md" for name in RESEARCH_PAGES}
 for item in walk_toc(toc):

@@ -93,7 +93,7 @@ project:
       - file: notebooks/nengo_single_neuron.ipynb
       - file: chapters/ros2-lidar-closed-loop.md
     - file: chapters/10-associative-learning-robot.md
-  - title: Part I · Computational Modeling Laboratories
+  - title: Lab Part I · Computational Modeling Laboratories
     children:
     - file: notebooks/lif_neuron.ipynb
     - file: notebooks/visual_perception.ipynb

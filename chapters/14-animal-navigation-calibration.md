@@ -1,5 +1,5 @@
 ---
-title: "Part II · Biological Calibration and Validation"
+title: "Lab Part II · Biological Calibration and Validation"
 ---
 
 (chapter-10-calibrating-embodied-ai-with-animal-navigation-data)=

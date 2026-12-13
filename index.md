@@ -47,13 +47,14 @@ The [course-to-book reading map](chapters/course-reading-map.md) connects lectur
 | [7. LiDAR Encoding](chapters/08-lidar-encoding.md) | Thirty-six sectors, missing-data masks, and coordinate frames |
 | [8. Nengo, ROS 2, and Gazebo](chapters/09-nengo-ros-gazebo.md) | One Nengo neuron and a [LiDAR-to-LIF closed-loop project](chapters/ros2-lidar-closed-loop.md), with automated simulator acceptance |
 | [9. An Associative Learning Robot](chapters/10-associative-learning-robot.md) | A controlled cue-pairing experiment and robot validation protocol |
-| [10. Calibrating Embodied AI with Animal Navigation Data](chapters/14-animal-navigation-calibration.md) | Rodent T-maze and Barnes-maze behavior, plus spatial-cell recordings for model calibration |
+| [10. Biological Calibration and Validation](chapters/14-animal-navigation-calibration.md) | Rodent T-maze and Barnes-maze behavior, plus spatial-cell recordings for model calibration |
 
 ## Explore models within Chapter 4
 
 The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-spatial-cells.md#grid-place-live-example) follows Liu et al.'s model family with complete equations, parameter definitions, an embedded interactive page, and an editable notebook. Change grid spacing, orientation, phase, gain, offset, weights, and readout threshold. Compare repeated grid peaks with a designed place-like output and identify which assumptions are fixed rather than learned.
 
-## Computational laboratories
+(computational-laboratories)=
+## Part I · Computational Modeling Laboratories
 
 - [Lab 1 · Leaky Integrate-and-Fire Neuron](notebooks/lif_neuron.ipynb) explores membrane integration, threshold, and reset.
 - [Lab 2 · Visual Perception](notebooks/visual_perception.ipynb) maps RGB cue features to LIF responses.
@@ -65,6 +66,14 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 - [Lab 8 · Spatial Cell Models — Head-Direction Cells](notebooks/head_direction_cells.ipynb) recovers preferred yaw under uneven heading exposure.
 - [Lab 9 · Spatial Cell Models — Border Cells](notebooks/border_cells.ipynb) converts the nearest valid range in a circular arena into LIF spikes and an occupancy-normalized perimeter response.
 - [Lab 10 · Spatial Cell Models — Speed Cells](notebooks/speed_cells.ipynb) uses heading-balanced trials to test apparent speed tuning.
+
+## Part II · Biological Calibration and Validation
+
+[Compare and calibrate computational models against recorded animal neural activity and behavior](chapters/14-animal-navigation-calibration.md).
+
+## Part III · Embodied AI System Integration
+
+[ROS 2 and Gazebo integration laboratories](chapters/embodied-ai-system-integration.md) (planned).
 
 Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
 

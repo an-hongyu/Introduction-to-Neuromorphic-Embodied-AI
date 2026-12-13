@@ -1,8 +1,9 @@
 ---
-title: "Calibrating Embodied AI with Animal Navigation Data"
+title: "Part II · Biological Calibration and Validation"
 ---
 
-# Chapter 10 · Calibrating Embodied AI with Animal Navigation Data
+(chapter-10-calibrating-embodied-ai-with-animal-navigation-data)=
+# Chapter 10 · Biological Calibration and Validation
 
 Work from recorded rodent behavior and neural activity, progressing from individual neural tuning to spatial and temporal representations and finally to integrated navigation and learning tasks. Start with speed, boundary and heading signals, then examine grid, place and time cells before applying these concepts to the Barnes maze and T-maze. Each cell chapter connects experiment, recorded data, analysis, biological results and, where available, a corresponding robot calibration activity.
 

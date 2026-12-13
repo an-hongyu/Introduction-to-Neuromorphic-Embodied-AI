@@ -46,9 +46,13 @@ assert not any(item.get("title") == "Context and Roadmap" for item in toc)
 group_index = next(i for i, item in enumerate(toc) if item.get("title") == "Encoding, Sensing, and Embodied Learning")
 children = toc[group_index]["children"]
 assert children[-1]["file"] == "chapters/10-associative-learning-robot.md"
-assert toc[group_index + 1]["title"] == "Computational Laboratories"
+assert toc[group_index + 1]["title"] == "Part I · Computational Modeling Laboratories"
 calibration = toc[group_index + 2]
 assert calibration["file"] == "chapters/14-animal-navigation-calibration.md"
+assert toc[group_index + 3]["file"] == "chapters/embodied-ai-system-integration.md"
+assert toc[group_index + 4]["title"] == "Solutions to Exercises"
+assert 'title: "Part II · Biological Calibration and Validation"' in (ROOT / calibration["file"]).read_text()
+assert 'title: "Part III · Embodied AI System Integration"' in (ROOT / toc[group_index + 3]["file"]).read_text()
 assert [item["file"] for item in calibration["children"]] == [
     "chapters/animal-speed-cells.md",
     "chapters/animal-border-cells.md",

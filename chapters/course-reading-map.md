@@ -26,7 +26,8 @@ This map connects the supplied course lectures and final project to the textbook
 The foundation sequence is Neurons and Synapses (Chapter 1), Computational Models of Neurons (Chapter 2), Hebbian Learning and Synaptic Plasticity (Chapter 3), and Spatial Cells and Their Models (Chapter 4). Sensory and implementation material follows them rather than inserting an unexplained coding laboratory ahead of neuron models. Spatial-cell research remains central: sensory measurements are explicitly distinguished from place/grid/border representations.
 
 (eight-executable-laboratories)=
-## Computational laboratories
+(computational-laboratories)=
+## Part I · Computational Modeling Laboratories
 
 | Lab and guide | Working mode | Prepare first | Main output artifacts |
 |---|---|---|---|

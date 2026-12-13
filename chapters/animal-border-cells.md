@@ -1,8 +1,8 @@
 ---
-title: "10.6 Border Cells"
+title: "10.2 Border Cells"
 ---
 
-# 10.6 · Border Cells
+# 10.2 · Border Cells
 
 ## How the experiment was run
 

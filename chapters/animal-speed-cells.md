@@ -1,8 +1,8 @@
 ---
-title: "10.7 Speed Cells"
+title: "10.1 Speed Cells"
 ---
 
-# 10.7 · Speed Cells
+# 10.1 · Speed Cells
 
 ## How the experiment was run
 

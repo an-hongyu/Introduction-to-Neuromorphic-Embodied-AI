@@ -1,8 +1,8 @@
 ---
-title: "10.8 Time Cells"
+title: "10.6 Time Cells"
 ---
 
-# 10.8 · Time Cells
+# 10.6 · Time Cells
 
 ## How the experiment was run
 

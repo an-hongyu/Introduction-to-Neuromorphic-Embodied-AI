@@ -1,8 +1,8 @@
 ---
-title: "10.5 Head-Direction Cells"
+title: "10.3 Head-Direction Cells"
 ---
 
-# 10.5 · Head-Direction Cells
+# 10.3 · Head-Direction Cells
 
 ## How the experiment was run
 

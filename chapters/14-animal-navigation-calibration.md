@@ -4,15 +4,27 @@ title: "Calibrating Embodied AI with Animal Navigation Data"
 
 # Chapter 10 · Calibrating Embodied AI with Animal Navigation Data
 
-Work from recorded rodent behavior and neural activity. Start with the Barnes maze to study what changes when a goal moves, then use the T-maze to align navigation choices with neural firing. The six cell chapters take the same approach from experiment to recorded data, analysis, biological result and a test in the corresponding robot lab.
+Work from recorded rodent behavior and neural activity, progressing from individual neural tuning to spatial and temporal representations and finally to integrated navigation and learning tasks. Start with speed, boundary and heading signals, then examine grid, place and time cells before applying these concepts to the Barnes maze and T-maze. Each cell chapter connects experiment, recorded data, analysis, biological results and, where available, a corresponding robot calibration activity.
 
 (id-10-1-start-with-a-question-the-recordings-can-answer)=
 ## Choose a calibration target
 
+(id-10-4-calibrate-the-six-spatial-and-temporal-cell-models)=
+### Spatial and time cells
+
+| Chapter | What to compare with the robot |
+| --- | --- |
+| [10.1 Speed Cells](animal-speed-cells.md) | Firing rate across measured running speeds |
+| [10.2 Border Cells](animal-border-cells.md) | Wall distance, position in the arena and bearing from the animal |
+| [10.3 Head-Direction Cells](animal-head-direction-cells.md) | Preferred heading and angular width |
+| [10.4 Grid Cells](animal-grid-cells.md) | Periodic firing, spacing and lattice orientation |
+| [10.5 Place Cells](animal-place-cells.md) | Where one cell fires and how the field changes across passes |
+| [10.6 Time Cells](animal-time-cells.md) | Time since an event versus distance traveled during the same interval |
+
 (id-10-3-barnes-maze-acquisition-and-escape-location-reversal)=
 ### Barnes maze
 
-Measure search order and adaptation after moving the escape location. [Open 10.1 Barnes Maze](animal-barnes-maze.md).
+Measure search order and adaptation after moving the escape location. [Open 10.7 Barnes Maze](animal-barnes-maze.md).
 
 (worked-example-adjacent-door-searches)=
 [Run the adjacent-door example](animal-barnes-maze.md#worked-example-adjacent-door-movements) using the authors’ MATLAB file.
@@ -20,19 +32,7 @@ Measure search order and adaptation after moving the escape location. [Open 10.1
 (id-10-2-t-maze-choice-trial-history-and-ca1-activity)=
 ### T-maze
 
-Compare choice behavior and neural activity on the shared stem. [Open 10.2 T-Maze](animal-t-maze.md).
-
-(id-10-4-calibrate-the-six-spatial-and-temporal-cell-models)=
-### Spatial and time cells
-
-| Chapter | What to compare with the robot |
-| --- | --- |
-| [10.3 Place Cells](animal-place-cells.md) | Where one cell fires and how the field changes across passes |
-| [10.4 Grid Cells](animal-grid-cells.md) | Periodic firing, spacing and lattice orientation |
-| [10.5 Head-Direction Cells](animal-head-direction-cells.md) | Preferred heading and angular width |
-| [10.6 Border Cells](animal-border-cells.md) | Wall distance, position in the arena and bearing from the animal |
-| [10.7 Speed Cells](animal-speed-cells.md) | Firing rate across measured running speeds |
-| [10.8 Time Cells](animal-time-cells.md) | Time since an event versus distance traveled during the same interval |
+Compare choice behavior and neural activity on the shared stem. [Open 10.8 T-Maze](animal-t-maze.md).
 
 ## Follow the data
 

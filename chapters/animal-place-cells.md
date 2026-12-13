@@ -1,8 +1,8 @@
 ---
-title: "10.3 Place Cells"
+title: "10.5 Place Cells"
 ---
 
-# 10.3 · Place Cells
+# 10.5 · Place Cells
 
 ## How the experiment was run
 

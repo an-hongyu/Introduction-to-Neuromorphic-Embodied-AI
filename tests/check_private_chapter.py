@@ -50,7 +50,9 @@ assert toc[group_index + 1]["title"] == "Part I · Computational Modeling Labora
 calibration = toc[group_index + 2]
 assert calibration["file"] == "chapters/14-animal-navigation-calibration.md"
 assert toc[group_index + 3]["file"] == "chapters/embodied-ai-system-integration.md"
-assert toc[group_index + 4]["title"] == "Solutions to Exercises"
+remaining_titles = [item.get("title") for item in toc[group_index + 4:]]
+# The exercise-center generator inserts its own group before the solutions at build time.
+assert remaining_titles in (["Solutions to Exercises"], ["Exercises & Interactive Questions", "Solutions to Exercises"])
 assert 'title: "Part II · Biological Calibration and Validation"' in (ROOT / calibration["file"]).read_text()
 assert 'title: "Part III · Embodied AI System Integration"' in (ROOT / toc[group_index + 3]["file"]).read_text()
 assert [item["file"] for item in calibration["children"]] == [

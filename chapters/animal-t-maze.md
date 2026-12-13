@@ -1,8 +1,8 @@
 ---
-title: "10.2 T-Maze"
+title: "10.8 T-Maze"
 ---
 
-# 10.2 · T-Maze
+# 10.8 · T-Maze
 
 ## What the experiment tests
 

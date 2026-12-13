@@ -1,8 +1,8 @@
 ---
-title: "10.1 Barnes Maze"
+title: "10.7 Barnes Maze"
 ---
 
-# 10.1 · Barnes Maze
+# 10.7 · Barnes Maze
 
 ## What the experiment tests
 

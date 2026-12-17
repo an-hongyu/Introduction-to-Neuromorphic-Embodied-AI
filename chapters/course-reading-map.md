@@ -1,5 +1,5 @@
 ---
-title: Course-to-Book Reading Map
+title: How to use this book
 ---
 
 # Course-to-Book Reading Map

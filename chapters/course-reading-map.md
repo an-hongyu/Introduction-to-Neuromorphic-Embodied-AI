@@ -2,7 +2,7 @@
 title: How to use this book
 ---
 
-# Course-to-Book Reading Map
+# How to use this book
 
 This map connects the supplied course lectures and final project to the textbook. Lecture filenames and internal topic numbers are not always consistent, and the course folders contain overlapping published and lecture copies. Use **topic names and scientific content** rather than assuming that a filename's number is the final teaching order.
 

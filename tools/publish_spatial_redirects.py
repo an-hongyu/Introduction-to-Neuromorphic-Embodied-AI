@@ -81,6 +81,11 @@ def publish_redirect(source: str, title: str, landing: str, destinations: dict[s
 
 
 def publish() -> None:
+    reading_map = "chapters/course-reading-map/"
+    reading_anchors = ("reference-book-reading-map", "book-references",
+                       "reading-ref-1", "reading-ref-2", "reading-ref-3", "reading-ref-4", "reading-ref-5")
+    publish_redirect("chapters/roadmap", "How to use this book", reading_map,
+                     {anchor: reading_map + "#" + anchor for anchor in reading_anchors})
     publish_redirect("chapters/grid-to-place", "Grid Cells and Grid-to-Place Mapping - Chapter 4",
                      SPATIAL + "#grid-place-readout",
                      {anchor: SPATIAL + "#" + target for anchor, target in ANCHORS.items()})

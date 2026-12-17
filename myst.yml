@@ -74,7 +74,6 @@ project:
     children:
     - file: chapters/course-reading-map.md
     - file: chapters/01-introduction.md
-    - file: chapters/roadmap.md
   - title: Foundations
     children:
     - file: chapters/01-neuroscience-background.md

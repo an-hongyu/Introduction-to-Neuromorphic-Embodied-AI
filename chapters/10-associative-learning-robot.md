@@ -108,7 +108,7 @@ Only call the Gazebo phase complete when those recordings exist. A physical robo
 
 ## Additional Reading Materials
 
-Read [[1]](#capstone-ref-1), noting which published choices differ from the course's red-cue project. Revisit [Chapter 3](04-hebbian-learning.md) for stabilization, STDP, and eligibility traces; compare Nengo's documented Oja rule before choosing it for an extension. Future spatial-memory and neuromorphic-hardware work is listed separately in the [roadmap](roadmap.md).
+Read [[1]](#capstone-ref-1), noting which published choices differ from the course's red-cue project. Revisit [Chapter 3](04-hebbian-learning.md) for stabilization, STDP, and eligibility traces; compare Nengo's documented Oja rule before choosing it for an extension.
 
 ## References
 

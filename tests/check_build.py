@@ -27,8 +27,9 @@ for text in ['Introduction to Neuromorphic Embodied AI', 'Closed-Loop Overview',
              'Neurons and Synapses', 'Spatial Cells', 'Computational Models of Neurons',
              'Hebbian Learning and Synaptic Plasticity', 'Place Cell', 'Visual Perception',
              'Inertial Sensing', 'LiDAR', 'Nengo', 'Associative Learning Robot',
-             'Course-to-Book Reading Map', 'Curriculum and Development Roadmap', 'colab.research.google.com']:
+             'How to use this book', 'Reference-book reading map', 'colab.research.google.com']:
     assert text in all_html, f'Missing published content: {text}'
+assert 'Curriculum and Development Roadmap' not in all_html, 'Retired roadmap is still published'
 assert 'katex' in all_html or 'MathJax' in all_html or '<math' in all_html, 'No rendered mathematics'
 assert 'Toward Robots That Learn from Experience' in all_html, 'Preface heading is missing'
 assert 'Part I' in all_html and 'Part II' in all_html and 'Part III' in all_html, 'Three core neuron model sections missing'

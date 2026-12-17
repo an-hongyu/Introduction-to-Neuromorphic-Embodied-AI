@@ -29,6 +29,12 @@ def elife(article: str, figure: str, version: int) -> list[str]:
     ]
 
 
+# Existing web-sized copy of Spalla et al., Fig. 2, from the last successful edition.
+PUBLISHED_SPEED_FIGURE = (
+    "https://an-hongyu.github.io/Introduction-to-Neuromorphic-Embodied-AI/"
+    "_public/speed-cells-c2f2066d0c8c35bae68b50fa9a32c5f4.jpg"
+)
+
 FIGURES = [
     ("hippocampal-circuit.jpg", [
         "https://raw.githubusercontent.com/compcogneuro/book/e0c697b4d4d134f29cb5c2bbde41b1b6b409b63d/figures/fig_hippo_mem_formation.png",
@@ -43,6 +49,8 @@ FIGURES = [
     ("speed-cells.jpg", [
         "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-29583-z/MediaObjects/41467_2022_29583_Fig2_HTML.png",
         "https://media.springernature.com/lw1200/springer-static/image/art%3A10.1038%2Fs41467-022-29583-z/MediaObjects/41467_2022_29583_Fig2_HTML.png",
+        PUBLISHED_SPEED_FIGURE,
+        "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/8f19/8991198/ef3b0588de48/41467_2022_29583_Fig2_HTML.jpg",
     ]),
     # Published revisions of the same Figure 2; never substitute another panel.
     ("time-distance-cells.jpg", elife("83930", "fig2", 2) + elife("83930", "fig2", 3) + elife("83930", "fig2", 4)),
@@ -67,8 +75,14 @@ def prepare() -> None:
                     source_size = image.size
                     if min(source_size) < 180:
                         raise ValueError(f"Implausibly small figure: {source_size}")
-                    image.thumbnail((1800, 2400), Image.Resampling.LANCZOS)
-                    image.save(OUT / filename, format="JPEG", quality=93, optimize=True)
+                    if url == PUBLISHED_SPEED_FIGURE:
+                        if original.format != "JPEG" or source_size != (1800, 872):
+                            raise ValueError("Unexpected published speed-cell figure")
+                        # Keep the existing JPEG and its content-addressed URL intact.
+                        (OUT / filename).write_bytes(data)
+                    else:
+                        image.thumbnail((1800, 2400), Image.Resampling.LANCZOS)
+                        image.save(OUT / filename, format="JPEG", quality=93, optimize=True)
                 record = {"file": filename, "url": url, "source_size": source_size,
                           "sha256": hashlib.sha256(data).hexdigest()}
                 records.append(record)

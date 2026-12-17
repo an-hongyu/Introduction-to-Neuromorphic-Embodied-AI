@@ -112,7 +112,7 @@ See `AGENTS.md` for scientific preservation and validation requirements.
 
 ## Scientific scope
 
-Synthetic demonstrations illustrate mathematical assumptions; they do not establish biological validity or autonomous robot performance. Chapter 10 supplies animal-data examples and calibration activities. Validation of a complete robot and measured hardware results remain separate milestones in the public-book roadmap.
+Synthetic demonstrations illustrate mathematical assumptions; they do not establish biological validity or autonomous robot performance. Chapter 10 supplies animal-data examples and calibration activities. Validation of a complete robot and measured hardware results require further experiments.
 
 ## License
 

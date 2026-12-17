@@ -75,7 +75,7 @@ The [grid-to-place model and interactive experiment in Chapter 4](chapters/02-sp
 
 [ROS 2 and Gazebo integration laboratories](chapters/embodied-ai-system-integration.md) (planned).
 
-Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context and the [development roadmap](chapters/roadmap.md) for later topics.
+Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for the closed-loop robot context.
 
 ## Learning outcomes
 
@@ -89,7 +89,7 @@ Read the [Neuromorphic Embodied AI overview](chapters/01-introduction.md) for th
 
 The executable labs assume introductory Python, linear algebra, elementary probability, and basic neuroscience vocabulary. They use NumPy and Matplotlib and run on a standard laptop or Google Colab. Lab 3 is a browser-only experiment; the other numbered labs contain executable Python, and several also offer browser companions. The [lab preparation and run guide](chapters/course-reading-map.md#laboratory-run-modes) identifies prerequisites, output artifacts, and how to save each experiment. The [Nengo companion notebook](notebooks/nengo_single_neuron.ipynb) includes installation instructions.
 
-> **Project status.** The book has ten chapters and ten numbered labs. Chapter 4 covers spatial-cell models, and Chapter 10 provides animal-navigation recordings, replay examples, and calibration activities. Chapter 8 supplies a minimal ROS 2/Gazebo LiDAR-to-LIF project and automated acceptance procedure that records sensor, neural, command, and odometry evidence. The broader associative robot, physical-robot transfer, and measured neuromorphic-hardware deployment require further experiments. The roadmap distinguishes these available materials from further teaching and validation work.
+> **Project status.** The book has ten chapters and ten numbered labs. Chapter 4 covers spatial-cell models, and Chapter 10 provides animal-navigation recordings, replay examples, and calibration activities. Chapter 8 supplies a minimal ROS 2/Gazebo LiDAR-to-LIF project and automated acceptance procedure that records sensor, neural, command, and odometry evidence. The broader associative robot, physical-robot transfer, and measured neuromorphic-hardware deployment require further experiments.
 
 <!-- exercise-center-home -->
 ## Exercises and interactive questions
